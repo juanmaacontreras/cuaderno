@@ -145,6 +145,13 @@ class Document(notebook: Notebook, private val paper: Paper = Paper.GRID) {
         change(pages.mapIndexed { i, p -> if (i == page) p.withPaper(paper) else p }, merge = false)
     }
 
+    /** Marks [page] with a star, or takes it off. One step to undo, like any change. */
+    fun favourite(page: Int, on: Boolean) {
+        val at = pages.getOrNull(page) ?: return
+        if (at.favourite == on) return
+        change(pages.mapIndexed { i, p -> if (i == page) p.withFavourite(on) else p }, merge = false)
+    }
+
     /** Moves page [from] to position [to] (both counted in the list as it is now). */
     fun move(from: Int, to: Int) {
         if (from == to || from !in pages.indices || to !in pages.indices) return
@@ -182,11 +189,11 @@ class Document(notebook: Notebook, private val paper: Paper = Paper.GRID) {
      * A notebook with nothing opens on one blank page. Until v22 writing kept a blank page at
      * the end by itself: that one is left out (it holds nothing), so it does not show as a
      * page he never asked for. A blank last page he adds now goes the same way when the
-     * notebook is opened again.
+     * notebook is opened again, unless he marked it with a star: then he wants it kept.
      */
     private fun opened(list: List<Page>): List<Page> {
         if (list.isEmpty()) return listOf(Page("p1", Page.A4_WIDTH, Page.A4_HEIGHT, paper, emptyList()))
-        if (list.size > 1 && list.last().isBlank) return list.dropLast(1)
+        if (list.size > 1 && list.last().isBlank && !list.last().favourite) return list.dropLast(1)
         return list
     }
 

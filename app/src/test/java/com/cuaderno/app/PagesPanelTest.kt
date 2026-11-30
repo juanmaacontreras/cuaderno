@@ -18,6 +18,7 @@ import cuaderno.core.StrokeBuilder
 import cuaderno.core.Tool
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -64,7 +65,7 @@ class PagesPanelTest {
         WriteActivity::class.java.getDeclaredField("store").also { it.isAccessible = true }.get(this) as Store
 
     private fun items(screen: WriteActivity): List<View> {
-        val scroll = screen.pages.view.getChildAt(1) as ViewGroup
+        val scroll = (0 until screen.pages.view.childCount).map { screen.pages.view.getChildAt(it) }.first { it is android.widget.ScrollView } as ViewGroup
         val list = scroll.getChildAt(0) as ViewGroup
         return (0 until list.childCount).map { list.getChildAt(it) }
     }
@@ -167,5 +168,38 @@ class PagesPanelTest {
         items(screen)[0].performLongClick()
         assertEquals("the only page has no way to the trash", null, find(screen.pages.menuLayer, Strings.TO_TRASH))
         assertEquals(listOf(100), saved(screen))
+    }
+
+    @Test fun aPageMarkedWithAStarIsFoundAmongTheStarredOnesAndKeepsItsStar() {
+        val screen = open()
+        openPanel(screen)
+        items(screen)[1].performLongClick()
+        find(screen.pages.menuLayer, Strings.STAR)!!.let { (it.parent as View).performClick() }
+        idle()
+        assertTrue(screen.document.pages[1].favourite)
+        // The star tab: only page 2, and a tap there goes to it.
+        find(screen.pages.view, Strings.ALL_PAGES)!!.let { ((it.parent as ViewGroup).parent as ViewGroup).getChildAt(1).performClick() }
+        idle()
+        assertEquals(listOf(1), items(screen).map { it.tag })
+        items(screen)[0].performClick()
+        idle()
+        assertEquals(1, screen.page.currentPage)
+        // Saved with the star, and undone like any change.
+        screen.store().saveNow(screen.document)
+        assertEquals(listOf(false, true, false), NotebookFile.read(file).pages.map { it.favourite })
+        screen.document.undo()
+        assertEquals(false, screen.document.pages[1].favourite)
+    }
+
+    @Test fun withNoStarsTheStarTabSaysHowToMarkOne() {
+        val screen = open()
+        openPanel(screen)
+        find(screen.pages.view, Strings.ALL_PAGES)!!.let { ((it.parent as ViewGroup).parent as ViewGroup).getChildAt(1).performClick() }
+        idle()
+        assertNotNull(find(screen.pages.view, Strings.NO_FAVOURITES))
+        // Back to all: the three pages.
+        find(screen.pages.view, Strings.ALL_PAGES)!!.let { (it.parent as View).performClick() }
+        idle()
+        assertEquals(3, items(screen).size)
     }
 }
