@@ -3,6 +3,20 @@
 Newest first. "origen" says who decided: Juanma, or Claude (a suggestion until he confirms).
 The plan (`plan.md`) is corrected here when reality contradicts it.
 
+## 2026-11-30
+
+- **Favourite pages (phase 4, slice 3), format 4** (origen: the approved design, "Todas · ★ ·
+  Índice"; the details are Claude's). A page is starred from its menu in the pages panel
+  ("Marcar como favorita", "Quitar de favoritas"); its number shows a small star; the ★ tab lists
+  only starred pages, a tap goes there, and pages are not dragged while it shows (moving needs
+  all in view). With no star the tab says how to mark one. One undo step, like any change; a
+  duplicate keeps the star. The file: `favourite: true` on the page, format 4 only while some
+  page has one, so a notebook without stars still opens in v37.
+- **A blank last page with a star is kept** (origen: Claude, found on the emulator). Since v23
+  a blank last page is left out on opening (the leftover of old notebooks): a starred one
+  vanished with its star. Now only a blank last page without a star is left out, in `Document`
+  and in the library's page count.
+
 ## 2026-11-23
 
 - **The updater shows its progress and survives leaving the screen** (origen: Juanma reported

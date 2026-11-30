@@ -4,6 +4,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.float
 import kotlinx.serialization.json.jsonArray
@@ -69,7 +70,10 @@ class PdfPage(val name: String, val bytes: ByteArray, val index: Int) {
     }
 }
 
-/** One page. [width] and [height] in page points (A4 is 595 x 842). [pdf]: the PDF page it is written on, if any. */
+/**
+ * One page. [width] and [height] in page points (A4 is 595 x 842). [pdf]: the PDF page it is
+ * written on, if any. [favourite]: marked with a star, to find it again among many.
+ */
 class Page(
     val id: String,
     val width: Float,
@@ -78,12 +82,14 @@ class Page(
     val strokes: List<Stroke>,
     val pictures: List<Picture> = emptyList(),
     val pdf: PdfPage? = null,
+    val favourite: Boolean = false,
 ) {
-    /** The same page with other strokes; everything else, pictures and PDF included, stays. */
-    fun with(strokes: List<Stroke>) = Page(id, width, height, paper, strokes, pictures, pdf)
-    fun with(strokes: List<Stroke>, pictures: List<Picture>) = Page(id, width, height, paper, strokes, pictures, pdf)
-    fun withPaper(paper: Paper) = Page(id, width, height, paper, strokes, pictures, pdf)
-    fun withId(id: String) = Page(id, width, height, paper, strokes, pictures, pdf)
+    /** The same page with other strokes; everything else, pictures, PDF and star included, stays. */
+    fun with(strokes: List<Stroke>) = Page(id, width, height, paper, strokes, pictures, pdf, favourite)
+    fun with(strokes: List<Stroke>, pictures: List<Picture>) = Page(id, width, height, paper, strokes, pictures, pdf, favourite)
+    fun withPaper(paper: Paper) = Page(id, width, height, paper, strokes, pictures, pdf, favourite)
+    fun withId(id: String) = Page(id, width, height, paper, strokes, pictures, pdf, favourite)
+    fun withFavourite(favourite: Boolean) = Page(id, width, height, paper, strokes, pictures, pdf, favourite)
 
     /** Nothing written, placed or printed on it. */
     val isBlank: Boolean get() = strokes.isEmpty() && pictures.isEmpty() && pdf == null
@@ -115,7 +121,7 @@ class Notebook(
  */
 object NotebookFile {
     /** The newest format this version reads and writes. Each file is written in the oldest format that holds it. */
-    const val FORMAT = 3
+    const val FORMAT = 4
     private val ID = Regex("[A-Za-z0-9_-]{1,64}")
     private val ATTACHMENT = Regex("[A-Za-z0-9_.-]{1,128}")
 
@@ -140,8 +146,9 @@ object NotebookFile {
             require(ATTACHMENT.matches(pdf.name) && pdf.index >= 0) { "bad PDF '${pdf.name}' page ${pdf.index}" }
             files.putIfAbsent(pdf.name, pdf.bytes)
         }
-        // Older readers know nothing of pictures (2) or PDFs (3): only a notebook with them needs the newer number.
+        // Older readers know nothing of pictures (2), PDFs (3) or stars (4): only a notebook with them needs the newer number.
         val format = when {
+            notebook.pages.any { it.favourite } -> 4
             notebook.pages.any { it.pdf != null } -> 3
             notebook.pages.any { it.pictures.isNotEmpty() } -> 2
             else -> 1
@@ -168,6 +175,7 @@ object NotebookFile {
                             put("width", picture.width); put("height", picture.height)
                         })
                     })
+                    if (page.favourite) put("favourite", true)
                     page.pdf?.let { pdf -> put("pdf", buildJsonObject { put("file", "attachments/${pdf.name}"); put("page", pdf.index) }) }
                 })
             })
@@ -230,6 +238,7 @@ object NotebookFile {
                         strokes = StrokeCodec.decode(bytes(page.text("strokes"))),
                         pictures = pictures(page) { files.getOrPut(it) { bytes(it) } },
                         pdf = pdf(page) { files.getOrPut(it) { bytes(it) } },
+                        favourite = page["favourite"]?.jsonPrimitive?.boolean ?: false,
                     )
                 }
                 val attachments = LinkedHashMap<String, ByteArray>()
@@ -272,9 +281,10 @@ object NotebookFile {
                         Paper.of(page.text("paper")), StrokeCodec.decode(bytes(page.text("strokes"))), pictures(page) { bytes(it) },
                         pdf(page) { bytes(it) })
                 }
-                // A blank last page is not opened (Document), so it is not counted.
+                // A blank last page without a star is not opened (Document), so it is not counted.
                 val blankEnd = pages.size > 1 && pages.last().jsonObject.let { page ->
-                    StrokeCodec.decode(bytes(page.text("strokes"))).isEmpty() && page["pictures"] == null && page["pdf"] == null
+                    StrokeCodec.decode(bytes(page.text("strokes"))).isEmpty() && page["pictures"] == null && page["pdf"] == null &&
+                        page["favourite"] == null
                 }
                 return Summary(manifest.text("title"), manifest.text("modified"), pages.size - if (blankEnd) 1 else 0, first)
             }

@@ -103,11 +103,11 @@ class FormatTest {
         val newer = folder.newFile("b.cuaderno")
         java.util.zip.ZipOutputStream(newer.outputStream()).use { zip ->
             zip.putNextEntry(java.util.zip.ZipEntry("manifest.json"))
-            zip.write("""{"format":4,"id":"x","title":"x","created":"","modified":"","pages":[]}""".toByteArray())
+            zip.write("""{"format":5,"id":"x","title":"x","created":"","modified":"","pages":[]}""".toByteArray())
             zip.closeEntry()
         }
         val error = assertThrows(FormatException::class.java) { NotebookFile.read(newer) }
-        assertTrue(error.message!!.contains("format 4"))
+        assertTrue(error.message!!.contains("format 5"))
         assertThrows(FormatException::class.java) { NotebookFile.read(folder.newFile("empty.cuaderno")) }
     }
 
@@ -254,6 +254,46 @@ class FormatTest {
         val back = NotebookFile.read(file)
         assertSame(withPdf(), back)
         assertEquals(withPdf().pages.map { it.pdf }, back.pages.map { it.pdf })
+    }
+
+    // --- format 4: pages marked with a star --------------------------------------------
+
+    @Test fun aStarComesBackAndOnlyANotebookWithOneIsFormat4() {
+        val n = withPdf()
+        val starred = Notebook(n.id, n.title, n.created, n.modified, n.pages.mapIndexed { i, p -> if (i == 1) p.withFavourite(true) else p })
+        val file = folder.newFile("star.cuaderno")
+        NotebookFile.write(file, starred)
+        assertTrue(manifest(file).contains("\"format\":4"))
+        val back = NotebookFile.read(file)
+        assertEquals(listOf(false, true, false, false), back.pages.map { it.favourite })
+        assertEquals("the PDF stays", n.pages[1].pdf, back.pages[1].pdf)
+        NotebookFile.write(file, n)
+        assertTrue("without a star it is 3 again", manifest(file).contains("\"format\":3"))
+    }
+
+    @Test fun aBlankLastPageWithAStarIsKeptWhenTheNotebookOpens() {
+        val n = sample()
+        val blank = Page("end", Page.A4_WIDTH, Page.A4_HEIGHT, Paper.GRID, emptyList())
+        val file = folder.newFile("end.cuaderno")
+        NotebookFile.write(file, Notebook(n.id, n.title, n.created, n.modified, n.pages + blank.withFavourite(true)))
+        val opened = Document(NotebookFile.read(file))
+        assertEquals("the starred blank page is still the last one", n.pages.size + 1, opened.pages.size)
+        assertTrue(opened.pages.last().favourite)
+        assertEquals("and the library counts it", n.pages.size + 1, NotebookFile.summary(file).pages)
+        // Without the star it is the leftover blank page of old notebooks: left out, as before.
+        NotebookFile.write(file, Notebook(n.id, n.title, n.created, n.modified, n.pages + blank))
+        assertEquals(n.pages.size, Document(NotebookFile.read(file)).pages.size)
+        assertEquals(n.pages.size, NotebookFile.summary(file).pages)
+    }
+
+    @Test fun aStarIsOneStepToUndoAndEveryCopyKeepsIt() {
+        val doc = Document(sample())
+        doc.favourite(0, true)
+        assertTrue(doc.pages[0].favourite)
+        assertTrue("a copy of a starred page is starred", doc.pages[0].withId("x").withPaper(Paper.BLANK).with(emptyList()).favourite)
+        doc.favourite(0, true)
+        doc.undo()
+        assertFalse("marking it twice was one change", doc.pages[0].favourite)
     }
 
     @Test fun pageIdsCannotEscapeTheFile() {

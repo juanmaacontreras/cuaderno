@@ -1,4 +1,4 @@
-# The notebook file (format 3)
+# The notebook file (format 4)
 
 One notebook is one file, `<name>.cuaderno`: a zip. The file is the truth; anything else the
 app keeps (library index, thumbnails) is a cache it can rebuild by reading the files.
@@ -35,6 +35,8 @@ attachments/<name>          (pictures' image files since format 2, imported PDFs
 - `paper`: `blank`, `ruled`, `grid` or `dotted`.
 - `pictures` (format 2, only on a page that has any): see below.
 - `pdf` (format 3, only on a page of an imported PDF): see below.
+- `favourite` (format 4, only on a page marked with a star): `true`. A missing key is `false`.
+  The file is format 4 only while some page has a star; without one it is written as before.
 - A reader ignores manifest keys it does not know.
 
 ## Pictures (format 2)
@@ -159,5 +161,5 @@ skipped and its file kept. Code: `cuaderno.core.Trash`.
 
 ## Not in the format yet
 
-Saved versions (phase 1), favourite pages and the PDF's own index (4), text boxes (5). Each is expected to add
+Saved versions (phase 1), the PDF's own index (4, read from the PDF itself, so it may need no key), text boxes (5). Each is expected to add
 manifest keys or entries, with a format bump when an older reader would lose it.

@@ -1,12 +1,12 @@
 # Status
 
-Updated: 2026-11-23. Read with `CLAUDE.md` at the start of a session; update at the end.
+Updated: 2026-11-30. Read with `CLAUDE.md` at the start of a session; update at the end.
 
 ## Where it is
 
 **Phase 1 (write a page) built, waiting for his class-long trial. Phase 2 (notebooks) in
 built: library, pages panel, pulling for a new page, trash; waiting for his week of classes
-with it. Phase 3 (lasso) approved and being built in slices: take, move, delete (v26), size, colour, copy, cut, paste (v27), pictures (v28): phase 3 built. Phase 4: PDF import (v30), export keeping the PDF (v31). Pictures pasted from the clipboard and picked from the gallery (v32).**
+with it. Phase 3 (lasso) approved and being built in slices: take, move, delete (v26), size, colour, copy, cut, paste (v27), pictures (v28): phase 3 built. Phase 4: PDF import (v30), export keeping the PDF (v31). Pictures pasted from the clipboard and picked from the gallery (v32). Favourite pages, format 4 (v38).**
 
 The app opens on the last notebook; the bar's top button goes to the library (subjects down
 the left, notebooks as covers, new notebook with its subject and paper). Sheets are A4, light
@@ -23,6 +23,15 @@ points, shared by screen and PDF), `Store`,
 `PdfExport`, `WriteActivity`, `LibraryActivity`, `PagesPanel`.
 
 ## Verified, and not
+
+- Favourite pages, format 4 (v38, phase 4 slice 3): tested (core: format 4 round trip and
+  back to 3 without a star, one undo, copies keep it, a starred blank last page kept on
+  opening and counted by the library while an unstarred one is still left out; app
+  `PagesPanelTest`: star from the menu, the ★ tab shows only it and a tap goes there, saved,
+  undone; the empty tab's hint), three checks seen failing with the code broken on purpose.
+  Emulator: three pages, the third starred, the ★ tab, tapped to it, forced stop and reopened
+  with the star (the file read on the PC: format 4, `[false, false, true]`); this is where the
+  vanishing blank starred page showed up, fixed and retried. Not on the tablet.
 
 - Updater with progress (kit `Updater`): tested (`UpdaterDownloadTest` against a local
   server: whole file with percents up to 100, GitHub's redirect, a cut download leaves no
@@ -156,7 +165,7 @@ points, shared by screen and PDF), `Store`,
    redoing an exercise rearranging parts without rewriting (plan). Shapes (also phase 3 in the
    plan) wait for what feels odd about holding the pen still.
 5. Phase 4 (PDF), approved 2026-11-19: import and write on it (v30, format 3); export keeping
-   the PDF's text (v31). Next: favourite pages, then the PDF's own index. Juanma is away: he tries
+   the PDF's text (v31); favourite pages (v38, format 4). Next: the PDF's own index. Juanma is away: he tries
    v24..v26+ together when back, then the week of classes.
    **Phase 2, in slices** (designs `fase2-*.png` approved). Done: notebooks and the library
    (v20), the pages panel (v21), the paper redrawn at once (v22), pages added by pulling (v23),

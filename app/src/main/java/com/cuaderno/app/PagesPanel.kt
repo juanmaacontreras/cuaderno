@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.drawable.ColorDrawable
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
+import android.view.ViewGroup
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
@@ -80,8 +81,19 @@ class PagesPanel(
         setPadding(dp(18f), dp(18f), dp(18f), dp(14f))
     }
 
+    /** Only the pages marked with a star, or every page. */
+    private var starredOnly = false
+    private val tabs = Ui.row(activity).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(dp(14f), 0, dp(14f), dp(12f))
+    }
+    private val empty = Ui.text(activity, Strings.NO_FAVOURITES, 14f, Ui.DIM).apply {
+        setPadding(dp(18f), dp(12f), dp(18f), 0)
+    }
+
     init {
         view.addView(title)
+        view.addView(tabs)
         view.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
         menuLayer.addView(menu, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START))
     }
@@ -109,7 +121,30 @@ class PagesPanel(
         pictures.keys.retainAll(pages.toSet())
         current = page.currentPage
         list.removeAllViews()
-        for ((i, sheet) in pages.withIndex()) list.addView(item(i, sheet, dark))
+        showTabs()
+        for ((i, sheet) in pages.withIndex()) if (!starredOnly || sheet.favourite) list.addView(item(i, sheet, dark))
+        if (starredOnly && list.childCount == 0) list.addView(empty)
+    }
+
+    private fun showTabs() {
+        tabs.removeAllViews()
+        tab(Strings.ALL_PAGES, null, !starredOnly) { starredOnly = false; refresh() }
+        tab("", "star", starredOnly) { starredOnly = true; refresh() }
+    }
+
+    /** A pill: filled when chosen. [glyph] instead of words for the star. */
+    private fun tab(label: String, glyph: String?, chosen: Boolean, onClick: () -> Unit) {
+        val pill = Ui.row(activity).apply {
+            gravity = Gravity.CENTER
+            setPadding(dp(12f), dp(6f), dp(12f), dp(6f))
+            background = if (chosen) Ui.rounded(Ui.ACCENT, 14f, activity) else null
+            setOnClickListener { onClick() }
+            contentDescription = label.ifEmpty { Strings.STAR }
+        }
+        if (glyph != null) pill.addView(View(activity).apply { background = Icons.drawable(glyph, if (chosen) Ui.BG else Ui.YELLOW) },
+            LinearLayout.LayoutParams(dp(18f), dp(18f)))
+        else pill.addView(Ui.text(activity, label, 14f, if (chosen) Ui.BG else Ui.TEXT, bold = chosen))
+        tabs.addView(pill, LinearLayout.LayoutParams(-2, dp(32f)).apply { rightMargin = dp(6f) })
     }
 
     /** The page in the middle of the screen changed: move the ring to it. */
@@ -137,11 +172,19 @@ class PagesPanel(
         }
         val height = (width * sheet.height / sheet.width).toInt()
         item.addView(picture, LinearLayout.LayoutParams(width + dp(6f), height + dp(6f)))
-        item.addView(Ui.text(activity, "${index + 1}", 13f, Ui.DIM).apply { setPadding(0, dp(5f), 0, dp(14f)) })
+        val number = Ui.row(activity).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(5f), 0, dp(14f))
+            addView(Ui.text(activity, "${index + 1}", 13f, Ui.DIM))
+            if (sheet.favourite) addView(View(activity).apply { background = Icons.drawable("star", Ui.YELLOW) },
+                LinearLayout.LayoutParams(dp(14f), dp(14f)).apply { leftMargin = dp(6f) })
+        }
+        item.addView(number)
         item.tag = index
         item.setOnClickListener { page.showPage(index) }
         item.setOnLongClickListener { hold(index, item); true }
-        item.setOnTouchListener(Drag(index))
+        // Moving pages needs them all in view: not while only the starred ones show.
+        if (!starredOnly) item.setOnTouchListener(Drag(index))
         if (index == current) ringOn(item, true)
         return item
     }
@@ -170,7 +213,7 @@ class PagesPanel(
     private fun ringOn(item: View, on: Boolean) {
         val group = item as LinearLayout
         group.getChildAt(0).background = if (on) GradientDrawable().apply { cornerRadius = dp(9f).toFloat(); setColor(Ui.ACCENT) } else null
-        (group.getChildAt(1) as android.widget.TextView).apply {
+        ((group.getChildAt(1) as ViewGroup).getChildAt(0) as android.widget.TextView).apply {
             setTextColor(if (on) Ui.BRIGHT else Ui.DIM)
             typeface = if (on) android.graphics.Typeface.DEFAULT_BOLD else android.graphics.Typeface.DEFAULT
         }
@@ -214,6 +257,8 @@ class PagesPanel(
         option("add", Strings.NEW_PAGE_AFTER) { document().insertAfter(index); done() }
         option("pages", Strings.DUPLICATE) { document().duplicate(index); done() }
         option("dot", Strings.paperIs(name(sheet.paper))) { paperMenu(index) }
+        if (sheet.favourite) option("star-off", Strings.UNSTAR) { document().favourite(index, false); done() }
+        else option("star", Strings.STAR) { document().favourite(index, true); done() }
         // The only page stays: a notebook has at least one (the whole notebook goes from the library).
         if (document().pages.size > 1) option("delete", Strings.TO_TRASH, tint = Ui.RED) {
             closeMenu()
