@@ -83,9 +83,17 @@ class PagesPanel(
 
     /** Only the pages marked with a star, or every page. */
     private var starredOnly = false
+    /** The PDF's own index instead of the pages. */
+    private var indexShown = false
+    /** The index read, for the PDFs it was read from (their names); read again when they change. */
+    private var index: List<PdfIndex.Entry>? = null
+    private var indexOf: List<String> = emptyList()
+    /** The index's lines as shown, and which one is marked as where the reader is. */
+    private val indexLines = ArrayList<View>()
+    private var indexMarked = -1
     private val tabs = Ui.row(activity).apply {
         gravity = Gravity.CENTER_VERTICAL
-        setPadding(dp(14f), 0, dp(14f), dp(12f))
+        setPadding(dp(10f), 0, dp(10f), dp(12f))
     }
     private val empty = Ui.text(activity, Strings.NO_FAVOURITES, 14f, Ui.DIM).apply {
         setPadding(dp(18f), dp(12f), dp(18f), 0)
@@ -122,29 +130,87 @@ class PagesPanel(
         current = page.currentPage
         list.removeAllViews()
         showTabs()
+        if (indexShown) {
+            showIndex(pages)
+            return
+        }
         for ((i, sheet) in pages.withIndex()) if (!starredOnly || sheet.favourite) list.addView(item(i, sheet, dark))
         if (starredOnly && list.childCount == 0) list.addView(empty)
     }
 
     private fun showTabs() {
         tabs.removeAllViews()
-        tab(Strings.ALL_PAGES, null, !starredOnly) { starredOnly = false; refresh() }
-        tab("", "star", starredOnly) { starredOnly = true; refresh() }
+        tab(Strings.ALL_PAGES, null, !starredOnly && !indexShown) { starredOnly = false; indexShown = false; refresh() }
+        tab("", "star", starredOnly && !indexShown) { starredOnly = true; indexShown = false; refresh() }
+        // Only for a notebook with a PDF in it.
+        if (document().pages.any { it.pdf != null }) tab(Strings.INDEX, "toc", indexShown, Ui.TEXT) { indexShown = true; refresh() }
+        else indexShown = false
+    }
+
+    /** The PDF's bookmarks, read once off the main thread; a tap goes to the page. */
+    private fun showIndex(pages: List<Page>) {
+        val names = pages.mapNotNull { it.pdf?.name }.distinct()
+        // Pages added, moved or trashed change where bookmarks point: read again.
+        val key = names + pages.map { it.pdf?.let { p -> "${p.name}:${p.index}" } ?: "" }
+        val known = index
+        if (known == null || key != indexOf) {
+            index = null
+            indexOf = key
+            list.addView(note(Strings.INDEX_LOADING))
+            worker.execute {
+                val read = PdfIndex.read(activity, pages)
+                activity.runOnUiThread {
+                    if (indexOf == key) { index = read; if (open && indexShown) refresh() }
+                }
+            }
+            return
+        }
+        if (known.isEmpty()) {
+            list.addView(note(Strings.NO_INDEX))
+            return
+        }
+        indexLines.clear()
+        for (entry in known) indexLine(entry).also { indexLines.add(it); list.addView(it, LinearLayout.LayoutParams(-1, -2)) }
+        indexMarked = -1
+        markIndex(PdfIndex.currentEntry(known, current))
+    }
+
+    /** Marks line [at] of the index as where the reader is, and unmarks the one before. */
+    private fun markIndex(at: Int) {
+        if (at == indexMarked) return
+        indexLines.getOrNull(indexMarked)?.background = null
+        indexLines.getOrNull(at)?.background = Ui.rounded(Ui.RAISED, 10f, activity)
+        indexMarked = at
+    }
+
+    private fun note(text: String) = Ui.text(activity, text, 14f, Ui.DIM).apply {
+        setPadding(dp(4f), dp(12f), dp(4f), 0)
+    }
+
+    private fun indexLine(entry: PdfIndex.Entry): View = Ui.row(activity).apply {
+        gravity = Gravity.CENTER_VERTICAL
+        setPadding(dp(8f) + dp(12f) * entry.depth, dp(10f), dp(8f), dp(10f))
+        addView(Ui.text(activity, entry.title, if (entry.depth == 0) 14f else 13f, if (entry.depth == 0) Ui.TEXT else Ui.DIM,
+            bold = entry.depth == 0).apply { maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END },
+            LinearLayout.LayoutParams(0, -2, 1f))
+        addView(Ui.text(activity, "${entry.page + 1}", 13f, Ui.DIM).apply { setPadding(dp(8f), 0, 0, 0) })
+        setOnClickListener { page.showPage(entry.page) }
     }
 
     /** A pill: filled when chosen. [glyph] instead of words for the star. */
-    private fun tab(label: String, glyph: String?, chosen: Boolean, onClick: () -> Unit) {
+    private fun tab(label: String, glyph: String?, chosen: Boolean, tint: Int = Ui.YELLOW, onClick: () -> Unit) {
         val pill = Ui.row(activity).apply {
             gravity = Gravity.CENTER
-            setPadding(dp(12f), dp(6f), dp(12f), dp(6f))
+            // Narrow enough for three pills in the panel's width (the third is the index's).
+            setPadding(dp(10f), dp(6f), dp(10f), dp(6f))
             background = if (chosen) Ui.rounded(Ui.ACCENT, 14f, activity) else null
             setOnClickListener { onClick() }
             contentDescription = label.ifEmpty { Strings.STAR }
         }
-        if (glyph != null) pill.addView(View(activity).apply { background = Icons.drawable(glyph, if (chosen) Ui.BG else Ui.YELLOW) },
+        if (glyph != null) pill.addView(View(activity).apply { background = Icons.drawable(glyph, if (chosen) Ui.BG else tint) },
             LinearLayout.LayoutParams(dp(18f), dp(18f)))
         else pill.addView(Ui.text(activity, label, 14f, if (chosen) Ui.BG else Ui.TEXT, bold = chosen))
-        tabs.addView(pill, LinearLayout.LayoutParams(-2, dp(32f)).apply { rightMargin = dp(6f) })
+        tabs.addView(pill, LinearLayout.LayoutParams(-2, dp(32f)).apply { rightMargin = dp(4f) })
     }
 
     /** The page in the middle of the screen changed: move the ring to it. */
@@ -153,6 +219,7 @@ class PagesPanel(
         ring(current, false)
         current = index
         ring(index, true)
+        if (indexShown) this.index?.let { markIndex(PdfIndex.currentEntry(it, index)) }
     }
 
     // --- one page -----------------------------------------------------------------
