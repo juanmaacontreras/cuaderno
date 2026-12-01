@@ -5,6 +5,12 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
 
 ## 2026-12-01
 
+- **Releases are signed on GitHub** (origen: Juanma, "no voy a hacer nada en esta pc", option 1
+  of two). The key goes to two repository secrets, `CUADERNO_KEYSTORE` (the .jks in base64)
+  and `CUADERNO_SIGNING_PROPERTIES`; the "Release" workflow writes them to the runner, runs
+  `tools/release.sh` and deletes them. Replaces "the key never leaves the PC": the risk taken
+  is that whoever controls his GitHub account can sign an update. A new key was ruled out:
+  the tablet would have to uninstall the app, losing its notebooks.
 - **A top bar over the writing screen** (origen: Juanma, to reach the app's main screen
   without leaving; the layout is Claude's). Left: "‹ Materia · Cuaderno" (only the notebook's
   name when it has no subject); a tap opens the library on that subject. Right: "pág. n / N"
