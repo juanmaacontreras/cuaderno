@@ -24,6 +24,9 @@ points, shared by screen and PDF), `Store`,
 
 ## Verified, and not
 
+- Icons instead of ⋯ (UX round, step 5): the screen render looked at (`tools/screens.sh`, 1);
+  no new test (the buttons call what the menu did). `ScreensTest.thePages*` fail since
+  before this change (a page's menu not found), to look at. Not on the emulator nor the tablet.
 - Finger tap takes a picture (UX round, step 4): tested (`LassoViewTest`: a 0.5 s rest takes
   nothing, a quick tap takes it with the actions shown, the finger moves it, the pen elsewhere
   writes and puts the lasso away, a tap on nothing lets go), seen failing with the tap time
@@ -178,8 +181,7 @@ points, shared by screen and PDF), `Store`,
 ## Next
 
 - **UX round approved 2026-12-01** (decisions): done the box with the ink, the halo, the
-  rectangle, the finger tap on pictures. Next, in order: icons instead
-  of ⋯, top bar to the library.
+  rectangle, the finger tap on pictures, the icons. Next: top bar to the library.
 
 0. **Phase 3 approved (2026-11-19), in three slices.** Done: lasso, move, delete (v26); size,
    colour, copy, cut, paste (v27); pictures (v28, format 2). Phase 3 is built: its test is

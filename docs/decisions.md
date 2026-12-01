@@ -5,6 +5,12 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
 
 ## 2026-12-01
 
+- **Daily actions as icons, top right** (origen: Juanma, "me molesta tocar los 3 puntos"; the
+  layout is Claude's). A floating row over the page's top right corner: undo, redo, insert
+  picture, paste (in the middle of what is in view), export to PDF, light or dark paper, ⋯.
+  The ⋯ keeps only recording and fluency. Undo and redo leave the left bar, which keeps the
+  tools and colours. The update button moved under the row. The row covers a corner of the
+  sheet; with the top bar (next step) it may move there.
 - **A finger's tap takes a picture** (origen: Juanma; the rules are Claude's). A single finger
   down and up within 0.3 s and without moving takes the top picture under it, with any tool;
   a finger resting longer (a palm) takes nothing, and fingers still never write. It is then

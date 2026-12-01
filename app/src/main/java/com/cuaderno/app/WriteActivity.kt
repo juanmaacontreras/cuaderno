@@ -57,6 +57,8 @@ class WriteActivity : Activity() {
     lateinit var bar: LinearLayout
         private set
     private lateinit var widthPanel: LinearLayout
+    /** Undo, redo, picture, paste, PDF, paper and ⋯: top right, over the page. */
+    private lateinit var actions: LinearLayout
     lateinit var pages: PagesPanel
         private set
     private lateinit var notice: TextView
@@ -109,6 +111,11 @@ class WriteActivity : Activity() {
             val pad = Ui.dp(this@WriteActivity, 6f)
             setPadding(pad, Ui.dp(this@WriteActivity, 8f), pad, Ui.dp(this@WriteActivity, 8f))
         }
+        actions = Ui.row(this).apply {
+            background = Ui.rounded(Ui.SURFACE, 16f, this@WriteActivity)
+            val pad = Ui.dp(this@WriteActivity, 2f)
+            setPadding(pad, pad, pad, pad)
+        }
         widthPanel = Ui.row(this).apply {
             background = Ui.rounded(Ui.SURFACE, 16f, this@WriteActivity)
             val pad = Ui.dp(this@WriteActivity, 4f)
@@ -128,7 +135,9 @@ class WriteActivity : Activity() {
             addView(recorder, FrameLayout.LayoutParams(-1, -1))
             addView(pages.view, FrameLayout.LayoutParams(Ui.dp(this@WriteActivity, 176f), -1, Gravity.START))
             addView(widthPanel, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { setMargins(m, m, m, m) })
-            addView(updateButton, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { setMargins(m, m, m, m) })
+            addView(actions, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { setMargins(m, m, m, m) })
+            // Under the actions.
+            addView(updateButton, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { setMargins(m, Ui.dp(this@WriteActivity, 68f), m, m) })
             addView(notice, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START).apply { setMargins(m, m, m, m) })
         }
         setContentView(FrameLayout(this).apply {
@@ -249,12 +258,22 @@ class WriteActivity : Activity() {
                 renderBar()
             })
         }
-        bar.addView(View(this), LinearLayout.LayoutParams(1, 0, 1f))
-        bar.addView(Ui.tool(this, "undo", dim = !document.canUndo) { document.undo(); changed() })
-        bar.addView(Ui.tool(this, "redo", dim = !document.canRedo) { document.redo(); changed() })
+
+        // What is done every day, each with its icon, top right (2026-12-01); the rare ones under ⋯.
+        actions.removeAllViews()
+        actions.addView(Ui.tool(this, "undo", dim = !document.canUndo) { document.undo(); changed() })
+        actions.addView(Ui.tool(this, "redo", dim = !document.canRedo) { document.redo(); changed() })
+        actions.addView(Ui.tool(this, "image") { pickPicture() })
+        actions.addView(Ui.tool(this, "paste") { pasteAt(page.width / 2f, page.height / 2f) })
+        actions.addView(Ui.tool(this, "pdf") { export() })
+        actions.addView(Ui.tool(this, "contrast") {
+            page.darkPaper = !page.darkPaper
+            prefs.edit().putBoolean("dark_paper", page.darkPaper).apply()
+            renderBar()
+        })
         lateinit var more: View
         more = Ui.tool(this, "more") { menu(more) }
-        bar.addView(more)
+        actions.addView(more)
 
         widthPanel.removeAllViews()
         val marker = page.tool == Tool.HIGHLIGHTER
@@ -320,26 +339,16 @@ class WriteActivity : Activity() {
 
     private fun menu(anchor: View) {
         val popup = PopupMenu(this, anchor)
-        popup.menu.add(0, 5, 0, Strings.INSERT_PICTURE)
-        popup.menu.add(0, 1, 0, Strings.EXPORT)
-        popup.menu.add(0, 3, 1, if (page.darkPaper) Strings.PAPER_LIGHT else Strings.PAPER_DARK)
         popup.menu.add(0, 2, 2, if (recorder.recording) Strings.RECORD_STOP else Strings.RECORD)
         popup.menu.add(0, 4, 3, if (page.onFluency != null) Strings.FLUENCY_STOP else Strings.FLUENCY)
         popup.setOnMenuItemClickListener { item ->
             when (item.itemId) {
-                1 -> export()
-                5 -> pickPicture()
                 2 -> if (recorder.recording) stopRecording() else recorder.begin()
                 4 -> if (page.onFluency != null) {
                     page.onFluency = null
                     showProblem(null)
                 } else {
                     page.onFluency = { frames, worst, hz -> showProblem(Strings.fluency(frames, worst, hz)) }
-                }
-                3 -> {
-                    page.darkPaper = !page.darkPaper
-                    prefs.edit().putBoolean("dark_paper", page.darkPaper).apply()
-                    renderBar()
                 }
             }
             true
