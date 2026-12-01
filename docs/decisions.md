@@ -5,6 +5,13 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
 
 ## 2026-12-01
 
+- **The PDF's own index (phase 4, slice 4)** (origen: the approved design, "Todas · ★ · Índice";
+  details Claude's). A third tab in the pages panel, an index icon (the word did not fit the
+  panel's width), only in a notebook with a PDF. It lists the PDF's bookmarks read with PdfBox,
+  three levels deep at most, indented, each with the notebook page it opens; a tap goes there.
+  Bookmarks follow pages moved or added, and leave out a page sent to the trash. With no
+  bookmarks it says so and points to the star. Nothing is stored: read again when the PDF
+  pages change, off the main thread.
 - **Releases are signed on GitHub** (origen: Juanma, "no voy a hacer nada en esta pc", option 1
   of two). The key goes to two repository secrets, `CUADERNO_KEYSTORE` (the .jks in base64)
   and `CUADERNO_SIGNING_PROPERTIES`; the "Release" workflow writes them to the runner, runs

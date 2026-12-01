@@ -24,6 +24,12 @@ points, shared by screen and PDF), `Store`,
 
 ## Verified, and not
 
+- The PDF's index (phase 4 slice 4): tested (`PdfIndexTest` with real PDFs made by PdfBox:
+  bookmarks with depth and page, following a page moved and leaving out a trashed one, no PDF
+  or an unreadable one gives none, the tab lists them and a tap goes there, no bookmarks says
+  so, no tab without a PDF), seen failing with the depth dropped. Render looked at. Not on the
+  emulator nor tried with a real cátedra PDF.
+
 - Top bar and icons instead of ⋯ (UX round, steps 5 and 6): tested (`LibraryActivityTest`: the
   bar reads "‹ Circuitos · Teoría · Unidad 3", a tap goes to the library on Circuitos); the
   buttons call what the menu did, no test of their own. Renders 1 and 8 looked at; the
@@ -191,7 +197,8 @@ points, shared by screen and PDF), `Store`,
    redoing an exercise rearranging parts without rewriting (plan). Shapes (also phase 3 in the
    plan) wait for what feels odd about holding the pen still.
 5. Phase 4 (PDF), approved 2026-11-19: import and write on it (v30, format 3); export keeping
-   the PDF's text (v31); favourite pages (v38, format 4). Next: the PDF's own index. Juanma is away: he tries
+   the PDF's text (v31); favourite pages (v38, format 4); the PDF's index. Phase 4 is built: its test is a whole
+   cátedra guide solved on the PDF. Juanma is away: he tries
    v24..v26+ together when back, then the week of classes.
    **Phase 2, in slices** (designs `fase2-*.png` approved). Done: notebooks and the library
    (v20), the pages panel (v21), the paper redrawn at once (v22), pages added by pulling (v23),
