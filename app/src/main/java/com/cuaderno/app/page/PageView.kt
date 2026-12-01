@@ -106,8 +106,19 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
     /** Called on the main thread when what the lasso took changes (the bar rings its colour). */
     var onSelect: (() -> Unit)? = null
 
-    /** Strokes the lasso took: their page and their indices in it. */
-    private class Picked(val page: Int, val which: Selection)
+    /**
+     * The selection is a rectangle (the default, 2026-12-01) or a loop. Dragged to the right
+     * the rectangle takes what is mostly inside, like the loop; to the left it takes anything
+     * it touches, shown filled in green.
+     */
+    var rectangle = true
+        set(value) {
+            field = value
+            deselect()
+        }
+
+    /** Strokes the lasso took: their page and their indices in it; [touch] if a leftward rectangle took them. */
+    private class Picked(val page: Int, val which: Selection, val touch: Boolean = false)
     @Volatile private var picked: Picked? = null
         set(value) {
             field = value
@@ -125,6 +136,13 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
     private var loopSize = 0
     private val loopPath = Path()
     private var looping = false
+    /** Where the pen started and is now while a rectangle is drawn, on screen. */
+    private var rectX0 = 0f
+    private var rectY0 = 0f
+    private var rectX1 = 0f
+    private var rectY1 = 0f
+    /** The rectangle being drawn goes left: it takes what it touches. */
+    private val touching get() = rectX1 < rectX0
 
     /**
      * The taken strokes while they are being dragged: drawn on their own, following the
@@ -649,6 +667,7 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
                 loopPath.rewind()
                 loopPath.moveTo(x, y)
                 addLoop(x, y)
+                rectX0 = x; rectY0 = y; rectX1 = x; rectY1 = y
                 marks.update()
             }
             return
@@ -681,8 +700,12 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
             return
         }
         if (looping) {
-            loopPath.lineTo(x, y)
-            addLoop(x, y)
+            if (rectangle) {
+                rectX1 = x; rectY1 = y
+            } else {
+                loopPath.lineTo(x, y)
+                addLoop(x, y)
+            }
             marks.update()
             return
         }
@@ -781,10 +804,18 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
     /** The loop is closed: take what is mostly inside it on its page. */
     private fun take() {
         val page = document?.pages?.getOrNull(strokePage)
-        val closed = loop.copyOf(loopSize)
-        val which = if (page == null) Selection(emptyList())
-            else Selection(Lasso.select(page.strokes, closed), Lasso.selectPictures(page.pictures, closed))
-        picked = if (which.isEmpty) null else Picked(strokePage, which)
+        val touch = rectangle && touching
+        val which = when {
+            page == null -> Selection(emptyList())
+            rectangle -> {
+                val l = pageX(minOf(rectX0, rectX1)); val r = pageX(maxOf(rectX0, rectX1))
+                val t = pageY(minOf(rectY0, rectY1)); val b = pageY(maxOf(rectY0, rectY1))
+                if (touch) Selection(Lasso.touching(page.strokes, l, t, r, b), Lasso.touchingPictures(page.pictures, l, t, r, b))
+                else Lasso.rectangle(l, t, r, b).let { Selection(Lasso.select(page.strokes, it), Lasso.selectPictures(page.pictures, it)) }
+            }
+            else -> loop.copyOf(loopSize).let { Selection(Lasso.select(page.strokes, it), Lasso.selectPictures(page.pictures, it)) }
+        }
+        picked = if (which.isEmpty) null else Picked(strokePage, which, touch)
         marks.update()
         onSelect?.invoke()
     }
@@ -1263,9 +1294,9 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
         brush.render.dark = dark
         val lifted = lift
         val more = brush.tiles.draw(canvas, lifted?.pages ?: pages, dark, x, y, s, width, height, patient)
-        val halo = if (dark) Ui.ACCENT else Ui.ACCENT_DEEP
-        val haloPt = HALO * resources.displayMetrics.density / s
         val taken = picked
+        val halo = if (taken?.touch == true) (if (dark) Ui.GREEN else Ui.GREEN_DEEP) else if (dark) Ui.ACCENT else Ui.ACCENT_DEEP
+        val haloPt = HALO * resources.displayMetrics.density / s
         if (lifted == null && taken != null) pages.getOrNull(taken.page)?.let { page ->
             // What was taken, ringed: its halo over the tiles and the strokes again on top.
             val strokes = taken.which.strokes.mapNotNull { page.strokes.getOrNull(it) }
@@ -1426,6 +1457,7 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
             pathEffect = DashPathEffect(floatArrayOf(8f * d, 6f * d), 0f)
         }
         private val r = RectF()
+        private val fill = Paint().apply { style = Paint.Style.FILL }
         private var shown = false
 
         fun update() {
@@ -1459,7 +1491,24 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
         override fun onDraw(canvas: Canvas) {
             // The light blue is lost on light paper: the deep one there.
             paint.color = if (darkPaper) Ui.ACCENT else Ui.ACCENT_DEEP
-            if (looping) canvas.drawPath(loopPath, paint)
+            if (looping && rectangle) {
+                val l = minOf(rectX0, rectX1); val t = minOf(rectY0, rectY1)
+                val r = maxOf(rectX0, rectX1); val b = maxOf(rectY0, rectY1)
+                if (touching) {
+                    // Left: takes what it touches. Green, filled see-through, dashed.
+                    val green = if (darkPaper) Ui.GREEN else Ui.GREEN_DEEP
+                    fill.color = green; fill.alpha = 60
+                    canvas.drawRect(l, t, r, b, fill)
+                    paint.color = green
+                    canvas.drawRect(l, t, r, b, paint)
+                } else {
+                    // Right: takes what is inside. A plain blue line.
+                    val effect = paint.pathEffect
+                    paint.pathEffect = null
+                    canvas.drawRect(l, t, r, b, paint)
+                    paint.pathEffect = effect
+                }
+            } else if (looping) canvas.drawPath(loopPath, paint)
             // While it is dragged the box is drawn with the ink, in the same frame ([scene]):
             // from here it ran a frame ahead of the ink on the other layer.
             if (lift != null) return

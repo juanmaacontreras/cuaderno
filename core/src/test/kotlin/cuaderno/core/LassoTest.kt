@@ -25,6 +25,28 @@ class LassoTest {
         assertEquals(listOf(0, 2), taken)
     }
 
+    @Test fun aRectangleThatTouchesTakesAnythingItGrazes() {
+        val inside = line(110f, 110f, 190f, 110f)
+        val grazed = line(180f, 150f, 400f, 150f)
+        val crossing = line(50f, 120f, 300f, 120f)     // no sample inside, a piece of line through it
+        val corner = line(201f, 205f, 260f, 260f)      // half a point past its reach: left out
+        val nearby = line(200.4f, 300f, 200.4f, 400f)  // half its width (0.5) reaches the edge
+        val outside = line(300f, 300f, 400f, 300f)
+        val taken = Lasso.touching(listOf(inside, grazed, crossing, corner, nearby, outside), 100f, 100f, 200f, 300f)
+        assertEquals(listOf(0, 1, 2, 4), taken)
+        assertEquals("a dot inside", listOf(0), Lasso.touching(listOf(dot(150f, 150f), dot(250f, 150f)), 100f, 100f, 200f, 200f))
+        val pictures = listOf(Picture("a.jpg", byteArrayOf(1), 190f, 190f, 50f, 50f), Picture("a.jpg", byteArrayOf(1), 210f, 100f, 50f, 50f))
+        assertEquals(listOf(0), Lasso.touchingPictures(pictures, 100f, 100f, 200f, 200f))
+    }
+
+    private fun dot(x: Float, y: Float) = StrokeBuilder(Tool.PEN, -1, 1f).apply { add(x, y, 0.5f, 0f, 0f, 0f) }.build()
+
+    @Test fun aRectangleIsALoopForTheInsideRule() {
+        val mostly = line(120f, 170f, 240f, 170f)
+        val grazed = line(180f, 150f, 400f, 150f)
+        assertEquals(listOf(0), Lasso.select(listOf(mostly, grazed), Lasso.rectangle(200f, 200f, 100f, 100f)))
+    }
+
     @Test fun aLoopNotClosedClosesItselfAndTooFewPointsTakeNothing() {
         val s = line(110f, 110f, 150f, 150f)
         // Three corners of a box: closing it from the last to the first makes a triangle that holds the line.

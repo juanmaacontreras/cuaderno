@@ -224,7 +224,9 @@ class WriteActivity : Activity() {
             widthPanel.visibility = View.GONE
             renderBar()
         })
-        bar.addView(Ui.tool(this, "lasso", on = page.lassoing) {
+        bar.addView(Ui.tool(this, if (page.rectangle) "select" else "lasso", on = page.lassoing) {
+            // Tapped again it switches between the rectangle and the loop.
+            if (page.lassoing) page.rectangle = !page.rectangle
             page.lassoing = true
             page.erasing = false
             widthPanel.visibility = View.GONE

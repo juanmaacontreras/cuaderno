@@ -41,6 +41,41 @@ object Lasso {
         return pictures.indices.filter { contains(loop, pictures[it].x + pictures[it].width / 2, pictures[it].y + pictures[it].height / 2) }
     }
 
+    /** The loop of the rectangle from [x0], [y0] to [x1], [y1], for [select] and [selectPictures]. */
+    fun rectangle(x0: Float, y0: Float, x1: Float, y1: Float): FloatArray =
+        floatArrayOf(x0, y0, x1, y0, x1, y1, x0, y1)
+
+    /**
+     * The indices of [strokes] that touch the rectangle [l], [t], [r], [b] at all, counting
+     * their width: one sample or one piece of line crossing it is enough (2026-12-01).
+     */
+    fun touching(strokes: List<Stroke>, l: Float, t: Float, r: Float, b: Float): List<Int> =
+        strokes.indices.filter { n ->
+            val s = strokes[n]
+            val h = s.width / 2
+            val box = s.bounds
+            val left = l - h; val top = t - h; val right = r + h; val bottom = b + h
+            if (box[2] < left || box[0] > right || box[3] < top || box[1] > bottom) return@filter false
+            if (s.size == 1) return@filter true
+            (1 until s.size).any { i -> crosses(s.x(i - 1), s.y(i - 1), s.x(i), s.y(i), left, top, right, bottom) }
+        }
+
+    /** The indices of [pictures] that overlap the rectangle at all. */
+    fun touchingPictures(pictures: List<Picture>, l: Float, t: Float, r: Float, b: Float): List<Int> =
+        pictures.indices.filter { val p = pictures[it]; p.x <= r && p.x + p.width >= l && p.y <= b && p.y + p.height >= t }
+
+    /** Whether the segment from [ax], [ay] to [bx], [by] has any point in the rectangle (Liang–Barsky clipping). */
+    private fun crosses(ax: Float, ay: Float, bx: Float, by: Float, l: Float, t: Float, r: Float, b: Float): Boolean {
+        var lo = 0f; var hi = 1f
+        val dx = bx - ax; val dy = by - ay
+        for ((p, q) in listOf(-dx to ax - l, dx to r - ax, -dy to ay - t, dy to b - ay)) {
+            if (p == 0f) { if (q < 0f) return false; continue }
+            val k = q / p
+            if (p < 0f) { if (k > hi) return false; if (k > lo) lo = k } else { if (k < lo) return false; if (k < hi) hi = k }
+        }
+        return lo <= hi
+    }
+
     /** Whether a point is inside the closed loop (even-odd rule, so a loop drawn twice round still works). */
     fun contains(loop: FloatArray, x: Float, y: Float): Boolean {
         var inside = false

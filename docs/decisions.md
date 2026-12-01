@@ -5,6 +5,14 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
 
 ## 2026-12-01
 
+- **Rectangle select, two ways** (origen: Juanma; the rules below are Claude's). The selection
+  tool starts as a rectangle; tapping it again switches to the loop and back (icon: a dashed
+  rectangle or the loop). Which way is decided by left or right only: **dragged right** it is
+  a plain blue line and takes what is mostly inside (the loop's rule, through
+  `Lasso.rectangle`); **dragged left**, up or down, it is dashed green with a see-through
+  green fill and takes any stroke whose line, counting its width, touches it, and any picture
+  that overlaps it (`Lasso.touching`). Those take a green halo. The box after taking stays
+  blue. Not remembered between openings: it starts as a rectangle.
 - **A taken stroke carries a halo** (origen: Juanma, "como en Samsung Notes"; the look is
   Claude's). Its own line 3 dp wider on each side, under it, in the box's blue at about half
   see-through; while dragged too. Drawn in `scene` over the tiles with the taken strokes

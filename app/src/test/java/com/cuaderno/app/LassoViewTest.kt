@@ -36,6 +36,7 @@ class LassoViewTest {
     private fun page(): PageView {
         val view = PageView(context, lowLatency = false)
         view.document = Document(Notebook("n", "t", "c", "m", emptyList()))
+        view.rectangle = false   // the loop, unless a test draws a rectangle
         // In a window, as in the app: a tap's click only runs on a view that is attached.
         Robolectric.buildActivity(Activity::class.java).setup().get().setContentView(view)
         view.measure(View.MeasureSpec.makeMeasureSpec(1206, View.MeasureSpec.EXACTLY),
@@ -138,6 +139,41 @@ class LassoViewTest {
         view.penUp()
         view.deselect()
         assertFalse("let go, no halo", ringed(view.snapshot(), 200, 310))
+    }
+
+    /** A rectangle from one corner to the other, in pixels. */
+    private fun rect(view: PageView, x0: Float, y0: Float, x1: Float, y1: Float) {
+        view.penDown(x0, y0)
+        for (i in 1..5) view.penMove(x0 + (x1 - x0) * i / 5, y0 + (y1 - y0) * i / 5)
+        view.penUp()
+    }
+
+    @Test fun aRectangleToTheRightTakesWhatIsInsideToTheLeftWhatItTouches() {
+        val view = written()
+        view.rectangle = true
+        // Over the left half of the top line only: dragged right it is not taken.
+        rect(view, 80f, 80f, 180f, 140f)
+        assertEquals(emptyList<Int>(), view.selection)
+        rect(view, 80f, 80f, 340f, 140f)
+        assertEquals(listOf(0), view.selection)
+        // The same small rectangle dragged up to the left: touching it is enough.
+        rect(view, 180f, 140f, 80f, 80f)
+        assertEquals(listOf(0), view.selection)
+        // Up-left across both lines through their middles.
+        rect(view, 210f, 420f, 190f, 90f)
+        assertEquals(listOf(0, 1), view.selection)
+        assertEquals("the rectangle writes nothing", 2, strokes(view).size)
+        // Touching nothing lets go.
+        rect(view, 700f, 700f, 600f, 600f)
+        assertEquals(emptyList<Int>(), view.selection)
+    }
+
+    @Test fun whatATouchingRectangleTookIsRingedGreen() {
+        val view = written()
+        view.rectangle = true
+        rect(view, 180f, 140f, 80f, 80f)
+        val c = view.snapshot().getPixel(200, 110)
+        assertTrue("green halo", Color.green(c) - Color.blue(c) > 15)
     }
 
     @Test fun thePenDragsItAndUndoBringsItBack() {
