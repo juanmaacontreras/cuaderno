@@ -5,6 +5,12 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
 
 ## 2026-12-01
 
+- **A finger's tap takes a picture** (origen: Juanma; the rules are Claude's). A single finger
+  down and up within 0.3 s and without moving takes the top picture under it, with any tool;
+  a finger resting longer (a palm) takes nothing, and fingers still never write. It is then
+  moved or sized like any selection. If the pen or highlighter was in hand, the pen touching
+  the page away from it lets go and writes that same stroke, and the bar shows the pen again;
+  a tap on nothing lets go too. A tap inside a lasso or rectangle selection does not change it.
 - **Rectangle select, two ways** (origen: Juanma; the rules below are Claude's). The selection
   tool starts as a rectangle; tapping it again switches to the loop and back (icon: a dashed
   rectangle or the loop). Which way is decided by left or right only: **dragged right** it is

@@ -99,6 +99,7 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
     var lassoing = false
         set(value) {
             field = value
+            tappedFrom = false
             if (!value) deselect()
             marks.update()
         }
@@ -116,6 +117,18 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
             field = value
             deselect()
         }
+
+    /**
+     * A picture taken by a finger's tap, with the pen or highlighter in hand: the pen touching
+     * the page away from it lets go and writes, and the tool is the pen's again.
+     */
+    private var tappedFrom = false
+
+    /** A single finger's tap, to take the picture under it: where and when it landed, and which. */
+    private var tapId = -1
+    private var tapX = 0f
+    private var tapY = 0f
+    private var tapAt = 0L
 
     /** Strokes the lasso took: their page and their indices in it; [touch] if a leftward rectangle took them. */
     private class Picked(val page: Int, val which: Selection, val touch: Boolean = false)
@@ -545,6 +558,9 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
                 } else {
                     // A finger that lands while the pen writes is the hand: ignored until it lifts.
                     if (penId != -1) ignored.add(event.getPointerId(index))
+                    if (event.actionMasked == MotionEvent.ACTION_POINTER_DOWN) tapId = -1
+                    tapId = if (event.actionMasked == MotionEvent.ACTION_DOWN && penId == -1) event.getPointerId(index) else -1
+                    tapX = event.x; tapY = event.y; tapAt = event.eventTime
                     if (event.actionMasked == MotionEvent.ACTION_DOWN && penId == -1 &&
                         (handleAt(event.x, event.y) >= 0 || onSelection(event.x, event.y))) {
                         // One finger on what the lasso took moves it, or by a corner resizes it.
@@ -577,6 +593,7 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
                     val i = event.findPointerIndex(dragFinger)
                     if (i >= 0) dragTo(event.getX(i), event.getY(i))
                 } else {
+                    if (tapId != -1 && hypot(event.x - tapX, event.y - tapY) > ViewConfiguration.get(context).scaledTouchSlop) tapId = -1
                     if (pressing && hypot(event.x - pressX, event.y - pressY) > ViewConfiguration.get(context).scaledTouchSlop) cancelPress()
                     fingers(event)
                 }
@@ -590,7 +607,12 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
                 if (id == dragFinger) {
                     dragFinger = -1
                     drop()
+                } else if (id == tapId && event.actionMasked == MotionEvent.ACTION_UP && event.eventTime - tapAt <= TAP_MS &&
+                    hypot(event.x - tapX, event.y - tapY) <= ViewConfiguration.get(context).scaledTouchSlop) {
+                    // Put the page back exactly: a tap is not a scroll.
+                    tapPicture(event.x, event.y)
                 }
+                if (id == tapId) tapId = -1
                 ignored.remove(id)
                 if (event.actionMasked == MotionEvent.ACTION_UP) {
                     ignored.clear()
@@ -603,6 +625,7 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
                 }
             }
             MotionEvent.ACTION_CANCEL -> {
+                tapId = -1
                 if (penId != -1) penCancel()
                 if (dragFinger != -1) { dragFinger = -1; cancelDrag() }
                 if (pull > 0f) { pull = 0f; holdPull(false); clamp(); redraw() }
@@ -655,6 +678,11 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
         if (rub) {
             rubAt(x, y)
             return
+        }
+        if (lassoing && tappedFrom && handleAt(x, y) < 0 && !onSelection(x, y)) {
+            // A picture a finger took, the pen elsewhere: back to writing, and this stroke counts.
+            lassoing = false
+            onSelect?.invoke()
         }
         if (lassoing) {
             val corner = handleAt(x, y)
@@ -986,6 +1014,33 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
             onChange?.invoke()
         }
         redraw()
+    }
+
+    /**
+     * A finger's short tap: takes the picture under it (the top one), to move and size with
+     * the finger or the pen. A tap on nothing lets go of a picture taken this way. A finger
+     * resting longer, like a palm, takes nothing (2026-12-01).
+     */
+    private fun tapPicture(x: Float, y: Float) {
+        val pages = document?.pages ?: return
+        if (scale == 0f) return
+        val n = Render.pageAt(pages, (y - offsetY) / scale)
+        val page = pages.getOrNull(n) ?: return
+        val px = (x - offsetX) / scale
+        val py = (y - offsetY) / scale - Render.top(pages, n)
+        val index = page.pictures.indexOfLast { px >= it.x && px <= it.x + it.width && py >= it.y && py <= it.y + it.height }
+        if (index < 0) {
+            if (tappedFrom) { lassoing = false; onSelect?.invoke() }
+            return
+        }
+        val current = picked
+        if (current != null && current.page == n && index in current.which.pictures) return
+        val from = tappedFrom || !lassoing
+        lassoing = true
+        tappedFrom = from
+        picked = Picked(n, Selection(emptyList(), listOf(index)))
+        marks.update()
+        onSelect?.invoke()
     }
 
     /**
@@ -1670,6 +1725,8 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
         const val EDGE_WAIT_MS = 400L
         /** How fast the page moves at the very edge, dp a second. */
         const val EDGE_SPEED = 900f
+        /** How long a finger may rest and still be a tap that takes a picture, ms. */
+        const val TAP_MS = 300L
         /** dp of halo on each side of a taken stroke. */
         const val HALO = 3f
         /** Points of room between what the lasso took and its box. */

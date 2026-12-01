@@ -371,6 +371,48 @@ class LassoViewTest {
         return out.toByteArray()
     }
 
+    /** A finger down at [x], [y] and up after [ms], in the same place. */
+    private fun fingerTap(view: PageView, x: Float, y: Float, ms: Long) {
+        val properties = arrayOf(MotionEvent.PointerProperties().apply { id = 0; toolType = MotionEvent.TOOL_TYPE_FINGER })
+        val coords = arrayOf(MotionEvent.PointerCoords().apply { this.x = x; this.y = y; pressure = 0.7f })
+        val start = SystemClock.uptimeMillis()
+        for ((action, at) in listOf(MotionEvent.ACTION_DOWN to start, MotionEvent.ACTION_UP to start + ms)) {
+            val event = MotionEvent.obtain(start, at, action, 1, properties, coords, 0, 0, 1f, 1f, 0, 0, 0, 0)
+            view.onTouchEvent(event)
+            event.recycle()
+        }
+    }
+
+    @Test fun aFingerTapTakesAPictureAndThePenElsewhereWritesAgain() {
+        val view = page()
+        view.insertPicture("pic-a.jpg", photo(), 400, 200)
+        view.lassoing = false                               // the pen in hand, nothing taken
+        val p = view.document!!.pages[0].pictures.single()
+        val cx = 8 + (p.x + p.width / 2) * 2; val cy = 8 + (p.y + p.height / 2) * 2
+        fingerTap(view, cx, cy, 500)
+        assertTrue("a resting finger, like a palm, takes nothing", view.selectedPictures.isEmpty())
+        assertFalse(view.lassoing)
+        fingerTap(view, cx, cy, 80)
+        assertEquals(listOf(0), view.selectedPictures)
+        assertTrue("taken, to move and size", view.lassoing)
+        assertEquals(View.VISIBLE, view.actions.visibility)
+        // The finger moves it, as any selection.
+        touch(view, MotionEvent.ACTION_DOWN, cx, cy, MotionEvent.TOOL_TYPE_FINGER)
+        touch(view, MotionEvent.ACTION_MOVE, cx, cy + 40, MotionEvent.TOOL_TYPE_FINGER)
+        touch(view, MotionEvent.ACTION_UP, cx, cy + 40, MotionEvent.TOOL_TYPE_FINGER)
+        assertEquals(p.y + 20f, view.document!!.pages[0].pictures.single().y, 0.01f)
+        // The pen away from it lets go and writes at once.
+        line(view, 30f, 30f, 60f, 30f)
+        assertFalse("back to the pen", view.lassoing)
+        assertEquals(1, strokes(view).size)
+        // Taken again, then a tap on nothing lets go.
+        fingerTap(view, cx, cy + 40, 80)
+        assertEquals(listOf(0), view.selectedPictures)
+        fingerTap(view, 30f, 700f, 80)
+        assertTrue(view.selectedPictures.isEmpty())
+        assertFalse(view.lassoing)
+    }
+
     @Test fun anInsertedPictureLandsInViewTakenWithTheLassoInHand() {
         val view = page()
         val bytes = photo()

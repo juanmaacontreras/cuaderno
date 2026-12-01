@@ -24,6 +24,10 @@ points, shared by screen and PDF), `Store`,
 
 ## Verified, and not
 
+- Finger tap takes a picture (UX round, step 4): tested (`LassoViewTest`: a 0.5 s rest takes
+  nothing, a quick tap takes it with the actions shown, the finger moves it, the pen elsewhere
+  writes and puts the lasso away, a tap on nothing lets go), seen failing with the tap time
+  made long. Not on the emulator (no KVM here) nor the tablet: a real palm is the open question.
 - Rectangle select (UX round, step 3): tested (core `LassoTest`: touching takes a line crossing
   with no sample inside, one reached by its half width, a dot, overlapping pictures; a
   rectangle is a loop for the inside rule; app `LassoViewTest`: right takes only what is
@@ -174,7 +178,7 @@ points, shared by screen and PDF), `Store`,
 ## Next
 
 - **UX round approved 2026-12-01** (decisions): done the box with the ink, the halo, the
-  rectangle. Next, in order: finger tap takes a picture, icons instead
+  rectangle, the finger tap on pictures. Next, in order: icons instead
   of ⋯, top bar to the library.
 
 0. **Phase 3 approved (2026-11-19), in three slices.** Done: lasso, move, delete (v26); size,
