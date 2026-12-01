@@ -59,6 +59,11 @@ class WriteActivity : Activity() {
     private lateinit var widthPanel: LinearLayout
     /** Undo, redo, picture, paste, PDF, paper and ⋯: top right, over the page. */
     private lateinit var actions: LinearLayout
+    /** The top bar: "‹ Materia · Cuaderno" to the library, the page, the actions. */
+    private lateinit var topBar: LinearLayout
+    lateinit var where: TextView
+    private lateinit var pageNumber: TextView
+    private var subject: String? = null
     lateinit var pages: PagesPanel
         private set
     private lateinit var notice: TextView
@@ -75,6 +80,7 @@ class WriteActivity : Activity() {
         val file = intent.getStringExtra(NOTEBOOK)?.let { File(it) } ?: library.last
             ?: library.notebooks().firstOrNull { it.problem == null }?.file ?: File(library.root, "cuaderno.cuaderno")
         this.file = file
+        subject = library.subjectOf(file)
         trash = LibraryActivity.trash(this, library)
         store = Store(file)
         document = store.load()
@@ -97,7 +103,7 @@ class WriteActivity : Activity() {
             }
         }
         pages = PagesPanel(this, page, { document }, { changed() }) { trashPage(it) }
-        page.onPageShown = { pages.markCurrent(it) }
+        page.onPageShown = { pages.markCurrent(it); showPage(it) }
         page.onSelect = { renderBar() }
         page.onAddPage = { document.addPage(); changed() }
         page.canPaste = { Clipboard.clip != null || Pasted.hasSomething(this) }
@@ -111,10 +117,23 @@ class WriteActivity : Activity() {
             val pad = Ui.dp(this@WriteActivity, 6f)
             setPadding(pad, Ui.dp(this@WriteActivity, 8f), pad, Ui.dp(this@WriteActivity, 8f))
         }
-        actions = Ui.row(this).apply {
-            background = Ui.rounded(Ui.SURFACE, 16f, this@WriteActivity)
-            val pad = Ui.dp(this@WriteActivity, 2f)
+        actions = Ui.row(this)
+        where = Ui.text(this, "", 15f, Ui.TEXT).apply {
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+            val pad = Ui.dp(this@WriteActivity, 10f)
             setPadding(pad, pad, pad, pad)
+            setOnClickListener { toLibrary() }
+        }
+        pageNumber = Ui.text(this, "", 13f, Ui.DIM).apply {
+            setPadding(0, 0, Ui.dp(this@WriteActivity, 12f), 0)
+        }
+        topBar = Ui.row(this).apply {
+            setBackgroundColor(Ui.SURFACE)
+            setPadding(Ui.dp(this@WriteActivity, 4f), 0, Ui.dp(this@WriteActivity, 4f), 0)
+            addView(where, LinearLayout.LayoutParams(0, -2, 1f))
+            addView(pageNumber)
+            addView(actions)
         }
         widthPanel = Ui.row(this).apply {
             background = Ui.rounded(Ui.SURFACE, 16f, this@WriteActivity)
@@ -135,15 +154,16 @@ class WriteActivity : Activity() {
             addView(recorder, FrameLayout.LayoutParams(-1, -1))
             addView(pages.view, FrameLayout.LayoutParams(Ui.dp(this@WriteActivity, 176f), -1, Gravity.START))
             addView(widthPanel, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { setMargins(m, m, m, m) })
-            addView(actions, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { setMargins(m, m, m, m) })
-            // Under the actions.
-            addView(updateButton, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { setMargins(m, Ui.dp(this@WriteActivity, 68f), m, m) })
+            addView(updateButton, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { setMargins(m, m, m, m) })
             addView(notice, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START).apply { setMargins(m, m, m, m) })
         }
         setContentView(FrameLayout(this).apply {
-            addView(Ui.row(this@WriteActivity).apply {
-                addView(bar, LinearLayout.LayoutParams(-2, -1))
-                addView(area, LinearLayout.LayoutParams(0, -1, 1f))
+            addView(Ui.column(this@WriteActivity).apply {
+                addView(topBar, LinearLayout.LayoutParams(-1, -2))
+                addView(Ui.row(this@WriteActivity).apply {
+                    addView(bar, LinearLayout.LayoutParams(-2, -1))
+                    addView(area, LinearLayout.LayoutParams(0, -1, 1f))
+                }, LinearLayout.LayoutParams(-1, 0, 1f))
             }, FrameLayout.LayoutParams(-1, -1))
             // A page's menu, over everything (bar included) so a tap anywhere else closes it.
             addView(pages.menuLayer, FrameLayout.LayoutParams(-1, -1))
@@ -204,10 +224,6 @@ class WriteActivity : Activity() {
     private fun renderBar() {
         bar.removeAllViews()
         // Saved on the way out (onPause), as when leaving the app.
-        bar.addView(Ui.tool(this, "library") {
-            startActivity(Intent(this, LibraryActivity::class.java))
-            finish()
-        })
         bar.addView(Ui.tool(this, "pages", on = pages.open) {
             pages.toggle()
             widthPanel.visibility = View.GONE
@@ -259,7 +275,10 @@ class WriteActivity : Activity() {
             })
         }
 
-        // What is done every day, each with its icon, top right (2026-12-01); the rare ones under ⋯.
+        val title = document.title.ifBlank { Strings.UNTITLED }
+        where.text = "‹ " + (subject?.let { "$it · $title" } ?: title)
+        showPage(page.currentPage)
+        // What is done every day, each with its icon, in the top bar (2026-12-01); the rare ones under ⋯.
         actions.removeAllViews()
         actions.addView(Ui.tool(this, "undo", dim = !document.canUndo) { document.undo(); changed() })
         actions.addView(Ui.tool(this, "redo", dim = !document.canRedo) { document.redo(); changed() })
@@ -285,6 +304,18 @@ class WriteActivity : Activity() {
                 renderBar()
             })
         }
+    }
+
+    /** The library, on this notebook's subject. Saved on the way out (onPause), as when leaving the app. */
+    private fun toLibrary() {
+        prefs.edit().putString(LibraryActivity.SHOWN, subject ?: Library.NO_SUBJECT).apply()
+        startActivity(Intent(this, LibraryActivity::class.java))
+        finish()
+    }
+
+    private fun showPage(n: Int) {
+        val total = document.pages.size
+        pageNumber.text = if (total > 1) Strings.pageOf((n + 1).coerceAtMost(total), total) else ""
     }
 
     /** Switches the stylus to [tool] with the colour and width it had last time. */

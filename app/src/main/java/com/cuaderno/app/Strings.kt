@@ -53,6 +53,7 @@ object Strings {
     fun pages(n: Int) = if (n == 1) "1 página" else "$n páginas"
 
     const val PAGES = "Páginas"
+    fun pageOf(n: Int, of: Int) = "pág. $n / $of"
     fun pagesTitle(n: Int) = "Páginas · $n"
     const val PULL_MORE = "Tirá para agregar una página"
     const val PULL_HOLD = "Mantené para agregar una página"

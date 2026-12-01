@@ -79,7 +79,7 @@ class PagesPanelTest {
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
     private fun openPanel(screen: WriteActivity) {
-        screen.bar.getChildAt(1).performClick()
+        screen.bar.getChildAt(0).performClick()
         idle()
     }
 

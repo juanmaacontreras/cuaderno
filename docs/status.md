@@ -24,9 +24,11 @@ points, shared by screen and PDF), `Store`,
 
 ## Verified, and not
 
-- Icons instead of ⋯ (UX round, step 5): the screen render looked at (`tools/screens.sh`, 1);
-  no new test (the buttons call what the menu did). `ScreensTest.thePages*` fail since
-  before this change (a page's menu not found), to look at. Not on the emulator nor the tablet.
+- Top bar and icons instead of ⋯ (UX round, steps 5 and 6): tested (`LibraryActivityTest`: the
+  bar reads "‹ Circuitos · Teoría · Unidad 3", a tap goes to the library on Circuitos); the
+  buttons call what the menu did, no test of their own. Renders 1 and 8 looked at; the
+  `tools/screens.sh` renders that had stopped working (the pages panel's list moved down one
+  when the ★ tab came) work again. Not on the emulator nor the tablet.
 - Finger tap takes a picture (UX round, step 4): tested (`LassoViewTest`: a 0.5 s rest takes
   nothing, a quick tap takes it with the actions shown, the finger moves it, the pen elsewhere
   writes and puts the lasso away, a tap on nothing lets go), seen failing with the tap time
@@ -181,7 +183,8 @@ points, shared by screen and PDF), `Store`,
 ## Next
 
 - **UX round approved 2026-12-01** (decisions): done the box with the ink, the halo, the
-  rectangle, the finger tap on pictures, the icons. Next: top bar to the library.
+  rectangle, the finger tap on pictures, the icons, the top bar: all six done.
+  Next: the emulator on the PC for all of them, a release, and his verdict with use.
 
 0. **Phase 3 approved (2026-11-19), in three slices.** Done: lasso, move, delete (v26); size,
    colour, copy, cut, paste (v27); pictures (v28, format 2). Phase 3 is built: its test is
