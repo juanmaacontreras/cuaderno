@@ -126,6 +126,28 @@ class PdfIndexTest {
         assertEquals(3, screen.page.currentPage)
     }
 
+    @Test fun theReaderIsInTheLastEntryOpeningAPageAtOrBeforeTheirs() {
+        val e = listOf(PdfIndex.Entry("Unidad 1", 0, 0), PdfIndex.Entry("Ejercicio 1", 1, 0),
+            PdfIndex.Entry("Ejercicio 2", 1, 2), PdfIndex.Entry("Unidad 2", 0, 5))
+        assertEquals("both open page 1: the deeper, later one", 1, PdfIndex.currentEntry(e, 0))
+        assertEquals("between two: the one before", 2, PdfIndex.currentEntry(e, 4))
+        assertEquals(3, PdfIndex.currentEntry(e, 9))
+        assertEquals("before the first", -1, PdfIndex.currentEntry(listOf(PdfIndex.Entry("x", 0, 2)), 1))
+    }
+
+    @Test fun theLineWhereTheReaderIsIsMarkedAndFollowsThePage() {
+        val screen = open(pdf())
+        showIndex(screen)
+        fun marked(title: String) = (find(screen.pages.view, title)!!.parent as View).background != null
+        assertTrue("on page 1: Unidad 1", marked("Unidad 1") && !marked("Ejercicio 1") && !marked("Unidad 2"))
+        screen.page.showPage(2)   // page 3: inside Ejercicio 1, which opens page 2
+        shadowOf(android.os.Looper.getMainLooper()).idle()
+        assertTrue("on page 3: Ejercicio 1", marked("Ejercicio 1") && !marked("Unidad 1"))
+        screen.page.showPage(3)
+        shadowOf(android.os.Looper.getMainLooper()).idle()
+        assertTrue("on page 4: Unidad 2", marked("Unidad 2") && !marked("Ejercicio 1"))
+    }
+
     @Test fun aPdfWithoutBookmarksSaysSo() {
         val screen = open(pdf(outline = false))
         showIndex(screen)

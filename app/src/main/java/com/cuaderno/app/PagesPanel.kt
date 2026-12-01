@@ -88,9 +88,12 @@ class PagesPanel(
     /** The index read, for the PDFs it was read from (their names); read again when they change. */
     private var index: List<PdfIndex.Entry>? = null
     private var indexOf: List<String> = emptyList()
+    /** The index's lines as shown, and which one is marked as where the reader is. */
+    private val indexLines = ArrayList<View>()
+    private var indexMarked = -1
     private val tabs = Ui.row(activity).apply {
         gravity = Gravity.CENTER_VERTICAL
-        setPadding(dp(14f), 0, dp(14f), dp(12f))
+        setPadding(dp(10f), 0, dp(10f), dp(12f))
     }
     private val empty = Ui.text(activity, Strings.NO_FAVOURITES, 14f, Ui.DIM).apply {
         setPadding(dp(18f), dp(12f), dp(18f), 0)
@@ -166,7 +169,18 @@ class PagesPanel(
             list.addView(note(Strings.NO_INDEX))
             return
         }
-        for (entry in known) list.addView(indexLine(entry), LinearLayout.LayoutParams(-1, -2))
+        indexLines.clear()
+        for (entry in known) indexLine(entry).also { indexLines.add(it); list.addView(it, LinearLayout.LayoutParams(-1, -2)) }
+        indexMarked = -1
+        markIndex(PdfIndex.currentEntry(known, current))
+    }
+
+    /** Marks line [at] of the index as where the reader is, and unmarks the one before. */
+    private fun markIndex(at: Int) {
+        if (at == indexMarked) return
+        indexLines.getOrNull(indexMarked)?.background = null
+        indexLines.getOrNull(at)?.background = Ui.rounded(Ui.RAISED, 10f, activity)
+        indexMarked = at
     }
 
     private fun note(text: String) = Ui.text(activity, text, 14f, Ui.DIM).apply {
@@ -176,7 +190,6 @@ class PagesPanel(
     private fun indexLine(entry: PdfIndex.Entry): View = Ui.row(activity).apply {
         gravity = Gravity.CENTER_VERTICAL
         setPadding(dp(8f) + dp(12f) * entry.depth, dp(10f), dp(8f), dp(10f))
-        if (entry.page == current) background = Ui.rounded(Ui.RAISED, 10f, activity)
         addView(Ui.text(activity, entry.title, if (entry.depth == 0) 14f else 13f, if (entry.depth == 0) Ui.TEXT else Ui.DIM,
             bold = entry.depth == 0).apply { maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END },
             LinearLayout.LayoutParams(0, -2, 1f))
@@ -188,7 +201,8 @@ class PagesPanel(
     private fun tab(label: String, glyph: String?, chosen: Boolean, tint: Int = Ui.YELLOW, onClick: () -> Unit) {
         val pill = Ui.row(activity).apply {
             gravity = Gravity.CENTER
-            setPadding(dp(12f), dp(6f), dp(12f), dp(6f))
+            // Narrow enough for three pills in the panel's width (the third is the index's).
+            setPadding(dp(10f), dp(6f), dp(10f), dp(6f))
             background = if (chosen) Ui.rounded(Ui.ACCENT, 14f, activity) else null
             setOnClickListener { onClick() }
             contentDescription = label.ifEmpty { Strings.STAR }
@@ -196,7 +210,7 @@ class PagesPanel(
         if (glyph != null) pill.addView(View(activity).apply { background = Icons.drawable(glyph, if (chosen) Ui.BG else tint) },
             LinearLayout.LayoutParams(dp(18f), dp(18f)))
         else pill.addView(Ui.text(activity, label, 14f, if (chosen) Ui.BG else Ui.TEXT, bold = chosen))
-        tabs.addView(pill, LinearLayout.LayoutParams(-2, dp(32f)).apply { rightMargin = dp(6f) })
+        tabs.addView(pill, LinearLayout.LayoutParams(-2, dp(32f)).apply { rightMargin = dp(4f) })
     }
 
     /** The page in the middle of the screen changed: move the ring to it. */
@@ -205,6 +219,7 @@ class PagesPanel(
         ring(current, false)
         current = index
         ring(index, true)
+        if (indexShown) this.index?.let { markIndex(PdfIndex.currentEntry(it, index)) }
     }
 
     // --- one page -----------------------------------------------------------------

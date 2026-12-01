@@ -15,6 +15,16 @@ object PdfIndex {
     /** One bookmark: its [title], how deep it sits (0 at the top), and the notebook page it opens. */
     data class Entry(val title: String, val depth: Int, val page: Int)
 
+    /**
+     * The entry the reader is in on notebook page [page]: the one opening the nearest page at or
+     * before it (of several opening the same page, the last, usually the deepest). -1 before the first.
+     */
+    fun currentEntry(entries: List<Entry>, page: Int): Int {
+        var found = -1
+        for ((i, e) in entries.withIndex()) if (e.page <= page && (found < 0 || e.page >= entries[found].page)) found = i
+        return found
+    }
+
     /** Deeper than this is not shown: an index is for finding a section, not every line. */
     private const val MAX_DEPTH = 3
 

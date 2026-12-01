@@ -27,8 +27,18 @@ points, shared by screen and PDF), `Store`,
 - The PDF's index (phase 4 slice 4): tested (`PdfIndexTest` with real PDFs made by PdfBox:
   bookmarks with depth and page, following a page moved and leaving out a trashed one, no PDF
   or an unreadable one gives none, the tab lists them and a tap goes there, no bookmarks says
-  so, no tab without a PDF), seen failing with the depth dropped. Render looked at. Not on the
-  emulator nor tried with a real cátedra PDF.
+  so, no tab without a PDF), seen failing with the depth dropped. Render looked at. The line
+  where the reader is is marked and follows the page (`PdfIndexTest`, seen failing with the old
+  mark, which only lit lines opening exactly the page shown and never moved). Emulator
+  (2026-12-01, PC): a 7-page guide with two levels of bookmarks made with Ghostscript, imported
+  from the picker; the tab lists them indented with their pages, a tap on "Ejercicio 3" went to
+  page 6 and marked it, scrolling back with a finger moved the mark to "Ejercicio 2". The
+  emulator showed the index tab squeezed to a sliver (three pills wider than the panel):
+  pills narrowed, seen whole after. Not on the tablet nor with a real cátedra PDF.
+- UX round on the emulator (2026-12-01, PC): the top bar ("‹ Cuaderno", "pág. 1 / 3", the
+  icons) and its tap to the library; rectangle drawn rightwards took two strokes with a blue
+  halo; dragged, the box and the ink moved together (screenshot mid-drag); leftwards it took a
+  line it only touched, green halo. The finger tap on a picture was not tried there.
 
 - Top bar and icons instead of ⋯ (UX round, steps 5 and 6): tested (`LibraryActivityTest`: the
   bar reads "‹ Circuitos · Teoría · Unidad 3", a tap goes to the library on Circuitos); the

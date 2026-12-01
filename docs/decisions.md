@@ -18,6 +18,10 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
   Bookmarks follow pages moved or added, and leave out a page sent to the trash. With no
   bookmarks it says so and points to the star. Nothing is stored: read again when the PDF
   pages change, off the main thread.
+- **The index marks where the reader is** (origen: Claude, found on the emulator): the line
+  opening the nearest page at or before the one shown (of several on that page, the last,
+  usually the deepest), moved as the page changes. The tabs' pills are narrower (10 dp each
+  side, 4 dp apart) so the third fits the 176 dp panel.
 - **Releases are signed on GitHub** (origen: Juanma, "no voy a hacer nada en esta pc", option 1
   of two). The key goes to two repository secrets, `CUADERNO_KEYSTORE` (the .jks in base64)
   and `CUADERNO_SIGNING_PROPERTIES`; the "Release" workflow writes them to the runner, runs
