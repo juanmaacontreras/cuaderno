@@ -1,12 +1,12 @@
 # Status
 
-Updated: 2026-12-01. Read with `CLAUDE.md` at the start of a session; update at the end.
+Updated: 2026-12-01 (v41). Read with `CLAUDE.md` at the start of a session; update at the end.
 
 ## Where it is
 
 **Phase 1 (write a page) built, waiting for his class-long trial. Phase 2 (notebooks) in
 built: library, pages panel, pulling for a new page, trash; waiting for his week of classes
-with it. Phase 3 (lasso) approved and being built in slices: take, move, delete (v26), size, colour, copy, cut, paste (v27), pictures (v28): phase 3 built. Phase 4: PDF import (v30), export keeping the PDF (v31). Pictures pasted from the clipboard and picked from the gallery (v32). Favourite pages, format 4 (v38).**
+with it. Phase 3 (lasso) approved and being built in slices: take, move, delete (v26), size, colour, copy, cut, paste (v27), pictures (v28): phase 3 built. Phase 4: PDF import (v30), export keeping the PDF (v31). Pictures pasted from the clipboard and picked from the gallery (v32). Favourite pages, format 4 (v38). The UX round and the PDF's own index (v41): phase 4 built, its test is a whole cátedra guide on the tablet.**
 
 The app opens on the last notebook; the bar's top button goes to the library (subjects down
 the left, notebooks as covers, new notebook with its subject and paper). Sheets are A4, light
