@@ -108,7 +108,12 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
 
     /** Strokes the lasso took: their page and their indices in it. */
     private class Picked(val page: Int, val which: Selection)
-    private var picked: Picked? = null
+    @Volatile private var picked: Picked? = null
+        set(value) {
+            field = value
+            // The taken strokes carry a halo, drawn with the notebook.
+            display.redraw()
+        }
     /** The indices the lasso took on [selectedPage], for the tests. */
     val selection: List<Int> get() = picked?.which?.strokes ?: emptyList()
     /** The indices of the pictures the lasso took on [selectedPage], for the tests. */
@@ -1258,6 +1263,24 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
         brush.render.dark = dark
         val lifted = lift
         val more = brush.tiles.draw(canvas, lifted?.pages ?: pages, dark, x, y, s, width, height, patient)
+        val halo = if (dark) Ui.ACCENT else Ui.ACCENT_DEEP
+        val haloPt = HALO * resources.displayMetrics.density / s
+        val taken = picked
+        if (lifted == null && taken != null) pages.getOrNull(taken.page)?.let { page ->
+            // What was taken, ringed: its halo over the tiles and the strokes again on top.
+            val strokes = taken.which.strokes.mapNotNull { page.strokes.getOrNull(it) }
+            if (strokes.isNotEmpty()) {
+                canvas.save()
+                canvas.translate(x, y)
+                canvas.scale(s, s)
+                canvas.translate(0f, Render.top(pages, taken.page))
+                canvas.clipRect(0f, 0f, page.width, page.height)
+                for (stroke in strokes) brush.render.halo(canvas, stroke, halo, haloPt)
+                for (stroke in strokes) if (stroke.tool == Tool.HIGHLIGHTER) brush.render.stroke(canvas, stroke)
+                for (stroke in strokes) if (stroke.tool != Tool.HIGHLIGHTER) brush.render.stroke(canvas, stroke)
+                canvas.restore()
+            }
+        }
         lifted?.let {
             canvas.save()
             canvas.translate(x, y)
@@ -1274,6 +1297,7 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
             }
             // Pictures under the highlighter, the highlighter under the ink, as on the page.
             for (picture in it.pictures) brush.render.picture(canvas, picture)
+            for (stroke in it.strokes) brush.render.halo(canvas, stroke, halo, haloPt / k)
             for (stroke in it.strokes) if (stroke.tool == Tool.HIGHLIGHTER) brush.render.stroke(canvas, stroke)
             for (stroke in it.strokes) if (stroke.tool != Tool.HIGHLIGHTER) brush.render.stroke(canvas, stroke)
             canvas.restore()
@@ -1597,6 +1621,8 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
         const val EDGE_WAIT_MS = 400L
         /** How fast the page moves at the very edge, dp a second. */
         const val EDGE_SPEED = 900f
+        /** dp of halo on each side of a taken stroke. */
+        const val HALO = 3f
         /** Points of room between what the lasso took and its box. */
         const val BOX_PAD = 8f
         /** dp around the box that still count as on it, for a finger. */

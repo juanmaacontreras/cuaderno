@@ -117,6 +117,29 @@ class LassoViewTest {
         assertEquals(View.GONE, view.actions.visibility)
     }
 
+    /** Bluer than it is red: the halo's colour on light paper, not the paper or the ink. */
+    private fun ringed(image: android.graphics.Bitmap, x: Int, y: Int): Boolean {
+        val c = image.getPixel(x, y)
+        return Color.blue(c) - Color.red(c) > 30
+    }
+
+    @Test fun whatWasTakenIsRingedAndOnlyThat() {
+        val view = written()
+        // Just beside each line, where only a halo would be.
+        assertFalse("nothing ringed before", ringed(view.snapshot(), 200, 110))
+        loop(view, 80f, 80f, 340f, 140f)
+        val image = view.snapshot()
+        assertTrue("the taken line has a halo", ringed(image, 200, 110))
+        assertFalse("the other one has none", ringed(image, 200, 410))
+        assertTrue("the ink stays on top of it", Color.red(image.getPixel(200, 108)) < 120)
+        view.penDown(200f, 108f)
+        view.penMove(200f, 308f)
+        assertTrue("dragged, with its halo", ringed(view.snapshot(), 200, 310))
+        view.penUp()
+        view.deselect()
+        assertFalse("let go, no halo", ringed(view.snapshot(), 200, 310))
+    }
+
     @Test fun thePenDragsItAndUndoBringsItBack() {
         val view = written()
         loop(view, 80f, 80f, 340f, 140f)

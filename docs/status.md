@@ -24,6 +24,10 @@ points, shared by screen and PDF), `Store`,
 
 ## Verified, and not
 
+- Halo on taken strokes (UX round, step 2): tested (`LassoViewTest`: the taken line ringed,
+  the other not, the ink on top, ringed while dragged, gone when let go), seen failing with
+  the halo made invisible. Render looked at (light and dark). Not on the emulator (no KVM here)
+  nor the tablet.
 - Box and ink dragged together (UX round, step 6 of 6): tests pass; **not tried on the
   emulator** (this cloud container has no KVM): before releasing, on the PC, drag a selection
   with adb's stylus and check box and ink move as one, then "Medir fluidez" while dragging.
@@ -164,8 +168,8 @@ points, shared by screen and PDF), `Store`,
 
 ## Next
 
-- **UX round approved 2026-12-01** (decisions): done the box with the ink. Next, in order: halo on
-  taken strokes, rectangle select (both directions), finger tap takes a picture, icons instead
+- **UX round approved 2026-12-01** (decisions): done the box with the ink, the halo. Next, in order:
+  rectangle select (both directions), finger tap takes a picture, icons instead
   of ⋯, top bar to the library.
 
 0. **Phase 3 approved (2026-11-19), in three slices.** Done: lasso, move, delete (v26); size,

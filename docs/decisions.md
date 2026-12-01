@@ -5,6 +5,11 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
 
 ## 2026-12-01
 
+- **A taken stroke carries a halo** (origen: Juanma, "como en Samsung Notes"; the look is
+  Claude's). Its own line 3 dp wider on each side, under it, in the box's blue at about half
+  see-through; while dragged too. Drawn in `scene` over the tiles with the taken strokes
+  again on top, so the tiles are not redrawn to take or let go. Pictures get none: the box
+  already frames them. The green for "touch" mode comes with the rectangle.
 - **A round of UX, approved as a whole** (origen: Juanma asked for all six; the designs are
   Claude's, https://claude.ai/artifact/MW7JawDCRCYEkEjKvbRMim; he said "mandale", and judges
   with use). One change and one version each, in this order: (6) the selection's box and ink
