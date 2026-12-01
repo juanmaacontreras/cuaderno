@@ -1278,6 +1278,7 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
             for (stroke in it.strokes) if (stroke.tool != Tool.HIGHLIGHTER) brush.render.stroke(canvas, stroke)
             canvas.restore()
         }
+        if (lifted != null) box(canvas, if (dark) Ui.ACCENT else Ui.ACCENT_DEEP, resources.displayMetrics.density, sceneBox)
         held?.let {
             canvas.save()
             canvas.translate(x, y)
@@ -1435,19 +1436,32 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
             // The light blue is lost on light paper: the deep one there.
             paint.color = if (darkPaper) Ui.ACCENT else Ui.ACCENT_DEEP
             if (looping) canvas.drawPath(loopPath, paint)
-            if (!screenBox(r)) return
-            canvas.drawRoundRect(r, 6f * d, 6f * d, paint)
-            // A handle at each corner to make it bigger or smaller.
-            val ring = paint.color
-            for ((x, y) in listOf(r.left to r.top, r.right to r.top, r.left to r.bottom, r.right to r.bottom)) {
-                handle.style = Paint.Style.FILL; handle.color = Ui.BRIGHT
-                canvas.drawCircle(x, y, 9f * d, handle)
-                handle.style = Paint.Style.STROKE; handle.color = ring; handle.strokeWidth = 3f * d
-                canvas.drawCircle(x, y, 9f * d, handle)
-            }
+            // While it is dragged the box is drawn with the ink, in the same frame ([scene]):
+            // from here it ran a frame ahead of the ink on the other layer.
+            if (lift != null) return
+            box(canvas, paint.color, d, r)
         }
-        private val handle = Paint(Paint.ANTI_ALIAS_FLAG)
     }
+
+    /** The dashed box around what was taken and its corner handles, on screen, in [ring]. */
+    private fun box(canvas: Canvas, ring: Int, d: Float, r: RectF) {
+        if (!screenBox(r)) return
+        boxPaint.strokeWidth = 2f * d
+        boxPaint.color = ring
+        if (boxPaint.pathEffect == null) boxPaint.pathEffect = DashPathEffect(floatArrayOf(8f * d, 6f * d), 0f)
+        canvas.drawRoundRect(r, 6f * d, 6f * d, boxPaint)
+        // A handle at each corner to make it bigger or smaller.
+        for ((x, y) in listOf(r.left to r.top, r.right to r.top, r.left to r.bottom, r.right to r.bottom)) {
+            handlePaint.style = Paint.Style.FILL; handlePaint.color = Ui.BRIGHT
+            canvas.drawCircle(x, y, 9f * d, handlePaint)
+            handlePaint.style = Paint.Style.STROKE; handlePaint.color = ring; handlePaint.strokeWidth = 3f * d
+            canvas.drawCircle(x, y, 9f * d, handlePaint)
+        }
+    }
+    // Used by the main thread (Marks) and the render thread (scene), never at once: Marks draws no box during a lift.
+    private val boxPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val handlePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val sceneBox = RectF()
 
     /** Everything in onDraw, one frame behind the pen. */
     private inner class Buffered : View(context), Display {

@@ -3,6 +3,24 @@
 Newest first. "origen" says who decided: Juanma, or Claude (a suggestion until he confirms).
 The plan (`plan.md`) is corrected here when reality contradicts it.
 
+## 2026-12-01
+
+- **A round of UX, approved as a whole** (origen: Juanma asked for all six; the designs are
+  Claude's, https://claude.ai/artifact/MW7JawDCRCYEkEjKvbRMim; he said "mandale", and judges
+  with use). One change and one version each, in this order: (6) the selection's box and ink
+  moving together; (3) a coloured halo on each taken stroke, light blue, green in "touch" mode;
+  (2) a rectangle select, the default, the lasso kept as an option on a second tap: dragged
+  down-right it takes what is inside (the lasso's "mostly inside" rule, Claude's pick: he did
+  not answer), dragged up-left it shows a translucent green fill and takes anything it touches;
+  (4) a short finger tap on a picture takes it to move and size (a resting palm takes nothing);
+  (5) icons instead of the ⋯ menu: undo, redo, insert picture, paste, export, paper, top right
+  (Claude's pick), ⋯ keeps only fluency and recording; (1) a thin top bar "‹ Materia ·
+  Cuaderno" that goes to the library, replacing the bar's library button.
+- **The selection's box is drawn with the dragged ink** (origen: Juanma, "un toque lento").
+  The box was an ordinary view while the ink is on the SurfaceView's layer, so during a drag
+  one was a frame ahead of the other. Now, while lifted, the box and its handles are drawn in
+  `scene` with the ink; at rest it stays in `Marks`.
+
 ## 2026-11-30
 
 - **Favourite pages (phase 4, slice 3), format 4** (origen: the approved design, "Todas · ★ ·

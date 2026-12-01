@@ -1,6 +1,6 @@
 # Status
 
-Updated: 2026-11-30. Read with `CLAUDE.md` at the start of a session; update at the end.
+Updated: 2026-12-01. Read with `CLAUDE.md` at the start of a session; update at the end.
 
 ## Where it is
 
@@ -23,6 +23,10 @@ points, shared by screen and PDF), `Store`,
 `PdfExport`, `WriteActivity`, `LibraryActivity`, `PagesPanel`.
 
 ## Verified, and not
+
+- Box and ink dragged together (UX round, step 6 of 6): tests pass; **not tried on the
+  emulator** (this cloud container has no KVM): before releasing, on the PC, drag a selection
+  with adb's stylus and check box and ink move as one, then "Medir fluidez" while dragging.
 
 - Favourite pages, format 4 (v38, phase 4 slice 3): tested (core: format 4 round trip and
   back to 3 without a star, one undo, copies keep it, a starred blank last page kept on
@@ -159,6 +163,10 @@ points, shared by screen and PDF), `Store`,
   cannot pinch), how it feels, battery.
 
 ## Next
+
+- **UX round approved 2026-12-01** (decisions): done the box with the ink. Next, in order: halo on
+  taken strokes, rectangle select (both directions), finger tap takes a picture, icons instead
+  of ⋯, top bar to the library.
 
 0. **Phase 3 approved (2026-11-19), in three slices.** Done: lasso, move, delete (v26); size,
    colour, copy, cut, paste (v27); pictures (v28, format 2). Phase 3 is built: its test is
