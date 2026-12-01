@@ -242,6 +242,32 @@ semana con el plan Pro.
 | **6. Ecosistema** | Copia de los cuadernos al Drive del cerebro, mandar una página a la PC, y lo que Juanma pida para los otros dispositivos | A definir con él cuando llegue |
 | **7. Extras** | Audio sincronizado, cinta para autoevaluación, símbolos guardados, puntero | Una por una, si las pide |
 
+### Fase 6: dirección acordada (2026-12-01)
+
+Propuesta de Claude, OK de Juanma a la dirección ("me parece bien"); el diseño en imágenes y
+los detalles se aprueban al arrancar la fase, en modo plan.
+
+- **Para qué:** que Juanma diga "mirá mi nota" en una sesión de Claude Code en la nube (la usa
+  desde la PC, la tablet o el celu) y Claude vea la página, sin tocar nada en la tablet. Hoy lo
+  hace a mano: captura, Enlace a la PC, pegar en el chat.
+- **Por el Drive del cerebro, no por Enlace:** Enlace es solo la red de casa y no corre en
+  segundo plano; el Drive llega a la nube, a la facu y a todos los dispositivos.
+- **1. La página de ahora:** con la app abierta, la tablet sube la página que se está viendo
+  como imagen (`Cuaderno/ahora.png`, del orden de 100 KB) y qué cuaderno y página es. Solo si
+  cambió, al pasar a otra página o salir del cuaderno, y tras ~20 s de lápiz quieto después de
+  escribir. Nunca con temporizador ni en segundo plano. Un interruptor para apagarlo.
+- **2. Respaldo:** el formato de siempre (`.cuaderno`, `docs/format.md`), guardado en partes en
+  el Drive para subir solo lo que cambió: una página escrita, unos KB; un PDF, una sola vez
+  (su nombre sale de su contenido). Al lado, una imagen por página cambiada, para leer.
+  Restaurar es juntar las partes. Solo de la tablet al Drive: un solo dispositivo escribe.
+- **Probado:** el conector de Drive de claude.ai entrega una imagen PNG que Claude ve, por
+  descarga (`download_file_content`); leerla como texto devuelve vacío.
+- **Batería (estimado, origen: Claude):** ~2 J por subida con Wi-Fi; 50 a 100 subidas en 2 h,
+  +0,1 a 0,2 % de batería (3 a 5 veces más con datos móviles). Línea base medida: ver
+  `status.md`. Se mide con la subida andando; si gasta más, sube menos seguido.
+- **Lo que hace Juanma una vez:** conectar la app a su cuenta de Google (proyecto gratuito en
+  la consola de Google, guiado).
+
 ### Ideas anotadas, sin diseñar ni ubicar en una fase
 
 Quedan escritas para no perderlas. No están pensadas: antes de construir cualquiera hay

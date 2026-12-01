@@ -5,6 +5,13 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
 
 ## 2026-12-01
 
+- **Phase 6 direction: the Drive, the page being viewed, then the backup** (origen: Claude's
+  proposal, Juanma: "me parece bien"; the detail is in `plan.md`, "Fase 6: dirección
+  acordada"). He studies in Claude Code cloud sessions from any device, so the path is the
+  brain's Drive through claude.ai's connector, not the PC nor Enlace. Checked that day: a PNG
+  put in the Drive comes back through the connector's download as an image Claude sees; its
+  text read is empty. Battery is the constraint he named: uploads only on change, on leaving a
+  page and after ~20 s of a still pen, never on a timer or in the background, with a switch.
 - **Phase 5 (text boxes, handwriting search) set aside** (origen: Juanma: "no creo usar ninguna
   de esas funcionalidades", he says if he needs them). Claude's proposal, kept for then: a "T"
   tool with boxes taken by the lasso and exported as real text (format 5); ML Kit's on-device

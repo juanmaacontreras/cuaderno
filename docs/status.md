@@ -198,6 +198,11 @@ points, shared by screen and PDF), `Store`,
 
 ## Next
 
+- **Phase 6 (ecosystem), direction agreed 2026-12-01** (`plan.md`, "Fase 6: dirección
+  acordada"): the page being viewed to the Drive for Claude, then the backup. Starts in plan
+  mode with rendered designs (the switch, connecting the Google account, an "uploaded" mark).
+  Phase 4 waits for his trial with a real cátedra guide; aesthetic changes he has in mind may
+  come before.
 - **UX round approved 2026-12-01** (decisions): done the box with the ink, the halo, the
   rectangle, the finger tap on pictures, the icons, the top bar: all six done.
   Next: the emulator on the PC for all of them, a release, and his verdict with use.
@@ -213,8 +218,12 @@ points, shared by screen and PDF), `Store`,
    **Phase 2, in slices** (designs `fase2-*.png` approved). Done: notebooks and the library
    (v20), the pages panel (v21), the paper redrawn at once (v22), pages added by pulling (v23),
    the trash (v24). Its test (plan): a week of classes alongside Samsung Notes.
-1. Fluency is fine on the tablet with v11 (90 frames per second, his reading). Battery is
-   not measured: he compares a class day against Samsung Notes in Android's battery screen.
+1. Fluency is fine on the tablet with v11 (90 frames per second, his reading). Battery, first
+   reading (2026-12-01, his screenshots of Android's battery screen): Cuaderno 3.2 % since the
+   last charge, out of 11 % for the whole tablet; the graph puts the use in about 2 hours, so
+   roughly 1.5 % an hour with the screen included (the hours read off the graph by Claude, not
+   the app's own foreground time). The baseline for phase 6's uploads. Still open: a class
+   day against Samsung Notes.
    He has features in mind beyond Samsung Notes (some from GoodNotes, some new): write
    them in `plan.md` when he lists them, do not build them yet.
 2. Holding the pen (v14) "feels odd, it can be improved" (Juanma): ask what exactly (too
