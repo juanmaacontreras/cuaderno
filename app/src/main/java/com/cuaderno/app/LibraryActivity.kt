@@ -543,7 +543,7 @@ class LibraryActivity : Activity() {
     private fun dp(v: Float) = Ui.dp(this, v)
 
     companion object {
-        private const val SHOWN = "library_shown"
+        const val SHOWN = "library_shown"
         /** [shown] when the trash is. */
         const val TRASH = "\u0000trash"
         private const val PICK_PDF = 8

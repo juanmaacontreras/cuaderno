@@ -73,12 +73,16 @@ class LibraryActivityTest {
         assertEquals(first.canonicalFile, library.last!!.canonicalFile)
     }
 
-    @Test fun theBarsTopButtonGoesToTheLibrary() {
-        written(File(root, "cuaderno.cuaderno"), "Cuaderno")
+    @Test fun theTopBarNamesTheNotebookAndGoesToTheLibraryOnItsSubject() {
+        library.addSubject("Circuitos", 0)
+        written(File(root, "Circuitos/nb-1.cuaderno"), "Teoría · Unidad 3")
+        library.last = File(root, "Circuitos/nb-1.cuaderno")
         val screen = write()
-        screen.bar.getChildAt(0).performClick()
+        assertEquals("‹ Circuitos · Teoría · Unidad 3", screen.where.text.toString())
+        screen.where.performClick()
         assertEquals(LibraryActivity::class.java.name, shadowOf(screen).nextStartedActivity.component!!.className)
         assertTrue(screen.isFinishing)
+        assertEquals("Circuitos", screen.getSharedPreferences("cuaderno", 0).getString(LibraryActivity.SHOWN, null))
     }
 
     @Test fun aCoverOpensItsNotebook() {

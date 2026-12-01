@@ -36,6 +36,7 @@ class LassoViewTest {
     private fun page(): PageView {
         val view = PageView(context, lowLatency = false)
         view.document = Document(Notebook("n", "t", "c", "m", emptyList()))
+        view.rectangle = false   // the loop, unless a test draws a rectangle
         // In a window, as in the app: a tap's click only runs on a view that is attached.
         Robolectric.buildActivity(Activity::class.java).setup().get().setContentView(view)
         view.measure(View.MeasureSpec.makeMeasureSpec(1206, View.MeasureSpec.EXACTLY),
@@ -115,6 +116,64 @@ class LassoViewTest {
         loop(view, 600f, 600f, 700f, 700f)
         assertEquals(emptyList<Int>(), view.selection)
         assertEquals(View.GONE, view.actions.visibility)
+    }
+
+    /** Bluer than it is red: the halo's colour on light paper, not the paper or the ink. */
+    private fun ringed(image: android.graphics.Bitmap, x: Int, y: Int): Boolean {
+        val c = image.getPixel(x, y)
+        return Color.blue(c) - Color.red(c) > 30
+    }
+
+    @Test fun whatWasTakenIsRingedAndOnlyThat() {
+        val view = written()
+        // Just beside each line, where only a halo would be.
+        assertFalse("nothing ringed before", ringed(view.snapshot(), 200, 110))
+        loop(view, 80f, 80f, 340f, 140f)
+        val image = view.snapshot()
+        assertTrue("the taken line has a halo", ringed(image, 200, 110))
+        assertFalse("the other one has none", ringed(image, 200, 410))
+        assertTrue("the ink stays on top of it", Color.red(image.getPixel(200, 108)) < 120)
+        view.penDown(200f, 108f)
+        view.penMove(200f, 308f)
+        assertTrue("dragged, with its halo", ringed(view.snapshot(), 200, 310))
+        view.penUp()
+        view.deselect()
+        assertFalse("let go, no halo", ringed(view.snapshot(), 200, 310))
+    }
+
+    /** A rectangle from one corner to the other, in pixels. */
+    private fun rect(view: PageView, x0: Float, y0: Float, x1: Float, y1: Float) {
+        view.penDown(x0, y0)
+        for (i in 1..5) view.penMove(x0 + (x1 - x0) * i / 5, y0 + (y1 - y0) * i / 5)
+        view.penUp()
+    }
+
+    @Test fun aRectangleToTheRightTakesWhatIsInsideToTheLeftWhatItTouches() {
+        val view = written()
+        view.rectangle = true
+        // Over the left half of the top line only: dragged right it is not taken.
+        rect(view, 80f, 80f, 180f, 140f)
+        assertEquals(emptyList<Int>(), view.selection)
+        rect(view, 80f, 80f, 340f, 140f)
+        assertEquals(listOf(0), view.selection)
+        // The same small rectangle dragged up to the left: touching it is enough.
+        rect(view, 180f, 140f, 80f, 80f)
+        assertEquals(listOf(0), view.selection)
+        // Up-left across both lines through their middles.
+        rect(view, 210f, 420f, 190f, 90f)
+        assertEquals(listOf(0, 1), view.selection)
+        assertEquals("the rectangle writes nothing", 2, strokes(view).size)
+        // Touching nothing lets go.
+        rect(view, 700f, 700f, 600f, 600f)
+        assertEquals(emptyList<Int>(), view.selection)
+    }
+
+    @Test fun whatATouchingRectangleTookIsRingedGreen() {
+        val view = written()
+        view.rectangle = true
+        rect(view, 180f, 140f, 80f, 80f)
+        val c = view.snapshot().getPixel(200, 110)
+        assertTrue("green halo", Color.green(c) - Color.blue(c) > 15)
     }
 
     @Test fun thePenDragsItAndUndoBringsItBack() {
@@ -310,6 +369,48 @@ class LassoViewTest {
         val out = java.io.ByteArrayOutputStream()
         image.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, out)
         return out.toByteArray()
+    }
+
+    /** A finger down at [x], [y] and up after [ms], in the same place. */
+    private fun fingerTap(view: PageView, x: Float, y: Float, ms: Long) {
+        val properties = arrayOf(MotionEvent.PointerProperties().apply { id = 0; toolType = MotionEvent.TOOL_TYPE_FINGER })
+        val coords = arrayOf(MotionEvent.PointerCoords().apply { this.x = x; this.y = y; pressure = 0.7f })
+        val start = SystemClock.uptimeMillis()
+        for ((action, at) in listOf(MotionEvent.ACTION_DOWN to start, MotionEvent.ACTION_UP to start + ms)) {
+            val event = MotionEvent.obtain(start, at, action, 1, properties, coords, 0, 0, 1f, 1f, 0, 0, 0, 0)
+            view.onTouchEvent(event)
+            event.recycle()
+        }
+    }
+
+    @Test fun aFingerTapTakesAPictureAndThePenElsewhereWritesAgain() {
+        val view = page()
+        view.insertPicture("pic-a.jpg", photo(), 400, 200)
+        view.lassoing = false                               // the pen in hand, nothing taken
+        val p = view.document!!.pages[0].pictures.single()
+        val cx = 8 + (p.x + p.width / 2) * 2; val cy = 8 + (p.y + p.height / 2) * 2
+        fingerTap(view, cx, cy, 500)
+        assertTrue("a resting finger, like a palm, takes nothing", view.selectedPictures.isEmpty())
+        assertFalse(view.lassoing)
+        fingerTap(view, cx, cy, 80)
+        assertEquals(listOf(0), view.selectedPictures)
+        assertTrue("taken, to move and size", view.lassoing)
+        assertEquals(View.VISIBLE, view.actions.visibility)
+        // The finger moves it, as any selection.
+        touch(view, MotionEvent.ACTION_DOWN, cx, cy, MotionEvent.TOOL_TYPE_FINGER)
+        touch(view, MotionEvent.ACTION_MOVE, cx, cy + 40, MotionEvent.TOOL_TYPE_FINGER)
+        touch(view, MotionEvent.ACTION_UP, cx, cy + 40, MotionEvent.TOOL_TYPE_FINGER)
+        assertEquals(p.y + 20f, view.document!!.pages[0].pictures.single().y, 0.01f)
+        // The pen away from it lets go and writes at once.
+        line(view, 30f, 30f, 60f, 30f)
+        assertFalse("back to the pen", view.lassoing)
+        assertEquals(1, strokes(view).size)
+        // Taken again, then a tap on nothing lets go.
+        fingerTap(view, cx, cy + 40, 80)
+        assertEquals(listOf(0), view.selectedPictures)
+        fingerTap(view, 30f, 700f, 80)
+        assertTrue(view.selectedPictures.isEmpty())
+        assertFalse(view.lassoing)
     }
 
     @Test fun anInsertedPictureLandsInViewTakenWithTheLassoInHand() {

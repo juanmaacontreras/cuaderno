@@ -1,6 +1,6 @@
 # Status
 
-Updated: 2026-11-30. Read with `CLAUDE.md` at the start of a session; update at the end.
+Updated: 2026-12-01. Read with `CLAUDE.md` at the start of a session; update at the end.
 
 ## Where it is
 
@@ -23,6 +23,28 @@ points, shared by screen and PDF), `Store`,
 `PdfExport`, `WriteActivity`, `LibraryActivity`, `PagesPanel`.
 
 ## Verified, and not
+
+- Top bar and icons instead of ⋯ (UX round, steps 5 and 6): tested (`LibraryActivityTest`: the
+  bar reads "‹ Circuitos · Teoría · Unidad 3", a tap goes to the library on Circuitos); the
+  buttons call what the menu did, no test of their own. Renders 1 and 8 looked at; the
+  `tools/screens.sh` renders that had stopped working (the pages panel's list moved down one
+  when the ★ tab came) work again. Not on the emulator nor the tablet.
+- Finger tap takes a picture (UX round, step 4): tested (`LassoViewTest`: a 0.5 s rest takes
+  nothing, a quick tap takes it with the actions shown, the finger moves it, the pen elsewhere
+  writes and puts the lasso away, a tap on nothing lets go), seen failing with the tap time
+  made long. Not on the emulator (no KVM here) nor the tablet: a real palm is the open question.
+- Rectangle select (UX round, step 3): tested (core `LassoTest`: touching takes a line crossing
+  with no sample inside, one reached by its half width, a dot, overlapping pictures; a
+  rectangle is a loop for the inside rule; app `LassoViewTest`: right takes only what is
+  inside, left what it touches, nothing lets go, the green halo), the direction rule seen
+  failing reversed. Renders looked at. Not on the emulator (no KVM here) nor the tablet.
+- Halo on taken strokes (UX round, step 2): tested (`LassoViewTest`: the taken line ringed,
+  the other not, the ink on top, ringed while dragged, gone when let go), seen failing with
+  the halo made invisible. Render looked at (light and dark). Not on the emulator (no KVM here)
+  nor the tablet.
+- Box and ink dragged together (UX round, step 6 of 6): tests pass; **not tried on the
+  emulator** (this cloud container has no KVM): before releasing, on the PC, drag a selection
+  with adb's stylus and check box and ink move as one, then "Medir fluidez" while dragging.
 
 - Favourite pages, format 4 (v38, phase 4 slice 3): tested (core: format 4 round trip and
   back to 3 without a star, one undo, copies keep it, a starred blank last page kept on
@@ -159,6 +181,10 @@ points, shared by screen and PDF), `Store`,
   cannot pinch), how it feels, battery.
 
 ## Next
+
+- **UX round approved 2026-12-01** (decisions): done the box with the ink, the halo, the
+  rectangle, the finger tap on pictures, the icons, the top bar: all six done.
+  Next: the emulator on the PC for all of them, a release, and his verdict with use.
 
 0. **Phase 3 approved (2026-11-19), in three slices.** Done: lasso, move, delete (v26); size,
    colour, copy, cut, paste (v27); pictures (v28, format 2). Phase 3 is built: its test is

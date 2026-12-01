@@ -226,7 +226,7 @@ class PdfDesignTest {
     }
 
     private fun panel(activity: WriteActivity): LinearLayout {
-        activity.bar.getChildAt(1).performClick()
+        activity.bar.getChildAt(0).performClick()
         layout(activity.window.decorView)
         // Thumbnails are drawn on their own thread: wait for them.
         Thread.sleep(1500)

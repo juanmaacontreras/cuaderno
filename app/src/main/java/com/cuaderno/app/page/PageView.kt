@@ -99,6 +99,7 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
     var lassoing = false
         set(value) {
             field = value
+            tappedFrom = false
             if (!value) deselect()
             marks.update()
         }
@@ -106,9 +107,37 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
     /** Called on the main thread when what the lasso took changes (the bar rings its colour). */
     var onSelect: (() -> Unit)? = null
 
-    /** Strokes the lasso took: their page and their indices in it. */
-    private class Picked(val page: Int, val which: Selection)
-    private var picked: Picked? = null
+    /**
+     * The selection is a rectangle (the default, 2026-12-01) or a loop. Dragged to the right
+     * the rectangle takes what is mostly inside, like the loop; to the left it takes anything
+     * it touches, shown filled in green.
+     */
+    var rectangle = true
+        set(value) {
+            field = value
+            deselect()
+        }
+
+    /**
+     * A picture taken by a finger's tap, with the pen or highlighter in hand: the pen touching
+     * the page away from it lets go and writes, and the tool is the pen's again.
+     */
+    private var tappedFrom = false
+
+    /** A single finger's tap, to take the picture under it: where and when it landed, and which. */
+    private var tapId = -1
+    private var tapX = 0f
+    private var tapY = 0f
+    private var tapAt = 0L
+
+    /** Strokes the lasso took: their page and their indices in it; [touch] if a leftward rectangle took them. */
+    private class Picked(val page: Int, val which: Selection, val touch: Boolean = false)
+    @Volatile private var picked: Picked? = null
+        set(value) {
+            field = value
+            // The taken strokes carry a halo, drawn with the notebook.
+            display.redraw()
+        }
     /** The indices the lasso took on [selectedPage], for the tests. */
     val selection: List<Int> get() = picked?.which?.strokes ?: emptyList()
     /** The indices of the pictures the lasso took on [selectedPage], for the tests. */
@@ -120,6 +149,13 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
     private var loopSize = 0
     private val loopPath = Path()
     private var looping = false
+    /** Where the pen started and is now while a rectangle is drawn, on screen. */
+    private var rectX0 = 0f
+    private var rectY0 = 0f
+    private var rectX1 = 0f
+    private var rectY1 = 0f
+    /** The rectangle being drawn goes left: it takes what it touches. */
+    private val touching get() = rectX1 < rectX0
 
     /**
      * The taken strokes while they are being dragged: drawn on their own, following the
@@ -522,6 +558,9 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
                 } else {
                     // A finger that lands while the pen writes is the hand: ignored until it lifts.
                     if (penId != -1) ignored.add(event.getPointerId(index))
+                    if (event.actionMasked == MotionEvent.ACTION_POINTER_DOWN) tapId = -1
+                    tapId = if (event.actionMasked == MotionEvent.ACTION_DOWN && penId == -1) event.getPointerId(index) else -1
+                    tapX = event.x; tapY = event.y; tapAt = event.eventTime
                     if (event.actionMasked == MotionEvent.ACTION_DOWN && penId == -1 &&
                         (handleAt(event.x, event.y) >= 0 || onSelection(event.x, event.y))) {
                         // One finger on what the lasso took moves it, or by a corner resizes it.
@@ -554,6 +593,7 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
                     val i = event.findPointerIndex(dragFinger)
                     if (i >= 0) dragTo(event.getX(i), event.getY(i))
                 } else {
+                    if (tapId != -1 && hypot(event.x - tapX, event.y - tapY) > ViewConfiguration.get(context).scaledTouchSlop) tapId = -1
                     if (pressing && hypot(event.x - pressX, event.y - pressY) > ViewConfiguration.get(context).scaledTouchSlop) cancelPress()
                     fingers(event)
                 }
@@ -567,7 +607,12 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
                 if (id == dragFinger) {
                     dragFinger = -1
                     drop()
+                } else if (id == tapId && event.actionMasked == MotionEvent.ACTION_UP && event.eventTime - tapAt <= TAP_MS &&
+                    hypot(event.x - tapX, event.y - tapY) <= ViewConfiguration.get(context).scaledTouchSlop) {
+                    // Put the page back exactly: a tap is not a scroll.
+                    tapPicture(event.x, event.y)
                 }
+                if (id == tapId) tapId = -1
                 ignored.remove(id)
                 if (event.actionMasked == MotionEvent.ACTION_UP) {
                     ignored.clear()
@@ -580,6 +625,7 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
                 }
             }
             MotionEvent.ACTION_CANCEL -> {
+                tapId = -1
                 if (penId != -1) penCancel()
                 if (dragFinger != -1) { dragFinger = -1; cancelDrag() }
                 if (pull > 0f) { pull = 0f; holdPull(false); clamp(); redraw() }
@@ -633,6 +679,11 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
             rubAt(x, y)
             return
         }
+        if (lassoing && tappedFrom && handleAt(x, y) < 0 && !onSelection(x, y)) {
+            // A picture a finger took, the pen elsewhere: back to writing, and this stroke counts.
+            lassoing = false
+            onSelect?.invoke()
+        }
         if (lassoing) {
             val corner = handleAt(x, y)
             if (corner >= 0 || onSelection(x, y)) {
@@ -644,6 +695,7 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
                 loopPath.rewind()
                 loopPath.moveTo(x, y)
                 addLoop(x, y)
+                rectX0 = x; rectY0 = y; rectX1 = x; rectY1 = y
                 marks.update()
             }
             return
@@ -676,8 +728,12 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
             return
         }
         if (looping) {
-            loopPath.lineTo(x, y)
-            addLoop(x, y)
+            if (rectangle) {
+                rectX1 = x; rectY1 = y
+            } else {
+                loopPath.lineTo(x, y)
+                addLoop(x, y)
+            }
             marks.update()
             return
         }
@@ -776,10 +832,18 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
     /** The loop is closed: take what is mostly inside it on its page. */
     private fun take() {
         val page = document?.pages?.getOrNull(strokePage)
-        val closed = loop.copyOf(loopSize)
-        val which = if (page == null) Selection(emptyList())
-            else Selection(Lasso.select(page.strokes, closed), Lasso.selectPictures(page.pictures, closed))
-        picked = if (which.isEmpty) null else Picked(strokePage, which)
+        val touch = rectangle && touching
+        val which = when {
+            page == null -> Selection(emptyList())
+            rectangle -> {
+                val l = pageX(minOf(rectX0, rectX1)); val r = pageX(maxOf(rectX0, rectX1))
+                val t = pageY(minOf(rectY0, rectY1)); val b = pageY(maxOf(rectY0, rectY1))
+                if (touch) Selection(Lasso.touching(page.strokes, l, t, r, b), Lasso.touchingPictures(page.pictures, l, t, r, b))
+                else Lasso.rectangle(l, t, r, b).let { Selection(Lasso.select(page.strokes, it), Lasso.selectPictures(page.pictures, it)) }
+            }
+            else -> loop.copyOf(loopSize).let { Selection(Lasso.select(page.strokes, it), Lasso.selectPictures(page.pictures, it)) }
+        }
+        picked = if (which.isEmpty) null else Picked(strokePage, which, touch)
         marks.update()
         onSelect?.invoke()
     }
@@ -950,6 +1014,33 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
             onChange?.invoke()
         }
         redraw()
+    }
+
+    /**
+     * A finger's short tap: takes the picture under it (the top one), to move and size with
+     * the finger or the pen. A tap on nothing lets go of a picture taken this way. A finger
+     * resting longer, like a palm, takes nothing (2026-12-01).
+     */
+    private fun tapPicture(x: Float, y: Float) {
+        val pages = document?.pages ?: return
+        if (scale == 0f) return
+        val n = Render.pageAt(pages, (y - offsetY) / scale)
+        val page = pages.getOrNull(n) ?: return
+        val px = (x - offsetX) / scale
+        val py = (y - offsetY) / scale - Render.top(pages, n)
+        val index = page.pictures.indexOfLast { px >= it.x && px <= it.x + it.width && py >= it.y && py <= it.y + it.height }
+        if (index < 0) {
+            if (tappedFrom) { lassoing = false; onSelect?.invoke() }
+            return
+        }
+        val current = picked
+        if (current != null && current.page == n && index in current.which.pictures) return
+        val from = tappedFrom || !lassoing
+        lassoing = true
+        tappedFrom = from
+        picked = Picked(n, Selection(emptyList(), listOf(index)))
+        marks.update()
+        onSelect?.invoke()
     }
 
     /**
@@ -1258,6 +1349,24 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
         brush.render.dark = dark
         val lifted = lift
         val more = brush.tiles.draw(canvas, lifted?.pages ?: pages, dark, x, y, s, width, height, patient)
+        val taken = picked
+        val halo = if (taken?.touch == true) (if (dark) Ui.GREEN else Ui.GREEN_DEEP) else if (dark) Ui.ACCENT else Ui.ACCENT_DEEP
+        val haloPt = HALO * resources.displayMetrics.density / s
+        if (lifted == null && taken != null) pages.getOrNull(taken.page)?.let { page ->
+            // What was taken, ringed: its halo over the tiles and the strokes again on top.
+            val strokes = taken.which.strokes.mapNotNull { page.strokes.getOrNull(it) }
+            if (strokes.isNotEmpty()) {
+                canvas.save()
+                canvas.translate(x, y)
+                canvas.scale(s, s)
+                canvas.translate(0f, Render.top(pages, taken.page))
+                canvas.clipRect(0f, 0f, page.width, page.height)
+                for (stroke in strokes) brush.render.halo(canvas, stroke, halo, haloPt)
+                for (stroke in strokes) if (stroke.tool == Tool.HIGHLIGHTER) brush.render.stroke(canvas, stroke)
+                for (stroke in strokes) if (stroke.tool != Tool.HIGHLIGHTER) brush.render.stroke(canvas, stroke)
+                canvas.restore()
+            }
+        }
         lifted?.let {
             canvas.save()
             canvas.translate(x, y)
@@ -1274,10 +1383,12 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
             }
             // Pictures under the highlighter, the highlighter under the ink, as on the page.
             for (picture in it.pictures) brush.render.picture(canvas, picture)
+            for (stroke in it.strokes) brush.render.halo(canvas, stroke, halo, haloPt / k)
             for (stroke in it.strokes) if (stroke.tool == Tool.HIGHLIGHTER) brush.render.stroke(canvas, stroke)
             for (stroke in it.strokes) if (stroke.tool != Tool.HIGHLIGHTER) brush.render.stroke(canvas, stroke)
             canvas.restore()
         }
+        if (lifted != null) box(canvas, if (dark) Ui.ACCENT else Ui.ACCENT_DEEP, resources.displayMetrics.density, sceneBox)
         held?.let {
             canvas.save()
             canvas.translate(x, y)
@@ -1401,6 +1512,7 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
             pathEffect = DashPathEffect(floatArrayOf(8f * d, 6f * d), 0f)
         }
         private val r = RectF()
+        private val fill = Paint().apply { style = Paint.Style.FILL }
         private var shown = false
 
         fun update() {
@@ -1434,20 +1546,50 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
         override fun onDraw(canvas: Canvas) {
             // The light blue is lost on light paper: the deep one there.
             paint.color = if (darkPaper) Ui.ACCENT else Ui.ACCENT_DEEP
-            if (looping) canvas.drawPath(loopPath, paint)
-            if (!screenBox(r)) return
-            canvas.drawRoundRect(r, 6f * d, 6f * d, paint)
-            // A handle at each corner to make it bigger or smaller.
-            val ring = paint.color
-            for ((x, y) in listOf(r.left to r.top, r.right to r.top, r.left to r.bottom, r.right to r.bottom)) {
-                handle.style = Paint.Style.FILL; handle.color = Ui.BRIGHT
-                canvas.drawCircle(x, y, 9f * d, handle)
-                handle.style = Paint.Style.STROKE; handle.color = ring; handle.strokeWidth = 3f * d
-                canvas.drawCircle(x, y, 9f * d, handle)
-            }
+            if (looping && rectangle) {
+                val l = minOf(rectX0, rectX1); val t = minOf(rectY0, rectY1)
+                val r = maxOf(rectX0, rectX1); val b = maxOf(rectY0, rectY1)
+                if (touching) {
+                    // Left: takes what it touches. Green, filled see-through, dashed.
+                    val green = if (darkPaper) Ui.GREEN else Ui.GREEN_DEEP
+                    fill.color = green; fill.alpha = 60
+                    canvas.drawRect(l, t, r, b, fill)
+                    paint.color = green
+                    canvas.drawRect(l, t, r, b, paint)
+                } else {
+                    // Right: takes what is inside. A plain blue line.
+                    val effect = paint.pathEffect
+                    paint.pathEffect = null
+                    canvas.drawRect(l, t, r, b, paint)
+                    paint.pathEffect = effect
+                }
+            } else if (looping) canvas.drawPath(loopPath, paint)
+            // While it is dragged the box is drawn with the ink, in the same frame ([scene]):
+            // from here it ran a frame ahead of the ink on the other layer.
+            if (lift != null) return
+            box(canvas, paint.color, d, r)
         }
-        private val handle = Paint(Paint.ANTI_ALIAS_FLAG)
     }
+
+    /** The dashed box around what was taken and its corner handles, on screen, in [ring]. */
+    private fun box(canvas: Canvas, ring: Int, d: Float, r: RectF) {
+        if (!screenBox(r)) return
+        boxPaint.strokeWidth = 2f * d
+        boxPaint.color = ring
+        if (boxPaint.pathEffect == null) boxPaint.pathEffect = DashPathEffect(floatArrayOf(8f * d, 6f * d), 0f)
+        canvas.drawRoundRect(r, 6f * d, 6f * d, boxPaint)
+        // A handle at each corner to make it bigger or smaller.
+        for ((x, y) in listOf(r.left to r.top, r.right to r.top, r.left to r.bottom, r.right to r.bottom)) {
+            handlePaint.style = Paint.Style.FILL; handlePaint.color = Ui.BRIGHT
+            canvas.drawCircle(x, y, 9f * d, handlePaint)
+            handlePaint.style = Paint.Style.STROKE; handlePaint.color = ring; handlePaint.strokeWidth = 3f * d
+            canvas.drawCircle(x, y, 9f * d, handlePaint)
+        }
+    }
+    // Used by the main thread (Marks) and the render thread (scene), never at once: Marks draws no box during a lift.
+    private val boxPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+    private val handlePaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val sceneBox = RectF()
 
     /** Everything in onDraw, one frame behind the pen. */
     private inner class Buffered : View(context), Display {
@@ -1583,6 +1725,10 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
         const val EDGE_WAIT_MS = 400L
         /** How fast the page moves at the very edge, dp a second. */
         const val EDGE_SPEED = 900f
+        /** How long a finger may rest and still be a tap that takes a picture, ms. */
+        const val TAP_MS = 300L
+        /** dp of halo on each side of a taken stroke. */
+        const val HALO = 3f
         /** Points of room between what the lasso took and its box. */
         const val BOX_PAD = 8f
         /** dp around the box that still count as on it, for a finger. */

@@ -137,6 +137,27 @@ class Render {
         canvas.drawPath(paths[stroke] ?: build(stroke), paint)
     }
 
+    /**
+     * A taken stroke's halo: its own line, [extra] points wider on each side, in [color] half
+     * see-through, to be drawn under it. Shows which strokes a selection holds.
+     */
+    fun halo(canvas: Canvas, stroke: Stroke, color: Int, extra: Float) {
+        haloPaint.color = color
+        haloPaint.alpha = 140
+        haloPaint.strokeWidth = stroke.width + 2 * extra
+        if (stroke.size == 1) {
+            canvas.drawPoint(stroke.x(0), stroke.y(0), haloPaint)
+            return
+        }
+        canvas.drawPath(paths[stroke] ?: build(stroke), haloPaint)
+    }
+
+    private val haloPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+    }
+
     /** A picture where it sits. One whose file cannot be read shows as a framed blank, never a crash. */
     fun picture(canvas: Canvas, picture: Picture) {
         val image = if (images.containsKey(picture.bytes)) images[picture.bytes] else decode(picture.bytes).also {

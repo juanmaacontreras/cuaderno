@@ -71,7 +71,7 @@ class LassoDesignTest {
         Replay.into(activity.page, Replay.load("synthetic.csv"), scale = 0.62f, dx = 10f, dy = 150f)
         hideUpdate(activity.window.decorView)
         // The lasso after the eraser, in use.
-        activity.bar.getChildAt(6).performClick()
+        activity.bar.getChildAt(5).performClick()
         return Screen(activity)
     }
 

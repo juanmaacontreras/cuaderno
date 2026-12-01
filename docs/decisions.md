@@ -3,6 +3,54 @@
 Newest first. "origen" says who decided: Juanma, or Claude (a suggestion until he confirms).
 The plan (`plan.md`) is corrected here when reality contradicts it.
 
+## 2026-12-01
+
+- **A top bar over the writing screen** (origen: Juanma, to reach the app's main screen
+  without leaving; the layout is Claude's). Left: "‹ Materia · Cuaderno" (only the notebook's
+  name when it has no subject); a tap opens the library on that subject. Right: "pág. n / N"
+  (hidden with one page) and the day's actions, which leave the sheet's corner. The left bar
+  loses its library button and starts with the pages. Renaming the notebook from the bar, in
+  the design, is not done: the library already renames.
+- **Daily actions as icons, top right** (origen: Juanma, "me molesta tocar los 3 puntos"; the
+  layout is Claude's). A floating row over the page's top right corner: undo, redo, insert
+  picture, paste (in the middle of what is in view), export to PDF, light or dark paper, ⋯.
+  The ⋯ keeps only recording and fluency. Undo and redo leave the left bar, which keeps the
+  tools and colours. The update button moved under the row. They live in the top bar (below).
+- **A finger's tap takes a picture** (origen: Juanma; the rules are Claude's). A single finger
+  down and up within 0.3 s and without moving takes the top picture under it, with any tool;
+  a finger resting longer (a palm) takes nothing, and fingers still never write. It is then
+  moved or sized like any selection. If the pen or highlighter was in hand, the pen touching
+  the page away from it lets go and writes that same stroke, and the bar shows the pen again;
+  a tap on nothing lets go too. A tap inside a lasso or rectangle selection does not change it.
+- **Rectangle select, two ways** (origen: Juanma; the rules below are Claude's). The selection
+  tool starts as a rectangle; tapping it again switches to the loop and back (icon: a dashed
+  rectangle or the loop). Which way is decided by left or right only: **dragged right** it is
+  a plain blue line and takes what is mostly inside (the loop's rule, through
+  `Lasso.rectangle`); **dragged left**, up or down, it is dashed green with a see-through
+  green fill and takes any stroke whose line, counting its width, touches it, and any picture
+  that overlaps it (`Lasso.touching`). Those take a green halo. The box after taking stays
+  blue. Not remembered between openings: it starts as a rectangle.
+- **A taken stroke carries a halo** (origen: Juanma, "como en Samsung Notes"; the look is
+  Claude's). Its own line 3 dp wider on each side, under it, in the box's blue at about half
+  see-through; while dragged too. Drawn in `scene` over the tiles with the taken strokes
+  again on top, so the tiles are not redrawn to take or let go. Pictures get none: the box
+  already frames them. The green for "touch" mode comes with the rectangle.
+- **A round of UX, approved as a whole** (origen: Juanma asked for all six; the designs are
+  Claude's, https://claude.ai/artifact/MW7JawDCRCYEkEjKvbRMim; he said "mandale", and judges
+  with use). One change and one version each, in this order: (6) the selection's box and ink
+  moving together; (3) a coloured halo on each taken stroke, light blue, green in "touch" mode;
+  (2) a rectangle select, the default, the lasso kept as an option on a second tap: dragged
+  down-right it takes what is inside (the lasso's "mostly inside" rule, Claude's pick: he did
+  not answer), dragged up-left it shows a translucent green fill and takes anything it touches;
+  (4) a short finger tap on a picture takes it to move and size (a resting palm takes nothing);
+  (5) icons instead of the ⋯ menu: undo, redo, insert picture, paste, export, paper, top right
+  (Claude's pick), ⋯ keeps only fluency and recording; (1) a thin top bar "‹ Materia ·
+  Cuaderno" that goes to the library, replacing the bar's library button.
+- **The selection's box is drawn with the dragged ink** (origen: Juanma, "un toque lento").
+  The box was an ordinary view while the ink is on the SurfaceView's layer, so during a drag
+  one was a frame ahead of the other. Now, while lifted, the box and its handles are drawn in
+  `scene` with the ink; at rest it stays in `Marks`.
+
 ## 2026-11-30
 
 - **Favourite pages (phase 4, slice 3), format 4** (origen: the approved design, "Todas · ★ ·
