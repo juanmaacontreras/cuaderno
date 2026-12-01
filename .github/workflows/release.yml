@@ -1,0 +1,52 @@
+name: Release
+
+# Cuts a release from main on GitHub, signed with the app's key kept as two
+# repository secrets (decision 2026-12-01): CUADERNO_KEYSTORE (the .jks file in
+# base64) and CUADERNO_SIGNING_PROPERTIES (signing.properties as it is). They are
+# written to ~/.config/cuaderno/signing on the runner only, as on the PC, and the
+# same tools/release.sh publishes it.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: release
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0   # the version is the number of commits on main
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Signing key from the secrets
+        env:
+          KEYSTORE: ${{ secrets.CUADERNO_KEYSTORE }}
+          PROPERTIES: ${{ secrets.CUADERNO_SIGNING_PROPERTIES }}
+        run: |
+          [ -n "$KEYSTORE" ] && [ -n "$PROPERTIES" ] || { echo "the signing secrets are not set"; exit 1; }
+          dir="$HOME/.config/cuaderno/signing"
+          mkdir -p "$dir" && chmod 700 "$dir"
+          printf '%s' "$KEYSTORE" | base64 -d > "$dir/cuaderno.jks"
+          printf '%s\n' "$PROPERTIES" > "$dir/signing.properties"
+      - name: Build, check the signature and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          LANG: C.UTF-8
+          LC_ALL: C.UTF-8
+        run: tools/release.sh
+      - name: Remove the key
+        if: always()
+        run: rm -rf "$HOME/.config/cuaderno/signing"

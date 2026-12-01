@@ -3,8 +3,9 @@
 # is what the installed app offers as an update (kit/Updater.kt).
 #
 # The version is the number of commits on main: it only goes up, and Android
-# refuses to install a lower one over a higher one. The signing key never
-# leaves ~/.config/cuaderno/signing, which is why this runs here and not in CI.
+# refuses to install a lower one over a higher one. The key is read from
+# ~/.config/cuaderno/signing: on the PC, or on GitHub from two repository
+# secrets (.github/workflows/release.yml, run from the Actions tab or the API).
 #
 # Needs java 17, gradle 8.9 and ANDROID_HOME in the environment (see CLAUDE.md).
 # Usage: tools/release.sh            build, check and publish
