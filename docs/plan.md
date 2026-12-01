@@ -238,7 +238,7 @@ semana con el plan Pro.
 | **2. Cuadernos** | Páginas (agregar, borrar, reordenar, miniaturas), papeles (liso, rayado, cuadriculado, punteado), biblioteca con carpetas por materia, papelera | Usa la app una semana de cursada en paralelo con Samsung Notes |
 | **3. Lazo y formas** | Seleccionar, mover, escalar, recolorear, copiar entre páginas; formas que se enderezan; pegar imágenes | Rehace un ejercicio reacomodando partes sin reescribir |
 | **4. PDF** | Importar, anotar, miniaturas e índice, favoritos, exportar anotado | Resuelve una guía de cátedra completa encima del PDF. **Acá debería poder dejar Samsung Notes** |
-| **5. Texto y búsqueda** | Cajas de texto escrito con teclado; reconocimiento local para buscar en lo manuscrito | Encuentra un tema buscando una palabra que escribió a mano |
+| **5. Texto y búsqueda** (en pausa: Juanma no las usaría, 2026-12-01) | Cajas de texto escrito con teclado; reconocimiento local para buscar en lo manuscrito | Encuentra un tema buscando una palabra que escribió a mano |
 | **6. Ecosistema** | Copia de los cuadernos al Drive del cerebro, mandar una página a la PC, y lo que Juanma pida para los otros dispositivos | A definir con él cuando llegue |
 | **7. Extras** | Audio sincronizado, cinta para autoevaluación, símbolos guardados, puntero | Una por una, si las pide |
 

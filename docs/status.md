@@ -198,7 +198,7 @@ points, shared by screen and PDF), `Store`,
    plan) wait for what feels odd about holding the pen still.
 5. Phase 4 (PDF), approved 2026-11-19: import and write on it (v30, format 3); export keeping
    the PDF's text (v31); favourite pages (v38, format 4); the PDF's index. Phase 4 is built: its test is a whole
-   cátedra guide solved on the PDF. Juanma is away: he tries
+   cátedra guide solved on the PDF. Phase 5 is set aside (decisions); what follows is his call. Juanma is away: he tries
    v24..v26+ together when back, then the week of classes.
    **Phase 2, in slices** (designs `fase2-*.png` approved). Done: notebooks and the library
    (v20), the pages panel (v21), the paper redrawn at once (v22), pages added by pulling (v23),

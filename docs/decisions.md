@@ -5,6 +5,12 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
 
 ## 2026-12-01
 
+- **Phase 5 (text boxes, handwriting search) set aside** (origen: Juanma: "no creo usar ninguna
+  de esas funcionalidades", he says if he needs them). Claude's proposal, kept for then: a "T"
+  tool with boxes taken by the lasso and exported as real text (format 5); ML Kit's on-device
+  ink recognition in Spanish, only changed pages, a while after writing stops, kept as a
+  rebuildable search index; search in the library and in a notebook. First a small test of
+  his handwriting with a pen recording. Next after phase 4 is his call.
 - **The PDF's own index (phase 4, slice 4)** (origen: the approved design, "Todas · ★ · Índice";
   details Claude's). A third tab in the pages panel, an index icon (the word did not fit the
   panel's width), only in a notebook with a PDF. It lists the PDF's bookmarks read with PdfBox,
