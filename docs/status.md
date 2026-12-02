@@ -214,10 +214,11 @@ points, shared by screen and PDF), `Store`,
 
 - **Phase 6 slice 1 built, v44 out. Google Cloud set up 2026-12-02** (steps 1 to 5 below, done
   by Claude in Chrome on the brain's account): project `cuaderno-516522`, Drive API on, consent
-  screen, Android client with the package and SHA-1 below. The app is left **in Testing** with
-  the brain's account as test user: publishing asks for a home page and a privacy policy URL,
-  which do not exist yet (a later change: a privacy page on GitHub Pages, then publish; until
-  then Google asks to reconnect every 7 days and shows "app no verificada"). Step 6 done the same
+  screen, Android client with the package and SHA-1 below. **Published (In production) the same
+  day** with the home page and privacy policy on GitHub Pages
+  (https://juanmaacontreras.github.io/cuaderno/, `site/`); no verification asked (`drive.file`
+  is not sensitive). Brand verification not started: the consent screen keeps saying "app no
+  verificada", which only matters when connecting. Step 6 done the same
   day: **slice 1 works end to end** (see "Verified"). The original steps:
   1. https://console.cloud.google.com/projectcreate: project `Cuaderno`.
   2. https://console.cloud.google.com/apis/library/drive.googleapis.com: enable Drive.
@@ -229,8 +230,8 @@ points, shared by screen and PDF), `Store`,
      public by nature).
   6. Tablet: the brain's account in Settings → Accounts; update to v44; the cloud → "Conectar
      con Google" → that account → allow; write, wait 20 s, tell Claude.
-  Next: a line in the study repo's `/clase` for "mirá mi nota"; the privacy page and
-  publishing; the battery after a class; slice 2 (the backup).
+  Next: a line in the study repo's `/clase` for "mirá mi nota"; the battery after a class;
+  slice 2 (the backup).
 - **Phase 6 (ecosystem), direction agreed 2026-12-01** (`plan.md`, "Fase 6: dirección
   acordada"): the page being viewed to the Drive for Claude, then the backup. Starts in plan
   mode with rendered designs (the switch, connecting the Google account, an "uploaded" mark).
