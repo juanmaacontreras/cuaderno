@@ -15,6 +15,10 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
   Rioplatense Spanish like the app. The policy states only what the code does: notes on the
   device, `drive.file` and the one picture, the update check to GitHub; contact through
   GitHub issues, no personal email (origin: Claude).
+- **Published to production, no brand verification** (Juanma's OK through the extension's
+  run): Google asked for nothing more. Brand verification would only show the name and links
+  on the consent screen instead of "app no verificada"; not worth it for one user (origin:
+  Claude).
 
 ## 2026-12-01
 
