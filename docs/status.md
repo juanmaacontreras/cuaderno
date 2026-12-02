@@ -72,9 +72,15 @@ points, shared by screen and PDF), `Store`,
   the other not, the ink on top, ringed while dragged, gone when let go), seen failing with
   the halo made invisible. Render looked at (light and dark). Not on the emulator (no KVM here)
   nor the tablet.
-- Box and ink dragged together (UX round, step 6 of 6): tests pass; **not tried on the
-  emulator** (this cloud container has no KVM): before releasing, on the PC, drag a selection
-  with adb's stylus and check box and ink move as one, then "Medir fluidez" while dragging.
+- Box and ink dragged together (UX round, step 6 of 6): tested; **emulator 2026-12-02 (PC)**:
+  box, halo and ink move as one mid-drag (stylus and finger), the box back with its actions
+  when let go. "Medir fluidez" while dragging showed half the page's frames (25 against 50 by
+  the same count): the box's overlay was redrawn on every move with nothing to draw. Fixed
+  (`LassoViewTest.whileDraggedTheOverlayIsNotRedrawnOnEveryMove`, seen failing without it):
+  38 against 50. The rest of the gap is not found; not measured on the tablet yet.
+- Finger tap on a picture, emulator 2026-12-02 (PC): a picture from the gallery came in taken;
+  a quick finger tap took it, the finger moved it (the ink stayed), the pen elsewhere wrote
+  and put the lasso away.
 
 - Favourite pages, format 4 (v38, phase 4 slice 3): tested (core: format 4 round trip and
   back to 3 without a star, one undo, copies keep it, a starred blank last page kept on
@@ -240,7 +246,8 @@ points, shared by screen and PDF), `Store`,
   come before.
 - **UX round approved 2026-12-01** (decisions): done the box with the ink, the halo, the
   rectangle, the finger tap on pictures, the icons, the top bar: all six done.
-  Next: the emulator on the PC for all of them, a release, and his verdict with use.
+  All six tried on the PC's emulator (2026-12-02); the drag made faster. Next: his verdict
+  with use, and "Medir fluidez" while dragging on the tablet.
 
 0. **Phase 3 approved (2026-11-19), in three slices.** Done: lasso, move, delete (v26); size,
    colour, copy, cut, paste (v27); pictures (v28, format 2). Phase 3 is built: its test is

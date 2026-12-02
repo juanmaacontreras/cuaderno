@@ -1516,7 +1516,10 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
         private var shown = false
 
         fun update() {
-            val now = looping || picked != null
+            // Nothing of its own while a selection is dragged (the box goes with the ink, in
+            // [scene]): one redraw to clear it, then none. Redrawn every move it halved the
+            // drag's frames (25 against the page's 50 on the emulator).
+            val now = looping || (picked != null && lift == null)
             if (now || shown) invalidate()
             shown = now
             place()
