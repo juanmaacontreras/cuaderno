@@ -1,6 +1,6 @@
 # Status
 
-Updated: 2026-12-01 (v41). Read with `CLAUDE.md` at the start of a session; update at the end.
+Updated: 2026-12-02 (v44). Read with `CLAUDE.md` at the start of a session; update at the end.
 
 ## Where it is
 
@@ -210,9 +210,13 @@ points, shared by screen and PDF), `Store`,
 
 ## Next
 
-- **Phase 6 slice 1 built, v44 out; waiting on Juanma** (said 2026-12-02: he has not done the
-  Google setup yet, he will). Until then the cloud button only opens Google's screens and says
-  it could not connect. His steps, once, signed in with the brain's account:
+- **Phase 6 slice 1 built, v44 out. Google Cloud set up 2026-12-02** (steps 1 to 5 below, done
+  by Claude in Chrome on the brain's account): project `cuaderno-516522`, Drive API on, consent
+  screen, Android client with the package and SHA-1 below. The app is left **in Testing** with
+  the brain's account as test user: publishing asks for a home page and a privacy policy URL,
+  which do not exist yet (a later change: a privacy page on GitHub Pages, then publish; until
+  then Google asks to reconnect every 7 days and shows "app no verificada"). Waiting on step 6,
+  the tablet (nothing in the Drive yet on 2026-12-02). The original steps:
   1. https://console.cloud.google.com/projectcreate: project `Cuaderno`.
   2. https://console.cloud.google.com/apis/library/drive.googleapis.com: enable Drive.
   3. https://console.cloud.google.com/auth/overview: consent, External, name `Cuaderno`.
