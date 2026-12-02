@@ -265,6 +265,10 @@ los detalles se aprueban al arrancar la fase, en modo plan.
 - **Batería (estimado, origen: Claude):** ~2 J por subida con Wi-Fi; 50 a 100 subidas en 2 h,
   +0,1 a 0,2 % de batería (3 a 5 veces más con datos móviles). Línea base medida: ver
   `status.md`. Se mide con la subida andando; si gasta más, sube menos seguido.
+- **Dónde, en el Drive** (origen: Claude, OK de Juanma 2026-12-01: "confío en vos"): una carpeta
+  propia `Cuaderno` en la raíz de "Mi unidad" con las materias de la app adentro, no los
+  cuadernos dentro de las carpetas de la facu: no todo es de la facu, el permiso `drive.file`
+  solo escribe en lo que la app crea, y cada app guarda lo suyo.
 - **Lo que hace Juanma una vez:** conectar la app a su cuenta de Google (proyecto gratuito en
   la consola de Google, guiado).
 
