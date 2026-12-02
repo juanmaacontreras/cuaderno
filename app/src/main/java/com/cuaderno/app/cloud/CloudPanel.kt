@@ -1,0 +1,136 @@
+package com.cuaderno.app.cloud
+
+import android.app.Activity
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
+import android.view.Gravity
+import android.view.View
+import android.widget.FrameLayout
+import android.widget.LinearLayout
+import com.cuaderno.app.Strings
+import com.juanma.kit.Icons
+import com.juanma.kit.Ui
+
+/**
+ * The cloud in the top bar, coloured by [CloudNow.state], and the card it opens: connecting the
+ * Google account, or the switch, when the page last went up and which account. "Hace 12 s" is
+ * worked out when the card opens; nothing ticks to keep it fresh.
+ */
+class CloudPanel(private val activity: Activity, private val cloud: CloudNow) {
+    /** Over everything while the card is open; a tap outside the card closes it. */
+    val layer: FrameLayout = FrameLayout(activity).apply {
+        visibility = View.GONE
+        setOnClickListener { close() }
+    }
+    private val card = Ui.column(activity).apply {
+        background = Ui.rounded(Ui.RAISED, 16f, activity)
+        elevation = dp(8f).toFloat()
+        setPadding(dp(20f), dp(18f), dp(20f), dp(18f))
+        isClickable = true
+    }
+    private var anchor: View? = null
+
+    init {
+        layer.addView(card, FrameLayout.LayoutParams(dp(360f), -2, Gravity.TOP or Gravity.START))
+    }
+
+    val open: Boolean get() = layer.visibility == View.VISIBLE
+
+    /** The top bar's button for the state now. */
+    fun button(): View = View(activity).apply {
+        val (glyph, color) = look(cloud.state)
+        val inset = dp(11f)
+        background = LayerDrawable(arrayOf(if (open) Ui.rounded(Ui.RAISED, 12f, activity) else GradientDrawable(),
+            Icons.drawable(glyph, color))).apply { setLayerInset(1, inset, inset, inset, inset) }
+        layoutParams = LinearLayout.LayoutParams(dp(44f), dp(44f))
+        contentDescription = Strings.CLOUD_TITLE
+        setOnClickListener { if (open) close() else show(this) }
+        anchor = this
+    }
+
+    fun show(from: View) {
+        anchor = from
+        fill()
+        // Under the button, its right edge lined up with the button's, kept on screen.
+        val area = layer.parent as View
+        val at = IntArray(2); from.getLocationInWindow(at)
+        val base = IntArray(2); area.getLocationInWindow(base)
+        (card.layoutParams as FrameLayout.LayoutParams).apply {
+            leftMargin = (at[0] - base[0] + from.width - dp(360f)).coerceAtLeast(dp(8f))
+            topMargin = at[1] - base[1] + from.height + dp(4f)
+        }
+        layer.visibility = View.VISIBLE
+        layer.requestLayout()
+    }
+
+    fun close() { layer.visibility = View.GONE }
+
+    /** The card again, with the state now (after an upload or the switch). */
+    fun refresh() { if (open) fill() }
+
+    private fun fill() {
+        card.removeAllViews()
+        if (!cloud.connected) {
+            card.addView(Ui.text(activity, Strings.CLOUD_TITLE, 17f, Ui.BRIGHT, bold = true))
+            line(Ui.text(activity, Strings.CLOUD_WHAT, 14f, Ui.TEXT))
+            line(Ui.text(activity, Strings.CLOUD_WHEN, 13f, Ui.DIM))
+            line(Ui.button(activity, Strings.CLOUD_CONNECT, filled = true) { close(); cloud.connect(activity) }, 16f)
+            line(Ui.text(activity, Strings.CLOUD_WHICH, 12f, Ui.DIM), 8f)
+            return
+        }
+        card.addView(Ui.row(activity).apply {
+            addView(Ui.text(activity, Strings.CLOUD_TITLE, 16f, Ui.BRIGHT, bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+            addView(switch(cloud.on).apply { setOnClickListener { cloud.setOn(!cloud.on) } })
+        })
+        val (glyph, color) = look(cloud.state)
+        line(Ui.row(activity).apply {
+            addView(View(activity).apply { background = Icons.drawable(glyph, color) }, LinearLayout.LayoutParams(dp(18f), dp(18f)))
+            addView(Ui.text(activity, status(), 14f, Ui.TEXT).apply { setPadding(dp(8f), 0, 0, 0) })
+        }, 14f)
+        line(Ui.text(activity, Strings.CLOUD_WHERE, 13f, Ui.DIM), 6f)
+        card.addView(View(activity).apply { setBackgroundColor(Ui.MUTED) },
+            LinearLayout.LayoutParams(-1, dp(1f)).apply { topMargin = dp(14f) })
+        line(Ui.row(activity).apply {
+            addView(Ui.text(activity, cloud.account ?: Strings.CLOUD_ACCOUNT, 13f, Ui.DIM), LinearLayout.LayoutParams(0, -2, 1f))
+            addView(Ui.text(activity, Strings.CLOUD_DISCONNECT, 13f, Ui.ACCENT).apply {
+                setPadding(dp(8f), dp(6f), 0, dp(6f))
+                setOnClickListener { cloud.disconnect(); fill() }
+            })
+        }, 12f)
+    }
+
+    private fun status(): String = when (cloud.state) {
+        CloudNow.State.OFF -> Strings.CLOUD_OFF
+        CloudNow.State.UPLOADING -> Strings.CLOUD_UPLOADING
+        CloudNow.State.OFFLINE -> Strings.CLOUD_OFFLINE
+        CloudNow.State.WAITING -> Strings.CLOUD_WAITING
+        CloudNow.State.DONE -> if (cloud.sentAt == 0L) Strings.CLOUD_WAITING
+            else Strings.cloudSent((System.currentTimeMillis() - cloud.sentAt) / 1000, cloud.sentPage + 1)
+    }
+
+    private fun line(view: View, top: Float = 10f) =
+        card.addView(view, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(top) })
+
+    private fun switch(on: Boolean): View = FrameLayout(activity).apply {
+        background = Ui.rounded(if (on) Ui.ACCENT else Ui.MUTED, 14f, activity)
+        addView(View(activity).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(if (on) Ui.BG else Ui.DIM) } },
+            FrameLayout.LayoutParams(dp(20f), dp(20f), Gravity.CENTER_VERTICAL or if (on) Gravity.END else Gravity.START).apply {
+                leftMargin = dp(4f); rightMargin = dp(4f)
+            })
+        layoutParams = LinearLayout.LayoutParams(dp(48f), dp(28f))
+        contentDescription = Strings.CLOUD_SWITCH
+    }
+
+    private fun dp(v: Float) = Ui.dp(activity, v)
+
+    companion object {
+        /** Icon and colour of each state, as in the approved design (fase6-3-estados). */
+        fun look(state: CloudNow.State): Pair<String, Int> = when (state) {
+            CloudNow.State.OFF -> "cloud-off" to Ui.DIM
+            CloudNow.State.WAITING -> "cloud" to Ui.DIM
+            CloudNow.State.UPLOADING -> "cloud-up" to Ui.ACCENT
+            CloudNow.State.DONE -> "cloud-done" to Ui.GREEN
+            CloudNow.State.OFFLINE -> "cloud-off" to Ui.YELLOW
+        }
+    }
+}

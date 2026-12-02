@@ -97,6 +97,26 @@ object Strings {
     fun daysLeft(n: Int) = when (n) { 0 -> "Se borra hoy"; 1 -> "Queda 1 día"; else -> "Quedan $n días" }
     fun restoredTo(where: String) = "Recuperado en $where"
 
+    const val CLOUD_TITLE = "Mostrarle tu página a Claude"
+    const val CLOUD_WHAT = "Cuaderno sube al Drive la página que estás mirando. En cualquier sesión de Claude (PC, tablet o celu) decís «mirá mi nota» y la ve."
+    const val CLOUD_WHEN = "Sube solo si la página cambió: al pasar de página, o 20 s después de dejar de escribir. Con la app cerrada, nada."
+    const val CLOUD_CONNECT = "Conectar con Google"
+    const val CLOUD_WHICH = "Elegí la cuenta del cerebro. Cuaderno solo ve la carpeta que crea él."
+    const val CLOUD_WHERE = "Drive › Cuaderno › ahora.png"
+    const val CLOUD_ACCOUNT = "Cuenta de Google"
+    const val CLOUD_DISCONNECT = "Desconectar"
+    const val CLOUD_CONNECT_FAILED = "No se pudo conectar con Google"
+    const val CLOUD_SWITCH = "Subir la página"
+    const val CLOUD_OFF = "Apagado: no sube nada"
+    const val CLOUD_WAITING = "Cambió: sube en un rato"
+    const val CLOUD_UPLOADING = "Subiendo…"
+    const val CLOUD_OFFLINE = "Sin conexión: sube en el próximo cambio"
+    fun cloudSent(seconds: Long, page: Int) = when {
+        seconds < 60 -> "Subida hace $seconds s · pág. $page"
+        seconds < 3600 -> "Subida hace ${seconds / 60} min · pág. $page"
+        else -> "Subida hace ${seconds / 3600} h · pág. $page"
+    }
+
     const val UPDATE = "Actualizar"
     const val UPDATE_INSTALL = "Instalar"
     fun updateDownloading(percent: Int) = if (percent < 0) "Bajando…" else "Bajando… $percent %"

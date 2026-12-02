@@ -75,6 +75,10 @@ dependencies {
     // permission locks, the usual ones, go through Java's own ciphers.
     implementation("com.tom-roush:pdfbox-android:2.0.27.0") { exclude(group = "org.bouncycastle") }
 
+    // Phase 6: the permission to write the page being viewed to his Drive (`drive.file`), from
+    // the tablet's own Google sign-in. Only the authorization part of Play services.
+    implementation("com.google.android.gms:play-services-auth:21.3.0")
+
     testImplementation("junit:junit:4.13.2")
     // Draws the real screens to PNG without a device (tools/screens.sh).
     testImplementation("org.robolectric:robolectric:4.14.1")

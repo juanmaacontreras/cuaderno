@@ -5,6 +5,16 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
 
 ## 2026-12-01
 
+- **Phase 6, slice 1 built: the page being viewed, in the Drive for Claude** (origen: the
+  approved plan and designs `fase6-*.png`, `CloudDesignTest`; details Claude's). A cloud before
+  undo in the top bar opens a card: "Conectar con Google", then a switch, when the page last
+  went up and the account. The rule (`core` `ShowRule`): 20 s after the last change, 5 s on a
+  page turned to, at once on leaving; one wake-up at a time, a failure waits for the next of
+  those moments. What goes up: `Cuaderno/ahora.png` at the top of "Mi unidad" (the
+  `drive.file` permission cannot write inside `Vault`), always the same file replaced, the page
+  1000 px wide on light paper under a line naming it. Google's authorization from Play services
+  (`play-services-auth`, +1.9 MB); the Drive calls are plain HTTP, no Drive library. A
+  permission taken back turns it off; connecting that fails says so.
 - **Phase 6 direction: the Drive, the page being viewed, then the backup** (origen: Claude's
   proposal, Juanma: "me parece bien"; the detail is in `plan.md`, "Fase 6: dirección
   acordada"). He studies in Claude Code cloud sessions from any device, so the path is the
