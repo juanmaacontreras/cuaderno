@@ -33,9 +33,11 @@ points, shared by screen and PDF), `Store`,
   after 20 s and nothing more, offline waits for leaving, a permission taken back turns it off,
   the switch; the cloud in the top bar opens the card), three seen failing with the code broken
   on purpose. Emulator: the cloud, the card, "Conectar con Google" opens Google's own screens
-  (no account there), backing out says it failed, writing unchanged. **Not tried for real**: it
-  needs his Google Cloud credential and his account on the tablet; nothing has gone to a real
-  Drive yet. Battery: to measure against the baseline below.
+  (no account there), backing out says it failed, writing unchanged. **Tried for real
+  2026-12-02**: on his tablet with the brain's account, the page went to the real Drive
+  (`Cuaderno/ahora.png`, a folder of its own made by the app) and Claude read it through the
+  claude.ai Drive connector: the header and the handwriting legible. Battery: to measure
+  against the baseline below.
 - The PDF's index (phase 4 slice 4): tested (`PdfIndexTest` with real PDFs made by PdfBox:
   bookmarks with depth and page, following a page moved and leaving out a trashed one, no PDF
   or an unreadable one gives none, the tab lists them and a tap goes there, no bookmarks says
@@ -215,8 +217,8 @@ points, shared by screen and PDF), `Store`,
   screen, Android client with the package and SHA-1 below. The app is left **in Testing** with
   the brain's account as test user: publishing asks for a home page and a privacy policy URL,
   which do not exist yet (a later change: a privacy page on GitHub Pages, then publish; until
-  then Google asks to reconnect every 7 days and shows "app no verificada"). Waiting on step 6,
-  the tablet (nothing in the Drive yet on 2026-12-02). The original steps:
+  then Google asks to reconnect every 7 days and shows "app no verificada"). Step 6 done the same
+  day: **slice 1 works end to end** (see "Verified"). The original steps:
   1. https://console.cloud.google.com/projectcreate: project `Cuaderno`.
   2. https://console.cloud.google.com/apis/library/drive.googleapis.com: enable Drive.
   3. https://console.cloud.google.com/auth/overview: consent, External, name `Cuaderno`.
@@ -227,8 +229,8 @@ points, shared by screen and PDF), `Store`,
      public by nature).
   6. Tablet: the brain's account in Settings → Accounts; update to v44; the cloud → "Conectar
      con Google" → that account → allow; write, wait 20 s, tell Claude.
-  Then Claude reads `Cuaderno/ahora.png` through the Drive connector to confirm. After that: a
-  line in the study repo's `/clase` for "mirá mi nota", and slice 2 (the backup).
+  Next: a line in the study repo's `/clase` for "mirá mi nota"; the privacy page and
+  publishing; the battery after a class; slice 2 (the backup).
 - **Phase 6 (ecosystem), direction agreed 2026-12-01** (`plan.md`, "Fase 6: dirección
   acordada"): the page being viewed to the Drive for Claude, then the backup. Starts in plan
   mode with rendered designs (the switch, connecting the Google account, an "uploaded" mark).
