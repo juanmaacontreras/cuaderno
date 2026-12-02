@@ -210,10 +210,21 @@ points, shared by screen and PDF), `Store`,
 
 ## Next
 
-- **Phase 6 slice 1 built** (the page being viewed, for Claude). Next: Juanma makes the Google
-  Cloud credential (guided; the SHA-1 is the release key's), connects on the tablet, and Claude
-  reads `Cuaderno/ahora.png` through the Drive connector to confirm. Then a line in the study
-  repo's `/clase` for "mirá mi nota", and slice 2 (the backup).
+- **Phase 6 slice 1 built, v44 out; waiting on Juanma** (said 2026-12-02: he has not done the
+  Google setup yet, he will). Until then the cloud button only opens Google's screens and says
+  it could not connect. His steps, once, signed in with the brain's account:
+  1. https://console.cloud.google.com/projectcreate: project `Cuaderno`.
+  2. https://console.cloud.google.com/apis/library/drive.googleapis.com: enable Drive.
+  3. https://console.cloud.google.com/auth/overview: consent, External, name `Cuaderno`.
+  4. https://console.cloud.google.com/auth/audience: "Publicar app" (in testing it disconnects
+     every 7 days).
+  5. https://console.cloud.google.com/auth/clients/create: Android, package `com.cuaderno.app`,
+     SHA-1 `92:B6:CA:C2:F2:F1:ED:51:74:82:C8:AB:60:03:ED:79:8C:3D:56:61` (the release key's,
+     public by nature).
+  6. Tablet: the brain's account in Settings → Accounts; update to v44; the cloud → "Conectar
+     con Google" → that account → allow; write, wait 20 s, tell Claude.
+  Then Claude reads `Cuaderno/ahora.png` through the Drive connector to confirm. After that: a
+  line in the study repo's `/clase` for "mirá mi nota", and slice 2 (the backup).
 - **Phase 6 (ecosystem), direction agreed 2026-12-01** (`plan.md`, "Fase 6: dirección
   acordada"): the page being viewed to the Drive for Claude, then the backup. Starts in plan
   mode with rendered designs (the switch, connecting the Google account, an "uploaded" mark).
