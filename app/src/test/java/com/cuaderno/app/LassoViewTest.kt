@@ -205,6 +205,24 @@ class LassoViewTest {
         view.penUp()
     }
 
+    /**
+     * The overlay with the box draws nothing while the selection is dragged (the box goes with
+     * the ink): asked to redraw on every move anyway, it halved the drag's frames.
+     */
+    @Test fun whileDraggedTheOverlayIsNotRedrawnOnEveryMove() {
+        val view = written()
+        loop(view, 80f, 80f, 340f, 140f)
+        val marks = (0 until view.childCount).map { view.getChildAt(it) }.single { it.javaClass.simpleName == "Marks" }
+        val canvas = android.graphics.Canvas(android.graphics.Bitmap.createBitmap(1206, 800, android.graphics.Bitmap.Config.ARGB_8888))
+        view.penDown(200f, 108f)
+        view.penMove(250f, 130f)
+        marks.draw(canvas)                                  // cleared once, as the lift starts
+        for (i in 1..5) view.penMove(250f + 20f * i, 130f + 10f * i)
+        assertFalse("not redrawn while dragged", marks.isDirty)
+        view.penUp()
+        assertTrue("redrawn to show the box where it was let go", marks.isDirty)
+    }
+
     @Test fun aFingerOnItDragsItAFingerElsewhereMovesThePage() {
         val view = written()
         loop(view, 80f, 80f, 340f, 140f)

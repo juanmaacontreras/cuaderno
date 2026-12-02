@@ -5,6 +5,10 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
 
 ## 2026-12-02
 
+- **The box's overlay is not redrawn while a selection is dragged** (origin: Claude, from a
+  measurement): the emulator counted 25 frames a second dragging against 50 moving the page;
+  turning the box and the halo off changed nothing, the overlay's redraw on every move did.
+  With it gone, 38. Measured with temporary timers, not left in the code.
 - **Google Cloud for phase 6 set up on the brain's account** (Claude in Chrome, Juanma's OK):
   project `cuaderno-516522`, Drive API, External consent screen, Android client by package and
   SHA-1 (the app carries no client id). Left in Testing with the brain's account as test user
