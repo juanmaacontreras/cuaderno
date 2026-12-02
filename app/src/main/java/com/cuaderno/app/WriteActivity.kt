@@ -16,10 +16,14 @@ import androidx.core.content.FileProvider
 import com.cuaderno.app.page.Clipboard
 import com.cuaderno.app.page.PageView
 import com.cuaderno.app.page.Render
+import com.cuaderno.app.cloud.CloudNow
+import com.cuaderno.app.cloud.CloudPanel
+import com.cuaderno.app.cloud.GoogleAccess
 import com.juanma.kit.Ui
 import com.juanma.kit.Updater
 import cuaderno.core.Document
 import cuaderno.core.Library
+import cuaderno.core.ShowRule
 import cuaderno.core.Tool
 import cuaderno.core.Trash
 import java.io.File
@@ -69,6 +73,11 @@ class WriteActivity : Activity() {
     private lateinit var notice: TextView
     private lateinit var updateButton: TextView
     private var update: Updater.Release? = null
+    /** The page being viewed, kept in the Drive for Claude (phase 6). */
+    lateinit var cloud: CloudNow
+        private set
+    lateinit var cloudPanel: CloudPanel
+        private set
     /** Between onResume and onPause: only then can the installer open. */
     private var resumed = false
 
@@ -94,6 +103,7 @@ class WriteActivity : Activity() {
         // Starting to write puts the widths away: the page is for writing, not for a panel in the way.
         page.onPenDown = { if (widthPanel.visibility == View.VISIBLE) widthPanel.visibility = View.GONE }
         page.onChange = {
+            cloudChanged()
             store.saveSoon(document)
             renderBar()
             // The thumbnails follow the writing a moment later, not on every stroke.
@@ -103,7 +113,11 @@ class WriteActivity : Activity() {
             }
         }
         pages = PagesPanel(this, page, { document }, { changed() }) { trashPage(it) }
-        page.onPageShown = { pages.markCurrent(it); showPage(it) }
+        cloud = CloudNow(prefs, GoogleAccess(this))
+        cloudPanel = CloudPanel(this, cloud)
+        cloud.onState = { renderActions(); cloudPanel.refresh() }
+        cloud.onConnectFailed = { toast(Strings.CLOUD_CONNECT_FAILED) }
+        page.onPageShown = { pages.markCurrent(it); showPage(it); shown()?.let { cloud.turned(it, cloudLabel()) } }
         page.onSelect = { renderBar() }
         page.onAddPage = { document.addPage(); changed() }
         page.canPaste = { Clipboard.clip != null || Pasted.hasSomething(this) }
@@ -167,6 +181,7 @@ class WriteActivity : Activity() {
             }, FrameLayout.LayoutParams(-1, -1))
             // A page's menu, over everything (bar included) so a tap anywhere else closes it.
             addView(pages.menuLayer, FrameLayout.LayoutParams(-1, -1))
+            addView(cloudPanel.layer, FrameLayout.LayoutParams(-1, -1))
         })
         renderBar()
         showProblem(store.problem?.let { Strings.UNREADABLE + it })
@@ -217,7 +232,20 @@ class WriteActivity : Activity() {
         resumed = false
         store.saveNow(document)
         showProblem(store.problem?.let { Strings.SAVE_FAILED + it })
+        cloud.leaving()
     }
+
+    /** What Claude would see now: this notebook's page in view, as it is. */
+    private fun shown(): ShowRule.Shown? {
+        val all = document.pages
+        val at = page.currentPage.coerceIn(0, (all.size - 1).coerceAtLeast(0))
+        val sheet = all.getOrNull(at) ?: return null
+        return ShowRule.Shown(file.path, at, all.size, sheet)
+    }
+
+    private fun cloudLabel() = CloudNow.Label(subject, document.title.ifBlank { Strings.UNTITLED })
+
+    private fun cloudChanged() { shown()?.let { cloud.changed(it, cloudLabel()) } }
 
     // --- the bar ------------------------------------------------------------------
 
@@ -278,8 +306,24 @@ class WriteActivity : Activity() {
         val title = document.title.ifBlank { Strings.UNTITLED }
         where.text = "‹ " + (subject?.let { "$it · $title" } ?: title)
         showPage(page.currentPage)
-        // What is done every day, each with its icon, in the top bar (2026-12-01); the rare ones under ⋯.
+        renderActions()
+
+        widthPanel.removeAllViews()
+        val marker = page.tool == Tool.HIGHLIGHTER
+        for (option in widths) {
+            val size = if (marker) 6f + option * 1.2f else 3f + option * 6f
+            widthPanel.addView(Ui.swatch(this, if (marker) page.color else Ui.TEXT, size, page.widthPt == option) {
+                page.widthPt = option
+                widthPanel.visibility = View.GONE
+                renderBar()
+            })
+        }
+    }
+
+    /** The top bar's actions: the cloud, then what is done every day, each with its icon (2026-12-01); the rare ones under ⋯. */
+    private fun renderActions() {
         actions.removeAllViews()
+        actions.addView(cloudPanel.button())
         actions.addView(Ui.tool(this, "undo", dim = !document.canUndo) { document.undo(); changed() })
         actions.addView(Ui.tool(this, "redo", dim = !document.canRedo) { document.redo(); changed() })
         actions.addView(Ui.tool(this, "image") { pickPicture() })
@@ -293,17 +337,6 @@ class WriteActivity : Activity() {
         lateinit var more: View
         more = Ui.tool(this, "more") { menu(more) }
         actions.addView(more)
-
-        widthPanel.removeAllViews()
-        val marker = page.tool == Tool.HIGHLIGHTER
-        for (option in widths) {
-            val size = if (marker) 6f + option * 1.2f else 3f + option * 6f
-            widthPanel.addView(Ui.swatch(this, if (marker) page.color else Ui.TEXT, size, page.widthPt == option) {
-                page.widthPt = option
-                widthPanel.visibility = View.GONE
-                renderBar()
-            })
-        }
     }
 
     /** The library, on this notebook's subject. Saved on the way out (onPause), as when leaving the app. */
@@ -349,6 +382,7 @@ class WriteActivity : Activity() {
     /** Undo, redo and the pages panel change the notebook from outside the page. */
     private fun changed() {
         page.document = document
+        cloudChanged()
         store.saveSoon(document)
         renderBar()
         pages.refresh()
@@ -438,6 +472,7 @@ class WriteActivity : Activity() {
     @Deprecated("Still the simplest way back on every Android it runs on")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == GoogleAccess.REQUEST) { cloud.connectResult(if (resultCode == RESULT_OK) data else null); return }
         val uri = data?.data
         if (requestCode != PICK_PICTURE || resultCode != RESULT_OK || uri == null) return
         thread(name = "cuaderno-picture") {

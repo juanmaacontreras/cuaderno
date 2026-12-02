@@ -24,6 +24,18 @@ points, shared by screen and PDF), `Store`,
 
 ## Verified, and not
 
+- The page being viewed in the Drive (phase 6 slice 1): tested (core `ShowRuleTest`: 20 s
+  after writing, 5 s after turning, leafing uploads nothing, back to the page Claude has
+  uploads nothing, leaving sends at once, a failure never retries alone, a page added counts;
+  `DriveNowTest` against a stand-in Drive on this machine: folder and file made once then one
+  request replacing the content, found by name when the ids are lost, made again when deleted,
+  the token in every request; `CloudNowTest`: nothing when not connected, a 1000 px picture
+  after 20 s and nothing more, offline waits for leaving, a permission taken back turns it off,
+  the switch; the cloud in the top bar opens the card), three seen failing with the code broken
+  on purpose. Emulator: the cloud, the card, "Conectar con Google" opens Google's own screens
+  (no account there), backing out says it failed, writing unchanged. **Not tried for real**: it
+  needs his Google Cloud credential and his account on the tablet; nothing has gone to a real
+  Drive yet. Battery: to measure against the baseline below.
 - The PDF's index (phase 4 slice 4): tested (`PdfIndexTest` with real PDFs made by PdfBox:
   bookmarks with depth and page, following a page moved and leaving out a trashed one, no PDF
   or an unreadable one gives none, the tab lists them and a tap goes there, no bookmarks says
@@ -198,6 +210,10 @@ points, shared by screen and PDF), `Store`,
 
 ## Next
 
+- **Phase 6 slice 1 built** (the page being viewed, for Claude). Next: Juanma makes the Google
+  Cloud credential (guided; the SHA-1 is the release key's), connects on the tablet, and Claude
+  reads `Cuaderno/ahora.png` through the Drive connector to confirm. Then a line in the study
+  repo's `/clase` for "mirá mi nota", and slice 2 (the backup).
 - **Phase 6 (ecosystem), direction agreed 2026-12-01** (`plan.md`, "Fase 6: dirección
   acordada"): the page being viewed to the Drive for Claude, then the backup. Starts in plan
   mode with rendered designs (the switch, connecting the Google account, an "uploaded" mark).
