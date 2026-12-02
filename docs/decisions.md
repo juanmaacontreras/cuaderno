@@ -3,6 +3,19 @@
 Newest first. "origen" says who decided: Juanma, or Claude (a suggestion until he confirms).
 The plan (`plan.md`) is corrected here when reality contradicts it.
 
+## 2026-12-02
+
+- **Google Cloud for phase 6 set up on the brain's account** (Claude in Chrome, Juanma's OK):
+  project `cuaderno-516522`, Drive API, External consent screen, Android client by package and
+  SHA-1 (the app carries no client id). Left in Testing with the brain's account as test user
+  until publishing (origin: Claude: no URLs existed to publish with).
+- **A home page and a privacy policy on GitHub Pages** (`site/`, deployed by the "Pages"
+  workflow), because Google's "Publicar app" asks for both; publishing ends the 7-day
+  reconnect of Testing. Plain HTML in Nord, light and dark from the system; text in
+  Rioplatense Spanish like the app. The policy states only what the code does: notes on the
+  device, `drive.file` and the one picture, the update check to GitHub; contact through
+  GitHub issues, no personal email (origin: Claude).
+
 ## 2026-12-01
 
 - **Phase 6, slice 1 built: the page being viewed, in the Drive for Claude** (origen: the
