@@ -230,8 +230,9 @@ points, shared by screen and PDF), `Store`,
      public by nature).
   6. Tablet: the brain's account in Settings → Accounts; update to v44; the cloud → "Conectar
      con Google" → that account → allow; write, wait 20 s, tell Claude.
-  Next: a line in the study repo's `/clase` for "mirá mi nota"; the battery after a class;
-  slice 2 (the backup).
+  The study repo's `/clase` reads it on «mirá mi nota» (resumidor #92, 2026-12-02: the
+  PC's `~/gdrive/Cuaderno/ahora.png`, the connector elsewhere). Next: the battery after a
+  class; slice 2 (the backup), starting in plan mode with designs.
 - **Phase 6 (ecosystem), direction agreed 2026-12-01** (`plan.md`, "Fase 6: dirección
   acordada"): the page being viewed to the Drive for Claude, then the backup. Starts in plan
   mode with rendered designs (the switch, connecting the Google account, an "uploaded" mark).
