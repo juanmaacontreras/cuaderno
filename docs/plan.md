@@ -295,11 +295,10 @@ que definirla con Juanma.
   2026-11-16). Solo la idea; él pidió no pensarla todavía. Relacionada con las formas que
   se enderezan (fase 3) y los símbolos guardados (fase 8).
 - **Que Claude escriba más natural en las notas** (origen: Juanma, 2026-12-03): la lectura de
-  la fase 6 "zafa, está bien"; la escritura de la fase 7 la quiere más natural: **que use su
-  letra**, y sumar **otras inteligencias**. "Lo vamos a ir charlando": nada decidido. Lo que ya
-  existe y podría servir (origen: Claude, a confirmar): las grabaciones de su lápiz
-  (`core/Recording.kt`) son muestras reales de su trazo; "otras inteligencias" puede ser otro
-  modelo o uno local en la PC (nada de APIs pagas).
+  la fase 6 "zafa, está bien"; la escritura de la fase 7 la quiere más natural, por ejemplo
+  **que use su letra**. "Lo vamos a ir charlando": nada decidido. Lo que ya existe y podría
+  servir (origen: Claude, a confirmar): las grabaciones de su lápiz (`core/Recording.kt`) son
+  muestras reales de su trazo.
 
 ## 7. Cuándo frenar
 
