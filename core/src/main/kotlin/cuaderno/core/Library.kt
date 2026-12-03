@@ -103,7 +103,7 @@ class Library(val root: File) {
     /** Gives the notebook in [file] a new title. The whole file is written again, atomically. */
     fun rename(file: File, title: String) {
         val n = NotebookFile.read(file)
-        NotebookFile.write(file, Notebook(n.id, title.trim(), n.created, n.modified, n.pages, n.attachments))
+        NotebookFile.write(file, Notebook(n.id, title.trim(), n.created, n.modified, n.pages, n.attachments, n.delivered))
     }
 
     /** Moves the notebook to [subject] (null for none). Returns where it is now. */

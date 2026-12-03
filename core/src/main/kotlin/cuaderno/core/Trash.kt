@@ -94,7 +94,7 @@ class Trash(val dir: File, private val library: Library) {
                 val n = NotebookFile.read(home)
                 val pages = n.pages.toMutableList()
                 pages.add(item.page.coerceIn(0, pages.size), page.withId(freshPage(pages)))
-                NotebookFile.write(home, Notebook(n.id, n.title, n.created, n.modified, pages, n.attachments))
+                NotebookFile.write(home, Notebook(n.id, n.title, n.created, n.modified, pages, n.attachments, n.delivered))
                 back = home
             } else {
                 back = free(folder, "nb-" + item.stem + Library.EXTENSION)
