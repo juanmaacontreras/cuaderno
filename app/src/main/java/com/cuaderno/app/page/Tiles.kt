@@ -125,8 +125,9 @@ class Tiles(private val render: Render) {
             val before = seen.getOrNull(n)
             if (page !== before) {
                 // Another page there, another size or another paper: the whole sheet is drawn again.
+                // Claude's layer came, went, was hidden or shown (phase 7): over the whole page too.
                 if (before == null || before.id != page.id || before.height != page.height || before.width != page.width ||
-                    before.paper != page.paper) {
+                    before.paper != page.paper || before.claude !== page.claude || before.claudeHidden != page.claudeHidden) {
                     stale(RectF(0f, top, maxOf(page.width, before?.width ?: 0f), top + maxOf(page.height, before?.height ?: 0f)))
                 } else {
                     changed(before, page, top)
@@ -143,7 +144,7 @@ class Tiles(private val render: Render) {
         val old = before.strokes
         val now = page.strokes
         // The usual case: pen strokes added at the end, drawn last anyway. Paint them on.
-        if (before.pictures === page.pictures && now.size > old.size &&
+        if (before.pictures === page.pictures && now.size > old.size && (page.claude.isEmpty() || page.claudeHidden) &&
             (old.size until now.size).all { now[it].tool == Tool.PEN } && prefix(old, now)) {
             for (k in old.size until now.size) paintOn(page, now[k], top)
             return

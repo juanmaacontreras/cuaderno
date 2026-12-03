@@ -3,6 +3,13 @@
 Newest first. "origen" says who decided: Juanma, or Claude (a suggestion until he confirms).
 The plan (`plan.md`) is corrected here when reality contradicts it.
 
+## 2026-12-03
+
+- **Claude's layer redraws the page's tiles at once** when it arrives, is hidden, shown or deleted:
+  the tiles only noticed ink and pictures, so hiding or deleting showed only after reopening the
+  notebook (his report). A new pen stroke on a page with visible marks redraws its area instead of
+  being painted on, so the marks stay over the ink. `TilesTest.claudesMarksShowHideAndGoAtOnce`.
+
 ## 2026-12-02
 
 - **Claude's deliveries go straight in the notebook's folder as `claude-*.json`** (not a `claude/`
