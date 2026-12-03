@@ -130,7 +130,14 @@ object NotebookFile {
      * rename, so a crash or a full disk leaves the previous file untouched:
      * there is never a half-written notebook.
      */
-    fun write(file: File, notebook: Notebook) {
+    fun write(file: File, notebook: Notebook) = writeParts(file, parts(notebook))
+
+    /**
+     * The notebook as the entries of its file, by name, in the order they are written:
+     * `manifest.json`, then `pages/<id>.strokes`, then `attachments/<name>`. The file is these
+     * zipped; the backup in the Drive is these one by one (docs/format.md).
+     */
+    fun parts(notebook: Notebook): LinkedHashMap<String, ByteArray> {
         val seen = HashSet<String>()
         for (page in notebook.pages) {
             require(ID.matches(page.id) && seen.add(page.id)) { "bad or repeated page id '${page.id}'" }
@@ -161,47 +168,53 @@ object NotebookFile {
             put("title", notebook.title)
             put("created", notebook.created)
             put("modified", notebook.modified)
-            put("pages", buildJsonArray {
-                for (page in notebook.pages) add(buildJsonObject {
-                    put("id", page.id)
-                    put("width", page.width)
-                    put("height", page.height)
-                    put("paper", page.paper.code)
-                    put("strokes", "pages/${page.id}.strokes")
-                    if (page.pictures.isNotEmpty()) put("pictures", buildJsonArray {
-                        for (picture in page.pictures) add(buildJsonObject {
-                            put("file", "attachments/${picture.name}")
-                            put("x", picture.x); put("y", picture.y)
-                            put("width", picture.width); put("height", picture.height)
-                        })
-                    })
-                    if (page.favourite) put("favourite", true)
-                    page.pdf?.let { pdf -> put("pdf", buildJsonObject { put("file", "attachments/${pdf.name}"); put("page", pdf.index) }) }
-                })
-            })
+            put("pages", buildJsonArray { for (page in notebook.pages) add(entry(page)) })
         }
 
+        val parts = LinkedHashMap<String, ByteArray>()
+        parts["manifest.json"] = manifest.toString().toByteArray()
+        for (page in notebook.pages) parts["pages/${page.id}.strokes"] = StrokeCodec.encode(page.strokes)
+        for ((name, bytes) in files) parts["attachments/$name"] = bytes
+        return parts
+    }
+
+    /** A page as the manifest lists it: everything about it but its strokes. */
+    fun entry(page: Page): JsonObject = buildJsonObject {
+        put("id", page.id)
+        put("width", page.width)
+        put("height", page.height)
+        put("paper", page.paper.code)
+        put("strokes", "pages/${page.id}.strokes")
+        if (page.pictures.isNotEmpty()) put("pictures", buildJsonArray {
+            for (picture in page.pictures) add(buildJsonObject {
+                put("file", "attachments/${picture.name}")
+                put("x", picture.x); put("y", picture.y)
+                put("width", picture.width); put("height", picture.height)
+            })
+        })
+        if (page.favourite) put("favourite", true)
+        page.pdf?.let { pdf -> put("pdf", buildJsonObject { put("file", "attachments/${pdf.name}"); put("page", pdf.index) }) }
+    }
+
+    /** [parts] (see [parts]) zipped into [file], atomically, as [write] does. */
+    fun writeParts(file: File, parts: Map<String, ByteArray>) {
         val temp = File(file.parentFile, file.name + ".tmp")
         try {
             FileOutputStream(temp).use { stream ->
                 val zip = ZipOutputStream(stream)
-                zip.putNextEntry(ZipEntry("manifest.json"))
-                zip.write(manifest.toString().toByteArray())
-                zip.closeEntry()
-                for (page in notebook.pages) {
-                    zip.putNextEntry(ZipEntry("pages/${page.id}.strokes"))
-                    zip.write(StrokeCodec.encode(page.strokes))
-                    zip.closeEntry()
-                }
-                for ((name, bytes) in files) {
-                    // Images and PDFs are compressed already: stored as they are, a big PDF costs
-                    // a copy on every save instead of a compression that gains nothing.
-                    zip.putNextEntry(ZipEntry("attachments/$name").apply {
-                        method = ZipEntry.STORED
-                        size = bytes.size.toLong()
-                        compressedSize = bytes.size.toLong()
-                        crc = java.util.zip.CRC32().also { it.update(bytes) }.value
-                    })
+                for ((name, bytes) in parts) {
+                    if (name.startsWith("attachments/")) {
+                        // Images and PDFs are compressed already: stored as they are, a big PDF costs
+                        // a copy on every save instead of a compression that gains nothing.
+                        zip.putNextEntry(ZipEntry(name).apply {
+                            method = ZipEntry.STORED
+                            size = bytes.size.toLong()
+                            compressedSize = bytes.size.toLong()
+                            crc = java.util.zip.CRC32().also { it.update(bytes) }.value
+                        })
+                    } else {
+                        zip.putNextEntry(ZipEntry(name))
+                    }
                     zip.write(bytes)
                     zip.closeEntry()
                 }
@@ -218,41 +231,53 @@ object NotebookFile {
     fun read(file: File): Notebook {
         try {
             ZipFile(file).use { zip ->
-                fun bytes(name: String): ByteArray {
+                val names = zip.entries().asSequence().filter { !it.isDirectory }.map { it.name }.toList()
+                return fromParts(names) { name ->
                     val entry = zip.getEntry(name) ?: throw FormatException("missing '$name'")
-                    return zip.getInputStream(entry).use { it.readBytes() }
+                    zip.getInputStream(entry).use { it.readBytes() }
                 }
-                val manifest = Json.parseToJsonElement(String(bytes("manifest.json"))).jsonObject
-                val format = manifest.getValue("format").jsonPrimitive.int
-                // A newer file may hold things this version would drop on the next save.
-                if (format > FORMAT) throw FormatException("notebook format $format, this app reads up to $FORMAT")
-                // Read once each, shared by every picture that shows them.
-                val files = HashMap<String, ByteArray>()
-                val pages = manifest.getValue("pages").jsonArray.map { element ->
-                    val page: JsonObject = element.jsonObject
-                    Page(
-                        id = page.text("id"),
-                        width = page.getValue("width").jsonPrimitive.float,
-                        height = page.getValue("height").jsonPrimitive.float,
-                        paper = Paper.of(page.text("paper")),
-                        strokes = StrokeCodec.decode(bytes(page.text("strokes"))),
-                        pictures = pictures(page) { files.getOrPut(it) { bytes(it) } },
-                        pdf = pdf(page) { files.getOrPut(it) { bytes(it) } },
-                        favourite = page["favourite"]?.jsonPrimitive?.boolean ?: false,
-                    )
-                }
-                val attachments = LinkedHashMap<String, ByteArray>()
-                for (entry in zip.entries()) {
-                    if (!entry.isDirectory && entry.name.startsWith("attachments/") && entry.name !in files) {
-                        attachments[entry.name.removePrefix("attachments/")] = bytes(entry.name)
-                    }
-                }
-                return Notebook(manifest.text("id"), manifest.text("title"), manifest.text("created"),
-                    manifest.text("modified"), pages, attachments)
             }
         } catch (e: FormatException) {
             throw e
         } catch (e: java.io.FileNotFoundException) {
+            throw e
+        } catch (e: Exception) {
+            throw FormatException("unreadable notebook: ${e.message}")
+        }
+    }
+
+    /**
+     * A notebook from its parts (see [parts]): the entries' [names] and a way to get each one's
+     * bytes, from a zip or from the backup. Fails like [read] on missing or bad parts.
+     */
+    fun fromParts(names: Collection<String>, part: (String) -> ByteArray): Notebook {
+        try {
+            val manifest = Json.parseToJsonElement(String(part("manifest.json"))).jsonObject
+            val format = manifest.getValue("format").jsonPrimitive.int
+            // A newer file may hold things this version would drop on the next save.
+            if (format > FORMAT) throw FormatException("notebook format $format, this app reads up to $FORMAT")
+            // Read once each, shared by every picture that shows them.
+            val files = HashMap<String, ByteArray>()
+            val pages = manifest.getValue("pages").jsonArray.map { element ->
+                val page: JsonObject = element.jsonObject
+                Page(
+                    id = page.text("id"),
+                    width = page.getValue("width").jsonPrimitive.float,
+                    height = page.getValue("height").jsonPrimitive.float,
+                    paper = Paper.of(page.text("paper")),
+                    strokes = StrokeCodec.decode(part(page.text("strokes"))),
+                    pictures = pictures(page) { files.getOrPut(it) { part(it) } },
+                    pdf = pdf(page) { files.getOrPut(it) { part(it) } },
+                    favourite = page["favourite"]?.jsonPrimitive?.boolean ?: false,
+                )
+            }
+            val attachments = LinkedHashMap<String, ByteArray>()
+            for (name in names) {
+                if (name.startsWith("attachments/") && name !in files) attachments[name.removePrefix("attachments/")] = part(name)
+            }
+            return Notebook(manifest.text("id"), manifest.text("title"), manifest.text("created"),
+                manifest.text("modified"), pages, attachments)
+        } catch (e: FormatException) {
             throw e
         } catch (e: Exception) {
             throw FormatException("unreadable notebook: ${e.message}")
