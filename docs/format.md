@@ -1,9 +1,9 @@
-# The notebook file (format 4)
+# The notebook file (format 5)
 
 One notebook is one file, `<name>.cuaderno`: a zip. The file is the truth; anything else the
 app keeps (library index, thumbnails) is a cache it can rebuild by reading the files.
 Code: `core/src/main/kotlin/cuaderno/core/` (`NotebookFile`, `StrokeCodec`). Tests and the
-kept fixtures: `core/src/test/` (`FormatTest`, `resources/v1.cuaderno`, `resources/v2.cuaderno`, `resources/v3.cuaderno`).
+kept fixtures: `core/src/test/` (`FormatTest`, `resources/v1.cuaderno` to `resources/v4.cuaderno`).
 
 ```
 manifest.json
@@ -37,6 +37,8 @@ attachments/<name>          (pictures' image files since format 2, imported PDFs
 - `pdf` (format 3, only on a page of an imported PDF): see below.
 - `favourite` (format 4, only on a page marked with a star): `true`. A missing key is `false`.
   The file is format 4 only while some page has a star; without one it is written as before.
+- `claude`, `claudeHidden` (format 5, a page) and `delivered` (format 5, the notebook): see
+  "Claude's layer" below.
 - A reader ignores manifest keys it does not know.
 
 ## Pictures (format 2)
@@ -77,7 +79,53 @@ attachments/<name>          (pictures' image files since format 2, imported PDFs
   compressed already, and a big PDF is copied on every save.
 
 **A notebook is written in the oldest format that holds it:** 1 with nothing more than ink,
-2 with pictures, 3 with a PDF.
+2 with pictures, 3 with a PDF, 4 with a star, 5 with anything of Claude's.
+
+## Claude's layer (format 5)
+
+What Claude wrote on a page (phase 7), on a layer of its own over the ink: the pen, the eraser
+and the lasso never touch it; the page menu hides it or deletes it.
+
+```json
+"claude": [
+  {"kind": "check", "x": 249.9, "y": 177.9},
+  {"kind": "ring", "x": 226.1, "y": 252.3, "width": 65.5, "height": 23.8},
+  {"kind": "note", "x": 386.8, "y": 246.4, "text": "revisá este término", "toX": 291.6, "toY": 264.2}
+],
+"claudeHidden": true
+```
+
+- Page points like everything else. `check` and `cross` are centred on `x`, `y`, `width` across
+  (14 when missing); `ring` (an ellipse) and `box` go round `x`, `y`, `width`, `height`; `note` is
+  `text` (at most 140 characters) from `x`, `y` (its baseline), with an arrow to `toX`, `toY`
+  when both are there. An unknown `kind`, or a note without text: `FormatException`.
+- `claudeHidden`: the layer is there but not shown. Missing: `false`.
+- `delivered`, on the notebook: the ids of Claude's deliveries already taken in, so none comes in
+  twice, even after "Deshacer" or deleting its marks.
+- Code: `cuaderno.core.Mark`, `Delivery`, `Document.receive`.
+
+## Claude's deliveries (phase 7)
+
+Claude does not edit notebook files: it leaves a delivery, a small JSON file, in the notebook's
+folder in the Drive, `Cuaderno/<subject>/<title>/claude/<id>.json` (with the statement's PNG
+beside it), and the app takes it in once:
+
+```json
+{"cuaderno": 1, "page": 7,
+ "marks": [{"kind": "check", "x": 420, "y": 355}, {"kind": "note", "x": 650, "y": 470, "text": "revisá este término", "toX": 490, "toY": 500}],
+ "statement": {"image": "enunciado-p2.png", "after": 7, "title": "Recuperatorio · Problema 2"}}
+```
+
+- `cuaderno`: the delivery's version, 1; a higher one is refused. `id`: the file's name without
+  `.json` unless given (`[A-Za-z0-9_.-]{1,96}`).
+- Positions are **pixels of the picture Claude saw** (`ahora.png`, `paginas/NNN.png`): 1000 wide,
+  the page starting 56 down, under the caption (`image: {"width", "top"}` if another). The app
+  turns them into points: `x · page width / 1000`, `(y − 56) · page width / 1000`.
+- `page`: from 1, as the caption counts. Marks for a page that is not there are left out.
+- `statement`: `image`, a PNG in the same folder; it becomes a new page after page `after` (0:
+  first; missing: after `page`, or at the end), with the paper and size of the page before it,
+  the picture one grid square (14.17 pt) from the top and sides, its full width.
+- A delivery that cannot be used still counts as taken in, so it is not tried again.
 
 ## pages/<id>.strokes
 

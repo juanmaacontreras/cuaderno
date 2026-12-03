@@ -15,6 +15,10 @@ class Document(notebook: Notebook, private val paper: Paper = Paper.GRID) {
     val created = notebook.created
     private val attachments = notebook.attachments
 
+    /** Claude's deliveries taken in (phase 7). Undo never takes one off the list: undone, it stays undone instead of coming back. */
+    @Volatile var delivered: List<String> = notebook.delivered
+        private set
+
     @Volatile var pages: List<Page> = opened(notebook.pages)
         private set
 
@@ -158,6 +162,55 @@ class Document(notebook: Notebook, private val paper: Paper = Paper.GRID) {
         change(pages.toMutableList().apply { add(to, removeAt(from)) }, merge = false)
     }
 
+    /**
+     * Takes in what Claude sent (phase 7): its marks on their page, its statement on a new page
+     * with [statement] (the PNG it names) as a picture. One undo step, which "Deshacer" on the
+     * notice takes back. Null when it came in before. Marks for a page that is not there are
+     * left out; a statement without a readable PNG too. It counts as taken in either way, so a
+     * delivery that cannot be used is not tried again on every look.
+     */
+    fun receive(delivery: Delivery, statement: ByteArray?): Received? {
+        if (delivery.id in delivered) return null
+        delivered = delivered + delivery.id
+        val next = pages.toMutableList()
+        var marked: Int? = null
+        var count = 0
+        val target = delivery.page?.minus(1)
+        if (target != null && target in next.indices && delivery.marks.isNotEmpty()) {
+            val at = next[target]
+            val marks = delivery.marks.map { delivery.onPage(it, at) }
+            next[target] = at.withClaude(at.claude + marks, hidden = false)
+            marked = target; count = marks.size
+        }
+        var added: Int? = null
+        val size = statement?.let { Delivery.pngSize(it) }
+        if (delivery.statement != null && statement != null && size != null) {
+            val after = (delivery.statement.after ?: delivery.page ?: next.size).coerceIn(0, next.size)
+            val like = next[(after - 1).coerceAtLeast(0)]
+            val w = like.width - 2 * MARGIN
+            val h = (w * size.second / size.first).coerceAtMost(like.height - 2 * MARGIN)
+            val picture = Picture(Picture.nameFor(statement, "png"), statement, MARGIN, MARGIN, h * size.first / size.second, h)
+            next.add(after, Page(freshId(next), like.width, like.height, like.paper, emptyList(), listOf(picture)))
+            added = after
+        }
+        if (marked != null || added != null) change(next, merge = false) else revision++
+        return Received(marked, count, added)
+    }
+
+    /** Hides Claude's layer on [page], or shows it again. One undo step. */
+    fun hideClaude(page: Int, hidden: Boolean) {
+        val at = pages.getOrNull(page) ?: return
+        if (at.claude.isEmpty() || at.claudeHidden == hidden) return
+        change(pages.mapIndexed { i, p -> if (i == page) p.withClaude(p.claude, hidden) else p }, merge = false)
+    }
+
+    /** Takes everything Claude wrote on [page] off it; his ink stays. One undo step. */
+    fun clearClaude(page: Int) {
+        val at = pages.getOrNull(page) ?: return
+        if (at.claude.isEmpty()) return
+        change(pages.mapIndexed { i, p -> if (i == page) p.withClaude(emptyList(), false) else p }, merge = false)
+    }
+
     fun undo() {
         if (history.isEmpty()) return
         undone.add(pages)
@@ -173,7 +226,7 @@ class Document(notebook: Notebook, private val paper: Paper = Paper.GRID) {
     }
 
     /** What to save. [modified] is an ISO-8601 text from the caller: this module has no clock. */
-    fun notebook(modified: String) = Notebook(id, title, created, modified, pages, attachments)
+    fun notebook(modified: String) = Notebook(id, title, created, modified, pages, attachments, delivered)
 
     private fun change(next: List<Page>, merge: Boolean) {
         if (!merge) {
@@ -203,7 +256,9 @@ class Document(notebook: Notebook, private val paper: Paper = Paper.GRID) {
         return "p$n"
     }
 
-    private companion object {
-        const val HISTORY = 200
+    companion object {
+        private const val HISTORY = 200
+        /** A statement's margin: one 5 mm square of the grid, as he leaves it by hand (2026-12-02). */
+        const val MARGIN = 14.17f
     }
 }

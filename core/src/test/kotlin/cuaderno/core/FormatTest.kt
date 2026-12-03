@@ -103,11 +103,11 @@ class FormatTest {
         val newer = folder.newFile("b.cuaderno")
         java.util.zip.ZipOutputStream(newer.outputStream()).use { zip ->
             zip.putNextEntry(java.util.zip.ZipEntry("manifest.json"))
-            zip.write("""{"format":5,"id":"x","title":"x","created":"","modified":"","pages":[]}""".toByteArray())
+            zip.write("""{"format":6,"id":"x","title":"x","created":"","modified":"","pages":[]}""".toByteArray())
             zip.closeEntry()
         }
         val error = assertThrows(FormatException::class.java) { NotebookFile.read(newer) }
-        assertTrue(error.message!!.contains("format 5"))
+        assertTrue(error.message!!.contains("format 6"))
         assertThrows(FormatException::class.java) { NotebookFile.read(folder.newFile("empty.cuaderno")) }
     }
 
@@ -269,6 +269,22 @@ class FormatTest {
         assertEquals("the PDF stays", n.pages[1].pdf, back.pages[1].pdf)
         NotebookFile.write(file, n)
         assertTrue("without a star it is 3 again", manifest(file).contains("\"format\":3"))
+    }
+
+    private fun starred(): Notebook {
+        val n = withPdf()
+        return Notebook(n.id, n.title, n.created, n.modified, n.pages.mapIndexed { i, p -> if (i == 1) p.withFavourite(true) else p })
+    }
+
+    @Test fun aVersion4NotebookStillOpens() {
+        System.getenv("CUADERNO_FIXTURE_V4")?.let { NotebookFile.write(File(it), starred()) }
+        val file = folder.newFile("v4.cuaderno")
+        javaClass.getResourceAsStream("/v4.cuaderno")!!.use { input -> file.outputStream().use { input.copyTo(it) } }
+        assertTrue(manifest(file).contains("\"format\":4"))
+        val back = NotebookFile.read(file)
+        assertSame(starred(), back)
+        assertEquals(listOf(false, true, false, false), back.pages.map { it.favourite })
+        assertTrue("nothing of Claude's in an old file", back.pages.all { it.claude.isEmpty() } && back.delivered.isEmpty())
     }
 
     @Test fun aBlankLastPageWithAStarIsKeptWhenTheNotebookOpens() {

@@ -5,6 +5,9 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
 
 ## 2026-12-02
 
+- **Claude's deliveries are positioned in the picture's pixels** (1000 wide, 56 down), not in
+  points: Claude places a mark where it sees the writing, the app converts. A delivery counts
+  as taken in once, even if undone or unusable, so it never comes back (`Notebook.delivered`).
 - **Phase 7, first batch: Claude marks a page and puts a statement in the notebook** (his
   choice from six ideas: margin corrections and the /clase statement as a new page). Designs
   approved on 2026-12-02 (`ClaudeDesignTest`): Claude's things in Nord purple on a layer of its

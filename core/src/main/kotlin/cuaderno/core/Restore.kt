@@ -46,7 +46,8 @@ object Restore {
         if (BackupPlan.MANIFEST !in ids) throw FormatException("no manifest in the Drive's copy")
         val notebook = NotebookFile.fromParts(ids.keys) { name -> source.download(ids[name] ?: throw FormatException("missing '$name'")) }
         val copy = notebook.id in present(library)
-        val written = if (copy) Notebook(newId(), notebook.title + COPY, notebook.created, notebook.modified, notebook.pages) else notebook
+        val written = if (copy) Notebook(newId(), notebook.title + COPY, notebook.created, notebook.modified, notebook.pages,
+            notebook.attachments, notebook.delivered) else notebook
         val dir = found.subject?.takeIf { !found.retired }?.let { File(library, it) } ?: library
         dir.mkdirs()
         var file = File(dir, written.id + Library.EXTENSION)
