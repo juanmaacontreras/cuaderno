@@ -239,8 +239,9 @@ semana con el plan Pro.
 | **3. Lazo y formas** | Seleccionar, mover, escalar, recolorear, copiar entre páginas; formas que se enderezan; pegar imágenes | Rehace un ejercicio reacomodando partes sin reescribir |
 | **4. PDF** | Importar, anotar, miniaturas e índice, favoritos, exportar anotado | Resuelve una guía de cátedra completa encima del PDF. **Acá debería poder dejar Samsung Notes** |
 | **5. Texto y búsqueda** (en pausa: Juanma no las usaría, 2026-12-01) | Cajas de texto escrito con teclado; reconocimiento local para buscar en lo manuscrito | Encuentra un tema buscando una palabra que escribió a mano |
-| **6. Ecosistema** | Copia de los cuadernos al Drive del cerebro, mandar una página a la PC, y lo que Juanma pida para los otros dispositivos | A definir con él cuando llegue |
-| **7. Extras** | Audio sincronizado, cinta para autoevaluación, símbolos guardados, puntero | Una por una, si las pide |
+| **6. Ecosistema: Claude lee** | La página abierta en el Drive para Claude (hecha, v44) y el respaldo de los cuadernos en el Drive, con una imagen por página para que Claude lea un cuaderno entero | Juanma estudia, dice «mirá lo que estoy haciendo» desde cualquier dispositivo y Claude ve la página; y un cuaderno suyo se recupera del Drive igual que estaba |
+| **7. Claude escribe** (origen: Juanma, 2026-12-02) | Que Claude, además de leer las notas, pueda editarlas: escribir o marcar en una página. El cómo se define al llegar | A definir con él |
+| **8. Extras** | Audio sincronizado, cinta para autoevaluación, símbolos guardados, puntero | Una por una, si las pide |
 
 ### Fase 6: dirección acordada (2026-12-01)
 
@@ -272,6 +273,19 @@ los detalles se aprueban al arrancar la fase, en modo plan.
 - **Lo que hace Juanma una vez:** conectar la app a su cuenta de Google (proyecto gratuito en
   la consola de Google, guiado).
 
+### Fase 7: Claude escribe (idea de Juanma, 2026-12-02)
+
+La fase 6 es la lectura: Claude ve las notas (la página abierta, y con el respaldo los
+cuadernos enteros). La fase 7 es la escritura: **Claude interactúa con las notas en los dos
+sentidos, leyéndolas y editándolas.** El cómo se piensa con él cuando se llegue ("después vemos
+cómo"); nada de esto está diseñado. Queda anotado lo que ya condiciona (origen: Claude, a
+confirmar):
+
+- Hoy el respaldo va en un solo sentido, de la tablet al Drive: para que Claude escriba hace
+  falta un camino de vuelta, y decidir qué pasa si Juanma y Claude tocan la misma página.
+- Lo que escriba Claude tiene que distinguirse de lo que escribió Juanma, y deshacerse.
+- Nunca se pierde una nota: lo de Claude no pisa lo suyo.
+
 ### Ideas anotadas, sin diseñar ni ubicar en una fase
 
 Quedan escritas para no perderlas. No están pensadas: antes de construir cualquiera hay
@@ -279,7 +293,7 @@ que definirla con Juanma.
 
 - **Dibujar más rápido gráficos, circuitos y diagramas de bloques** (origen: Juanma,
   2026-11-16). Solo la idea; él pidió no pensarla todavía. Relacionada con las formas que
-  se enderezan (fase 3) y los símbolos guardados (fase 7).
+  se enderezan (fase 3) y los símbolos guardados (fase 8).
 
 ## 7. Cuándo frenar
 
