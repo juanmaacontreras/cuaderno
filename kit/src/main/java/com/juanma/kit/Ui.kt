@@ -199,6 +199,39 @@ object Ui {
         setPadding(pad, pad, pad, pad)
     }
 
+    /**
+     * A round pill for a screen's main actions: [filled] in the accent with a soft glow (the
+     * one thing to do here), otherwise floating glass like the chips.
+     */
+    fun pill(context: Context, label: String, filled: Boolean, onClick: () -> Unit): TextView =
+        button(context, label, filled, onClick).apply {
+            val v = dp(context, 12f)
+            setPadding(dp(context, 22f), v, dp(context, 22f), v)
+            if (filled) {
+                background = RippleDrawable(ColorStateList.valueOf(0x33FFFFFF), rounded(ACCENT, 22f, context), null)
+                elevation = dp(context, 8f).toFloat()
+                outlineSpotShadowColor = ACCENT
+                outlineAmbientShadowColor = ACCENT
+            } else {
+                float(this, 22f)
+                elevation = dp(context, 4f).toFloat()
+            }
+        }
+
+    /**
+     * Makes [view] a sheet lying on the desk: its content clipped to [radiusDp] corners, a faint
+     * edge drawn over it, and a shadow under it.
+     */
+    fun sheet(view: View, radiusDp: Float) {
+        val context = view.context
+        val r = dp(context, radiusDp).toFloat()
+        view.background = GradientDrawable().apply { cornerRadius = r; setColor(DESK) }  // opaque, so it casts a shadow
+        view.foreground = GradientDrawable().apply { cornerRadius = r; setStroke(dp(context, 1f).coerceAtLeast(1), HAIRLINE) }
+        view.outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
+        view.clipToOutline = true
+        view.elevation = dp(context, 6f).toFloat()
+    }
+
     /** A faint line between groups in a floating column. */
     fun divider(context: Context) = View(context).apply {
         setBackgroundColor(0x1AECEFF4)

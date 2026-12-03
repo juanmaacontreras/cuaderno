@@ -59,15 +59,19 @@ class LibraryActivity : Activity() {
         // What has been in the trash 30 days goes for good (agreed with phase 2).
         runCatching { trash.purge(Screen.now()) }
         shown = prefs.getString(SHOWN, null)?.takeIf { it == Library.NO_SUBJECT || it == TRASH || File(library.root, it).isDirectory }
-        rail = Ui.column(this).apply {
-            setBackgroundColor(Ui.SURFACE)
-            setPadding(dp(14f), dp(22f), dp(14f), dp(16f))
+        // The subjects float on the desk, like the tools over the page (refresh A).
+        rail = Ui.floatingColumn(this).apply {
+            gravity = Gravity.NO_GRAVITY
+            setPadding(dp(12f), dp(22f), dp(12f), dp(14f))
         }
-        main = Ui.column(this).apply { setBackgroundColor(Ui.BG); setPadding(dp(36f), dp(28f), dp(36f), 0) }
+        main = Ui.column(this).apply { setPadding(dp(36f), dp(30f), dp(36f), 0) }
         root = FrameLayout(this).apply {
+            setBackgroundColor(Ui.DESK)
             addView(Ui.row(this@LibraryActivity).apply {
                 gravity = Gravity.TOP
-                addView(rail, LinearLayout.LayoutParams(dp(250f), -1))
+                addView(rail, LinearLayout.LayoutParams(dp(RAIL.toFloat()), -1).apply {
+                    setMargins(dp(EDGE), dp(EDGE), 0, dp(EDGE))
+                })
                 addView(main, LinearLayout.LayoutParams(0, -1, 1f))
             }, FrameLayout.LayoutParams(-1, -1))
         }
@@ -130,12 +134,13 @@ class LibraryActivity : Activity() {
         names.addView(Ui.text(this, when (shown) { null -> Strings.ALL; Library.NO_SUBJECT -> Strings.NO_SUBJECT; else -> shown!! }, 28f, Ui.BRIGHT, bold = true))
         names.addView(Ui.text(this, Strings.notebooks(entries.size), 15f, Ui.DIM))
         head.addView(names, LinearLayout.LayoutParams(0, -2, 1f))
-        head.addView(Ui.button(this, Strings.IMPORT_PDF, filled = false) { pickPdf() },
-            LinearLayout.LayoutParams(-2, -2).apply { rightMargin = dp(10f) })
-        head.addView(Ui.button(this, "+  " + Strings.NEW_NOTEBOOK, filled = true) { newNotebook() })
+        head.addView(Ui.pill(this, Strings.IMPORT_PDF, filled = false) { pickPdf() },
+            LinearLayout.LayoutParams(-2, -2).apply { rightMargin = dp(12f) })
+        head.addView(Ui.pill(this, "+  " + Strings.NEW_NOTEBOOK, filled = true) { newNotebook() })
         main.addView(head, LinearLayout.LayoutParams(-1, -2))
 
-        main.addView(grid(entries.map { cover(it) }, Strings.EMPTY_SUBJECT), LinearLayout.LayoutParams(-1, 0, 1f))
+        val colors = subjects.withIndex().associate { (i, subject) -> subject.name to colorOf(subject, i) }
+        main.addView(grid(entries.map { cover(it, colors[it.subject] ?: Ui.MUTED) }, Strings.EMPTY_SUBJECT), LinearLayout.LayoutParams(-1, 0, 1f))
     }
 
     private fun show(subject: String?) {
@@ -148,7 +153,7 @@ class LibraryActivity : Activity() {
     private fun line(name: String, count: Int, color: Int?, glyph: String?, on: Boolean, onClick: () -> Unit): View {
         val row = Ui.row(this).apply {
             setPadding(dp(14f), dp(11f), dp(14f), dp(11f))
-            if (on) background = Ui.rounded(Ui.RAISED, 12f, this@LibraryActivity)
+            if (on) background = Ui.rounded(Ui.RAISED, 14f, this@LibraryActivity)
             setOnClickListener { onClick() }
         }
         when {
@@ -168,7 +173,7 @@ class LibraryActivity : Activity() {
     }
 
     /** As many covers a row as fit beside the subjects. */
-    private val columns get() = maxOf(2, ((resources.configuration.screenWidthDp - 250 - 72 + 30) / (COVER + 30)))
+    private val columns get() = maxOf(2, ((resources.configuration.screenWidthDp - RAIL - EDGE.toInt() - 72 + 30) / (COVER + 30)))
 
     private fun grid(cards: List<View>, empty: String): View {
         val grid = Ui.column(this).apply { setPadding(0, 0, 0, dp(28f)) }
@@ -192,13 +197,13 @@ class LibraryActivity : Activity() {
         names.addView(Ui.text(this, Strings.TRASH, 28f, Ui.BRIGHT, bold = true))
         names.addView(Ui.text(this, Strings.TRASH_NOTE, 15f, Ui.DIM))
         head.addView(names, LinearLayout.LayoutParams(0, -2, 1f))
-        if (items.isNotEmpty()) head.addView(Ui.button(this, Strings.EMPTY_TRASH, filled = false) { emptyTrash() })
+        if (items.isNotEmpty()) head.addView(Ui.pill(this, Strings.EMPTY_TRASH, filled = false) { emptyTrash() })
         main.addView(head, LinearLayout.LayoutParams(-1, -2))
         val now = Screen.now()
         val cards = items.map { item ->
             val card = Ui.column(this).apply { setOnClickListener { deleted(item) } }
             val page = item.cover ?: Page("x", Page.A4_WIDTH, Page.A4_HEIGHT, Paper.BLANK, emptyList())
-            card.addView(ImageView(this).apply { setImageBitmap(thumbnail(page, COVER.toFloat())); alpha = 0.75f })
+            card.addView(sheet(page, null, pdf = false).apply { alpha = 0.75f })
             val name = if (item.kind == Trash.Kind.PAGE) Strings.pageOf(item.page + 1, item.title) else item.title
             card.addView(Ui.text(this, name, 15f, Ui.BRIGHT, bold = true).apply { setPadding(0, dp(10f), 0, 0); maxLines = 2 })
             card.addView(Ui.text(this, Strings.daysLeft(trash.daysLeft(item, now)), 13f, Ui.DIM))
@@ -265,18 +270,36 @@ class LibraryActivity : Activity() {
 
     private fun toast(text: String) = android.widget.Toast.makeText(this, text, android.widget.Toast.LENGTH_LONG).show()
 
-    private fun cover(entry: Library.Entry): View {
+    private fun cover(entry: Library.Entry, color: Int): View {
         val card = Ui.column(this).apply {
             setOnClickListener { open(entry.file) }
             setOnLongClickListener { edit(entry); true }
         }
         val page = entry.cover ?: Page("x", Page.A4_WIDTH, Page.A4_HEIGHT, Paper.BLANK, emptyList())
-        card.addView(ImageView(this).apply { setImageBitmap(thumbnail(page, COVER.toFloat())) })
-        card.addView(Ui.text(this, entry.title, 15f, Ui.BRIGHT, bold = true).apply { setPadding(0, dp(10f), 0, 0); maxLines = 2 })
+        card.addView(sheet(page, color, pdf = entry.cover?.pdf != null))
+        card.addView(Ui.text(this, entry.title, 15f, Ui.BRIGHT, bold = true).apply { setPadding(0, dp(12f), 0, 0); maxLines = 2 })
         val about = if (entry.problem != null) Strings.UNREADABLE_SHORT else
             (if (entry.cover?.pdf != null) Strings.PDF + " · " else "") + Strings.pages(entry.pages) + " · " + day(entry.modified)
         card.addView(Ui.text(this, about, 13f, if (entry.problem != null) Ui.YELLOW else Ui.DIM))
         return card
+    }
+
+    /**
+     * A cover: the real first page lying on the desk, round and shadowed, with the subject's
+     * [spine] colour down its left edge (none in the trash) and a PDF tag in its corner.
+     */
+    private fun sheet(page: Page, spine: Int?, pdf: Boolean): View {
+        val frame = FrameLayout(this)
+        Ui.sheet(frame, 14f)
+        frame.addView(ImageView(this).apply {
+            setImageBitmap(Thumbnail.draw(page, dp(COVER.toFloat()), prefs.getBoolean("dark_paper", false),
+                resources.displayMetrics.density, corner = 14f, edge = false, spine = spine ?: 0))
+        })
+        if (pdf) frame.addView(Ui.text(this, Strings.PDF, 11f, Ui.BRIGHT, bold = true).apply {
+            background = Ui.rounded(Ui.RED, 6f, this@LibraryActivity)
+            setPadding(dp(7f), dp(2f), dp(7f), dp(2f))
+        }, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, dp(10f), dp(10f)) })
+        return frame
     }
 
     /** A sheet [widthDp] wide, on the paper he set unless asked otherwise (see [Thumbnail]). */
@@ -553,6 +576,9 @@ class LibraryActivity : Activity() {
         /** [shown] when the trash is. */
         const val TRASH = "\u0000trash"
         private const val PICK_PDF = 8
+        /** The floating subjects panel's width, and its distance from the screen's edges, dp. */
+        private const val RAIL = 260
+        private const val EDGE = 16f
         /** Cover width, dp. */
         private const val COVER = 168
         /** Subject colours, in the order new ones take them: Nord frost, orange, green, yellow, purple, red, blue. */

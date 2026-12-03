@@ -158,11 +158,6 @@ class PdfDesignTest {
         val activity = Robolectric.buildActivity(LibraryActivity::class.java).setup().get()
         val decor = activity.window.decorView
         layout(decor)
-        // Beside "Cuaderno nuevo": "Importar PDF", outlined, the second way to start a notebook.
-        val add = find(decor, "+  " + Strings.NEW_NOTEBOOK)!!
-        val head = add.parent as LinearLayout
-        head.addView(Ui.button(activity, "Importar PDF", filled = false) {}, head.indexOfChild(add),
-            LinearLayout.LayoutParams(-2, -2).apply { rightMargin = dp(10f) })
         // A PDF's cover says so, small, in a corner.
         (find(decor, Strings.pages(4) + " · " + Strings.TODAY) as? TextView)?.text = "PDF · " + Strings.pages(4) + " · " + Strings.TODAY
         return decor
