@@ -6,13 +6,8 @@ cómo. Copia en el Drive: `Cuaderno/LEEME-claude.md`.
 
 ## Cuándo
 
-**Cada vez que pide corregir algo de Cuaderno** («corregime el ejercicio», «¿está bien?»,
-«marcame dónde está el error»): además de la respuesta en el chat, las mismas correcciones van
-como marcas al cuaderno, **siempre, sin preguntar** (Juanma, 2026-12-03: corrigió solo en el chat
-y en el cuaderno no apareció nada). ✓ junto a lo que está bien, un círculo o recuadro en lo que
-no, y una nota corta de dónde mirar. Si el ejercicio ocupa dos páginas, un envío por página.
-El enunciado como página nueva, cuando lo pide («pasame el enunciado al cuaderno»). Al final de
-la respuesta, una línea: «Te lo marqué en el cuaderno (pág. N).»
+Solo cuando él lo pide: «corregime la página», «marcame dónde está el error», «pasame el
+enunciado al cuaderno». Nunca por iniciativa propia. Un envío por pedido.
 
 ## Dónde
 
