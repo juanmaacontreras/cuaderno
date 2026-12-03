@@ -32,8 +32,7 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
         setOnClickListener { close() }
     }
     private val card = Ui.column(activity).apply {
-        background = Ui.rounded(Ui.RAISED, 16f, activity)
-        elevation = dp(8f).toFloat()
+        Ui.float(this, 22f, solid = true)
         setPadding(dp(20f), dp(18f), dp(20f), dp(18f))
         isClickable = true
     }

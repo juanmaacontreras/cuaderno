@@ -5,6 +5,12 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
 
 ## 2026-12-03
 
+- **Refresh step 4, panels and cards** (origen: Claude, carrying out proposal A). The pages
+  panel, its page menu, the cloud card, the restore list, the lasso's Copiar/Cortar/Borrar and the
+  library's dialogs float like the rest (`Ui.float`, rounded 16-24 dp, faint edge, shadow).
+  Panels with content of their own are solid (`solid = true`): see-through, the ink or the covers
+  under them showed among their lines. The ⋯ menu stays Android's own (developer items only).
+
 - **Refresh step 3, the library** (origen: Claude, carrying out proposal A). The subjects float
   in a glass panel on the desk (Papelera at its bottom, as before); the covers are the real
   first page with 14 dp corners, a shadow and the subject's colour down the spine (none in the

@@ -384,10 +384,9 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
     private val marks = Marks()
     /** What can be done with what the lasso took, floating over it. */
     val actions: View = Ui.row(context).apply {
-        background = Ui.rounded(Ui.RAISED, 14f, context)
+        Ui.float(this, 22f)
         val d = resources.displayMetrics.density
         setPadding((6 * d).toInt(), (4 * d).toInt(), (6 * d).toInt(), (4 * d).toInt())
-        elevation = 8 * d
         for ((label, color, action) in listOf(
             Triple(Strings.COPY, Ui.TEXT) { copySelection() },
             Triple(Strings.CUT, Ui.TEXT) { copySelection(); deleteSelection() },

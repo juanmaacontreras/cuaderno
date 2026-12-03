@@ -248,7 +248,7 @@ class LibraryActivity : Activity() {
     }
 
     private fun card(title: String, note: String) = Ui.column(this).apply {
-        background = Ui.rounded(Ui.SURFACE, 22f, this@LibraryActivity)
+        Ui.float(this, 24f, solid = true)
         setPadding(dp(30f), dp(26f), dp(30f), dp(26f))
         isClickable = true
         addView(Ui.text(this@LibraryActivity, title, 22f, Ui.BRIGHT, bold = true))
@@ -381,7 +381,7 @@ class LibraryActivity : Activity() {
         private val chips = Ui.row(this@LibraryActivity)
         private val papers = Ui.row(this@LibraryActivity).apply { gravity = Gravity.TOP }
         val card: LinearLayout = Ui.column(this@LibraryActivity).apply {
-            background = Ui.rounded(Ui.SURFACE, 22f, this@LibraryActivity)
+            Ui.float(this, 24f, solid = true)
             setPadding(dp(30f), dp(26f), dp(30f), dp(26f))
             isClickable = true  // a tap on the card is not a tap on the dimmed library behind
         }
@@ -546,7 +546,7 @@ class LibraryActivity : Activity() {
             }
         }
         val card = Ui.column(this).apply {
-            background = Ui.rounded(Ui.SURFACE, 22f, this@LibraryActivity)
+            Ui.float(this, 24f, solid = true)
             setPadding(dp(30f), dp(26f), dp(30f), dp(26f))
             isClickable = true
             addView(Ui.text(this@LibraryActivity, Strings.NEW_SUBJECT, 22f, Ui.BRIGHT, bold = true).apply { setPadding(0, 0, 0, dp(20f)) })
