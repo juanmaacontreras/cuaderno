@@ -5,6 +5,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import com.cuaderno.app.page.Thumbnail
 import cuaderno.core.Page
+import cuaderno.core.Reading
 import java.io.ByteArrayOutputStream
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -18,6 +19,8 @@ import java.util.Locale
  */
 object NowImage {
     const val WIDTH = 1000
+    /** After the caption of a picture that stops where the writing does. */
+    const val BLANK = "abajo, en blanco"
     private const val HEAD = 56
 
     fun caption(subject: String?, title: String, index: Int, total: Int, at: Date): String {
@@ -25,14 +28,21 @@ object NowImage {
         return listOfNotNull(subject, title, "pág. ${index + 1} de $total", whenText).joinToString(" · ")
     }
 
+    /**
+     * The page from its top down to the last thing written ([Reading.bottom]): Claude pays for
+     * every pixel it reads, and blank paper tells it nothing. When something is left out the
+     * caption says the rest is blank, so the picture is not taken for one cut short.
+     */
     fun png(page: Page, caption: String): ByteArray {
         val sheet = Thumbnail.draw(page, WIDTH, false, 1f)
-        val image = Bitmap.createBitmap(WIDTH, sheet.height + HEAD, Bitmap.Config.ARGB_8888)
+        val cut = Reading.cut(page)
+        val keep = if (cut) (sheet.height * Reading.bottom(page) / page.height).toInt().coerceIn(1, sheet.height) else sheet.height
+        val image = Bitmap.createBitmap(WIDTH, keep + HEAD, Bitmap.Config.ARGB_8888)
         val c = Canvas(image)
         c.drawColor(0xFFFFFFFF.toInt())
         val label = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF2E3440.toInt(); textSize = 24f }
-        c.drawText(caption, 24f, 36f, label)
-        c.drawBitmap(sheet, 0f, HEAD.toFloat(), null)
+        c.drawText(if (cut) "$caption · $BLANK" else caption, 24f, 36f, label)
+        c.drawBitmap(sheet, android.graphics.Rect(0, 0, WIDTH, keep), android.graphics.Rect(0, HEAD, WIDTH, HEAD + keep), null)
         sheet.recycle()
         val out = ByteArrayOutputStream()
         image.compress(Bitmap.CompressFormat.PNG, 100, out)

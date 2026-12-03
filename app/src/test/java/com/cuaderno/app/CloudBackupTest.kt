@@ -199,4 +199,16 @@ class CloudBackupTest {
         for ((name, bytes) in b) assertArrayEquals(name, bytes, a[name])
         assertNotNull("now it says it is here", find(screen.restorePanel.layer, Strings.RESTORE_HERE))
     }
+
+    @Test fun aTapOnTheCloudAlsoBacksUpTheOpenNotebookWithoutLeavingIt() {
+        WriteActivity.lowLatency = false
+        val screen = Robolectric.buildActivity(WriteActivity::class.java).setup().get()
+        settle()
+        screen.page.onAddPage!!()
+        drive.requests.clear()
+        find(screen.window.decorView, Strings.CLOUD_TITLE)!!.performClick()
+        settle(); screen.cloud.awaitUploads(); shadowOf(Looper.getMainLooper()).idle()
+        assertTrue("the new page's ink went up", drive.files.values.any { it.name == "002.png" })
+        assertEquals("nothing left", 0, backup.pending)
+    }
 }

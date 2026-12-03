@@ -121,7 +121,10 @@ class WriteActivity : Activity() {
         backup = CloudBackup.of(this)
         restorePanel = RestorePanel(this, backup.access, backup.library) { backup.source(it) }
         restorePanel.onRestored = { backup.soon() }
-        cloudPanel = CloudPanel(this, cloud, backup, { restorePanel.show() }) { shown()?.let { it to cloudLabel() } }
+        cloudPanel = CloudPanel(this, cloud, backup, { restorePanel.show() },
+            // The tap also brings the notebook's other pages up to date in the backup, so an
+            // exercise that started on the page before is there for Claude as written.
+            onSent = { store.saveNow(document); backup.soon() }) { shown()?.let { it to cloudLabel() } }
         backup.onState = { cloudPanel.refresh() }
         cloud.onConnected = { backup.soon() }
         cloud.onState = { renderActions(); cloudPanel.refresh() }

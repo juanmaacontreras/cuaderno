@@ -5,6 +5,13 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
 
 ## 2026-12-02
 
+- **Spend as little as possible on what Claude reads, without losing a continued exercise**
+  (Juanma: "optimicémoslo lo más posible, pero que estas situaciones no me arruinen"). Pictures
+  stop below the last thing written and say "abajo, en blanco" (a PDF page whole); a tap on the
+  cloud also backs up the open notebook, so the page before is current; the `mirar-nota`
+  skill (dotfiles) reads one page by default, never re-downloads an unchanged one, fetches
+  earlier pages only for a continued exercise and a whole notebook only when asked. Width
+  stays 1000 px: subscripts must stay legible (origin: Claude).
 - **Restoring is from the cloud card only, each notebook by its title** (origin: Claude): no
   date or page count in the list (each would cost downloading its manifest), and no entry in
   the library menu yet. From the Papelera a notebook comes back without subject. One already in

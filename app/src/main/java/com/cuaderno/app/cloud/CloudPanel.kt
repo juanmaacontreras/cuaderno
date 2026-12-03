@@ -22,6 +22,8 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
                  private val backup: CloudBackup? = null,
                  /** Opens "Recuperar desde el Drive". */
                  private val onRestore: (() -> Unit)? = null,
+                 /** A tap sent the page: the screen also backs the open notebook up, so its other pages are current too. */
+                 private val onSent: () -> Unit = {},
                  /** The page in view and its name, for a tap that sends it now. */
                  private val current: () -> Pair<cuaderno.core.ShowRule.Shown, CloudNow.Label>? = { null }) {
     /** Over everything while the card is open; a tap outside the card closes it. */
@@ -53,7 +55,13 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
         contentDescription = Strings.CLOUD_TITLE
         // On: a tap sends the page now and the cloud shows it going up; held, the card.
         // Off or not connected: a tap opens the card, to connect or turn it on.
-        setOnClickListener { if (open) close() else if (!current().let { cloud.sendNow(it?.first, it?.second ?: CloudNow.Label(null, "")) }) show(this) }
+        setOnClickListener {
+            when {
+                open -> close()
+                current().let { cloud.sendNow(it?.first, it?.second ?: CloudNow.Label(null, "")) } -> onSent()
+                else -> show(this)
+            }
+        }
         setOnLongClickListener { show(this); true }
         anchor = this
     }
