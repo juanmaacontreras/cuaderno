@@ -169,6 +169,20 @@ class ClaudeDesignTest {
         return activity.window.decorView
     }
 
+    /** The same example, now through the app itself: a delivery in the picture's pixels, taken in and drawn. */
+    private fun built(): View {
+        val activity = screen(6)
+        val delivery = cuaderno.core.Delivery.parse("ejemplo.json", """{"page": 7, "marks": [
+            {"kind": "check", "x": 435, "y": 360}, {"kind": "check", "x": 590, "y": 405},
+            {"kind": "ring", "x": 380, "y": 480, "width": 108, "height": 38},
+            {"kind": "note", "x": 660, "y": 470, "text": "revisá este término", "toX": 490, "toY": 495},
+            {"kind": "cross", "x": 665, "y": 550}]}""")
+        activity.received(activity.document.receive(delivery, null)!!)
+        layout(activity.window.decorView)
+        banner(activity, "Hecho con la app: marcas de ejemplo, no es una corrección real")
+        return activity.window.decorView
+    }
+
     private fun statement(): View {
         val activity = screen(7)
         notice(activity, "Claude agregó el enunciado como pág. 8", "Deshacer")
@@ -227,6 +241,7 @@ class ClaudeDesignTest {
         save(statement(), "fase7-2-enunciado.png")
         save(menu(), "fase7-3-menu.png")
         save(card(), "fase7-4-permiso.png")
+        save(built(), "fase7-5-hecho.png")
     }
 
     private fun hideUpdate(view: View) {

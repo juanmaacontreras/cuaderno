@@ -155,6 +155,16 @@ object Strings {
     fun restored(n: Int, title: String?) = if (title != null) "Recuperado: «$title». Está en la biblioteca." else "Recuperados $n. Están en la biblioteca."
 
     const val MORE = "Más opciones"
+
+    // Claude writes (phase 7)
+    fun claudeMarked(page: Int, marks: Int) = "Claude marcó la pág. $page · " + if (marks == 1) "1 marca" else "$marks marcas"
+    fun claudeAdded(page: Int) = "Claude agregó el enunciado como pág. $page"
+    const val CLAUDE_SEE = "Ver"
+    const val CLAUDE_UNDO = "Deshacer"
+    const val CLAUDE_HIDE = "Ocultar lo de Claude"
+    const val CLAUDE_SHOW = "Mostrar lo de Claude"
+    const val CLAUDE_DELETE = "Borrar lo de Claude"
+    fun claudeOnPage(marks: Int) = "De Claude en esta página: " + if (marks == 1) "1 marca" else "$marks marcas"
     fun version(n: Long) = "Versión $n · buscar actualización"
     fun upToDate(n: Long) = "Estás al día: versión $n"
     const val UPDATE_UNKNOWN = "No se pudo consultar GitHub. Probá de nuevo con conexión."
