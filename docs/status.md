@@ -1,6 +1,6 @@
 # Status
 
-Updated: 2026-12-02 (v58). Read with `CLAUDE.md` at the start of a session; update at the end.
+Updated: 2026-12-02 (v59). Read with `CLAUDE.md` at the start of a session; update at the end.
 
 ## Where it is
 
@@ -255,7 +255,10 @@ points, shared by screen and PDF), `Store`,
      public by nature).
   6. Tablet: the brain's account in Settings → Accounts; update to v44; the cloud → "Conectar
      con Google" → that account → allow; write, wait 20 s, tell Claude.
-  A tap on the cloud sends the page at once (hold it for the card).
+  A tap on the cloud sends the page at once (hold it for the card) and also backs up the open
+  notebook, so its earlier pages are current for an exercise that started on one (v59).
+  Pictures for Claude stop below the last thing written, "· abajo, en blanco" in their caption
+  (`core` `Reading`; a PDF page is never cut): a half-written page costs half.
   Reading it: the `mirar-nota` skill (dotfiles, every Claude Code project on the PC; tried
   2026-12-02, it read his 21:07 page), the study repo's `/clase` (connector first, resumidor
   #95), and the Claude app through a line in his claude.ai preferences (his to paste). The

@@ -92,6 +92,8 @@ class CloudNowTest {
         val png = drive.files.values.single { it.name == "ahora.png" }.content
         val image = BitmapFactory.decodeByteArray(png, 0, png.size)
         assertEquals("a picture of the page", 1000, image.width)
+        // One line near the top: the blank rest of the A4 is left out (a whole page is ~1470 px).
+        assertTrue("cut below the writing: ${image.height}", image.height < 400)
         pass(600)
         assertEquals("nothing new, nothing more", 1, uploads())
     }
