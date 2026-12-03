@@ -5,6 +5,9 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
 
 ## 2026-12-02
 
+- **Phase 7 is "Claude writes"** (origin: Juanma): phase 6 is reading (the open page, then
+  the backup), phase 7 lets Claude edit his notes too; how is decided when it comes. The
+  extras move to phase 8. Phase 6 is not finished until the backup is (PRs 2 and 3).
 - **Phase 6 slice 2 (the backup) approved** (Juanma, "dale, mandale", after the plan and the
   renders `fase6b-*.png`, `BackupDesignTest`): the card's second block, its states, "Recuperar
   desde el Drive", the Drive layout. Uploads on leaving a notebook or the app, any network;
