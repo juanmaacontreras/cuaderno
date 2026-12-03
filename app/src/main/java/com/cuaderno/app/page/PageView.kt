@@ -475,7 +475,7 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
     }
 
     init {
-        setBackgroundColor(Render.DESK)
+        background = Ui.desk(context)
         addView(display.view, LayoutParams(-1, -1))
         addView(ring, LayoutParams(-1, -1))
         addView(marks, LayoutParams(-1, -1))
@@ -1021,6 +1021,23 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
     private val landingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
 
     /** While dragging toward another page, that sheet outlined: dropping there carries it over. */
+    private val edgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; color = Ui.MUTED }
+
+    /**
+     * Dark paper is the desk's colour: a faint line where each sheet on screen ends. Drawn here,
+     * once over the tiles, not into them (pieced together it would come out a pixel apart).
+     */
+    private fun edges(canvas: Canvas, pages: List<Page>, x: Float, y: Float, s: Float, height: Int) {
+        edgePaint.strokeWidth = resources.displayMetrics.density
+        var top = 0f
+        for (page in pages) {
+            val t = y + top * s
+            val b = t + page.height * s
+            if (b >= 0f && t <= height) canvas.drawRect(x, t, x + page.width * s, b, edgePaint)
+            top += page.height + Render.GAP
+        }
+    }
+
     private fun landingSheet(canvas: Canvas, l: Lift, color: Int) {
         if (l.corner >= 0) return
         val to = Lasso.land(l.tops, l.sizes, l.page, l.content, liftX, liftY).page
@@ -1376,8 +1393,13 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
      * The notebook where it sits on screen. Called from whichever thread draws.
      * True if it is not final yet (pictures still to draw) and wants another frame.
      */
+    /** The dotted desk, fixed to the screen while the sheets move over it. */
+    private val desk = android.graphics.Paint().apply {
+        shader = android.graphics.BitmapShader(Ui.deskTile(context), android.graphics.Shader.TileMode.REPEAT, android.graphics.Shader.TileMode.REPEAT)
+    }
+
     private fun scene(canvas: Canvas, brush: Brush, width: Int, height: Int, patient: Boolean = false): Boolean {
-        canvas.drawColor(Render.DESK)
+        canvas.drawPaint(desk)
         val pages = document?.pages ?: return false
         val s = scale
         if (s == 0f) return false
@@ -1387,6 +1409,7 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
         brush.render.dark = dark
         val lifted = lift
         val more = brush.tiles.draw(canvas, lifted?.pages ?: pages, dark, x, y, s, width, height, patient)
+        if (dark) edges(canvas, pages, x, y, s, height)
         val taken = picked
         val halo = if (taken?.touch == true) (if (dark) Ui.GREEN else Ui.GREEN_DEEP) else if (dark) Ui.ACCENT else Ui.ACCENT_DEEP
         val haloPt = HALO * resources.displayMetrics.density / s

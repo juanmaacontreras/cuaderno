@@ -66,7 +66,7 @@ class LibraryActivity : Activity() {
         }
         main = Ui.column(this).apply { setPadding(dp(36f), dp(30f), dp(36f), 0) }
         root = FrameLayout(this).apply {
-            setBackgroundColor(Ui.DESK)
+            background = Ui.desk(this@LibraryActivity)
             addView(Ui.row(this@LibraryActivity).apply {
                 gravity = Gravity.TOP
                 addView(rail, LinearLayout.LayoutParams(dp(RAIL.toFloat()), -1).apply {
@@ -460,7 +460,7 @@ class LibraryActivity : Activity() {
     private fun present(card: View, widthDp: Float) {
         close()
         val layer = FrameLayout(this).apply {
-            setBackgroundColor(0xB3242933.toInt())
+            setBackgroundColor(0xB32E3440.toInt())  // Nord's background, 70 %
             setOnClickListener { close() }
             addView(card, FrameLayout.LayoutParams(dp(widthDp), -2, Gravity.CENTER))
         }
