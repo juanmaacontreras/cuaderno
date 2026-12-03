@@ -234,10 +234,27 @@ class WriteActivity : Activity() {
         resumed = true
         // Opening the app: anything left from last time (a cut, a notebook deleted in the library).
         backup.soon()
-        updater.check(this) { release ->
-            update = release
-            if (!updater.isDownloading()) updateButton.text = updateLabel(release)
-            updateButton.visibility = View.VISIBLE
+        updater.check(this) { offer(it) }
+    }
+
+    private fun offer(release: Updater.Release) {
+        update = release
+        if (!updater.isDownloading()) updateButton.text = updateLabel(release)
+        updateButton.visibility = View.VISIBLE
+    }
+
+    /** The menu's version line, tapped: asks GitHub now and says what it found. */
+    private fun checkNow() {
+        val installed = updater.installedVersion(this)
+        thread(name = "update-check-now") {
+            val release = updater.latest()
+            runOnUiThread {
+                when {
+                    release == null -> toast(Strings.UPDATE_UNKNOWN)
+                    release.version > installed -> offer(release)
+                    else -> toast(Strings.upToDate(installed))
+                }
+            }
         }
     }
 
@@ -352,7 +369,7 @@ class WriteActivity : Activity() {
             renderBar()
         })
         lateinit var more: View
-        more = Ui.tool(this, "more") { menu(more) }
+        more = Ui.tool(this, "more") { menu(more) }.apply { contentDescription = Strings.MORE }
         actions.addView(more)
     }
 
@@ -425,9 +442,12 @@ class WriteActivity : Activity() {
         val popup = PopupMenu(this, anchor)
         popup.menu.add(0, 2, 2, if (recorder.recording) Strings.RECORD_STOP else Strings.RECORD)
         popup.menu.add(0, 4, 3, if (page.onFluency != null) Strings.FLUENCY_STOP else Strings.FLUENCY)
+        // Which version this is, and a way to look for a newer one without waiting.
+        popup.menu.add(0, 6, 4, Strings.version(updater.installedVersion(this)))
         popup.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 2 -> if (recorder.recording) stopRecording() else recorder.begin()
+                6 -> checkNow()
                 4 -> if (page.onFluency != null) {
                     page.onFluency = null
                     showProblem(null)

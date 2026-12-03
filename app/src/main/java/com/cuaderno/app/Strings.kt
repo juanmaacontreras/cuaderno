@@ -154,6 +154,11 @@ object Strings {
     fun restoreAll(n: Int) = if (n == 1) "Recuperar el que falta" else "Recuperar los $n que faltan"
     fun restored(n: Int, title: String?) = if (title != null) "Recuperado: «$title». Está en la biblioteca." else "Recuperados $n. Están en la biblioteca."
 
+    const val MORE = "Más opciones"
+    fun version(n: Long) = "Versión $n · buscar actualización"
+    fun upToDate(n: Long) = "Estás al día: versión $n"
+    const val UPDATE_UNKNOWN = "No se pudo consultar GitHub. Probá de nuevo con conexión."
+
     const val UPDATE = "Actualizar"
     const val UPDATE_INSTALL = "Instalar"
     fun updateDownloading(percent: Int) = if (percent < 0) "Bajando…" else "Bajando… $percent %"

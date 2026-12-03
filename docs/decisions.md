@@ -5,6 +5,9 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
 
 ## 2026-12-02
 
+- **The ⋮ menu shows the installed version** ("Versión N · buscar actualización"); tapping it
+  asks GitHub now and says "Estás al día" or shows the update button. He could not tell whether
+  he was up to date when the button did not show.
 - **Phase 6 works for him** (Juanma, after trying it: "estoy muy sorprendido y contento por
   esta herramienta"): backup and an exercise across two pages, on the tablet. Restore untried.
 - **The updater reads the release page's redirect, not GitHub's API** (found when Juanma saw no
