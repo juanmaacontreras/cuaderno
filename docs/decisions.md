@@ -5,6 +5,12 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
 
 ## 2026-12-03
 
+- **Refresh step 3, the library** (origen: Claude, carrying out proposal A). The subjects float
+  in a glass panel on the desk (Papelera at its bottom, as before); the covers are the real
+  first page with 14 dp corners, a shadow and the subject's colour down the spine (none in the
+  trash); "Cuaderno nuevo" is an accent pill with a glow, "Importar PDF" and "Vaciar" glass
+  pills (`Ui.pill`, `Ui.sheet`). A PDF notebook gets a small red PDF tag in the cover's corner.
+
 - **Refresh step 2, the writing screen floats** (origen: Claude, carrying out proposal A). The
   page fills the screen on `Ui.DESK`; the tools are a floating capsule (library/pages, pen,
   highlighter, eraser, lasso · colours · undo, redo) and three chips run along the top (where you
