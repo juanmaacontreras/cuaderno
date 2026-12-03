@@ -5,6 +5,15 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
 
 ## 2026-12-03
 
+- **The desk is Nord, and dotted** (origen: Juanma, "lo noto muy negro, puede ser que no es nord?"
+  and "quiero los puntos de fondo que propusiste"). `Ui.DESK` was an invented #22262E, darker than
+  any Nord tone; it is now Nord's own background (`BG`, #2E3440), with a dot of Nord's muted grey
+  every 22 dp (`Ui.desk`, `Ui.deskTile`). The dots stay fixed to the screen while the sheets move:
+  the page's tiles are see-through around the sheets and the desk is drawn once under them. Dark
+  paper is the desk's colour, so a faint muted line marks each sheet's edge, drawn over the tiles
+  (inside them it came out a pixel apart, `TilesTest`); never in the PDF. The dimmed layers behind
+  dialogs are Nord's background at 70 %, not black (origen: Claude).
+
 - **Refresh step 4, panels and cards** (origen: Claude, carrying out proposal A). The pages
   panel, its page menu, the cloud card, the restore list, the lasso's Copiar/Cortar/Borrar and the
   library's dialogs float like the rest (`Ui.float`, rounded 16-24 dp, faint edge, shadow).

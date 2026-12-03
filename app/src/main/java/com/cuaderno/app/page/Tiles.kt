@@ -226,7 +226,8 @@ class Tiles(private val render: Render) {
     private fun make(key: Key, pages: List<Page>) {
         val bitmap = spare.removeLastOrNull() ?: Bitmap.createBitmap(SIZE + 2 * PAD, SIZE + 2 * PAD, Bitmap.Config.ARGB_8888)
         val c = Canvas(bitmap)
-        c.drawColor(Render.DESK)
+        // See-through around the sheets: the desk and its dots are drawn under the tiles, fixed to the screen.
+        c.drawColor(0, android.graphics.PorterDuff.Mode.CLEAR)
         bounds(key, area)
         val margin = PAD / key.scale
         origin(c, key)

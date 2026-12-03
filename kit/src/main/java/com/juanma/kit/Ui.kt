@@ -41,9 +41,12 @@ object Ui {
     const val GREEN_DEEP = 0xFF7FA05F.toInt()
     const val ORANGE = 0xFFD08770.toInt()
 
-    // The floating look (2026-12-03): the desk behind the sheet, the
-    // translucent panels that float over it and their faint edge.
-    const val DESK = 0xFF22262E.toInt()
+    // The floating look (2026-12-03): the desk behind the sheet (Nord's own
+    // background, dotted), the translucent panels that float over it and their faint edge.
+    const val DESK = BG
+    /** The desk's dots: Nord's muted grey, one every [DOT_STEP] dp. */
+    const val DOT = MUTED
+    const val DOT_STEP = 22f
     const val GLASS = 0xD93B4252.toInt()
     const val HAIRLINE = 0x12ECEFF4
 
@@ -232,6 +235,23 @@ object Ui {
         view.clipToOutline = true
         view.elevation = dp(context, 6f).toFloat()
     }
+
+    /** One square of the desk's dotted pattern, to repeat: a dot in the middle of [DESK]. */
+    fun deskTile(context: Context): android.graphics.Bitmap {
+        val step = dp(context, DOT_STEP).coerceAtLeast(2)
+        val tile = android.graphics.Bitmap.createBitmap(step, step, android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(tile)
+        canvas.drawColor(DESK)
+        val dot = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = DOT }
+        canvas.drawCircle(step / 2f, step / 2f, dp(context, 1.1f).toFloat().coerceAtLeast(1f), dot)
+        return tile
+    }
+
+    /** The dotted desk, as a background that repeats under whatever size it is given. */
+    fun desk(context: Context): android.graphics.drawable.Drawable =
+        android.graphics.drawable.BitmapDrawable(context.resources, deskTile(context)).apply {
+            setTileModeXY(android.graphics.Shader.TileMode.REPEAT, android.graphics.Shader.TileMode.REPEAT)
+        }
 
     /** A faint line between groups in a floating column. */
     fun divider(context: Context) = View(context).apply {
