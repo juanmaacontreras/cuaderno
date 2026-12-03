@@ -114,7 +114,7 @@ class WriteActivity : Activity() {
         }
         pages = PagesPanel(this, page, { document }, { changed() }) { trashPage(it) }
         cloud = CloudNow(prefs, GoogleAccess(this))
-        cloudPanel = CloudPanel(this, cloud)
+        cloudPanel = CloudPanel(this, cloud) { shown()?.let { it to cloudLabel() } }
         cloud.onState = { renderActions(); cloudPanel.refresh() }
         cloud.onConnectFailed = { toast(Strings.CLOUD_CONNECT_FAILED) }
         page.onPageShown = { pages.markCurrent(it); showPage(it); shown()?.let { cloud.turned(it, cloudLabel()) } }

@@ -129,6 +129,38 @@ class CloudNowTest {
         assertEquals(1, uploads())
     }
 
+    @Test fun aTapSendsThePageNowWithoutWaitingAndNothingMoreAfter() {
+        connect()
+        cloud.changed(at(page(1)), label)
+        pass(3)
+        assertEquals(0, uploads())
+        assertTrue(cloud.sendNow(at(page(1)), label)); pass(1)
+        assertEquals("up at once, not 20 s after", 1, uploads())
+        assertEquals(CloudNow.State.DONE, cloud.state)
+        pass(60)
+        assertEquals("the 20 s wait was dropped, not sent again", 1, uploads())
+        assertTrue("unchanged, a tap still sends it", cloud.sendNow(at(page(1)), label)); pass(1)
+        assertEquals(2, uploads())
+    }
+
+    @Test fun aTapThatFailsSaysSoInsteadOfLookingDone() {
+        connect()
+        drive.fail = true
+        // Just opened: nothing written or turned yet, the tap gives the page.
+        cloud.sendNow(at(page(1)), label); pass(1)
+        assertEquals(CloudNow.State.OFFLINE, cloud.state)
+        val tried = drive.requests.size
+        pass(3600)
+        assertEquals("never retries by itself", tried, drive.requests.size)
+    }
+
+    @Test fun aTapDoesNothingWhileOffOrNotConnected() {
+        assertFalse(cloud.sendNow(at(page(1)), label))
+        connect(); cloud.setOn(false)
+        assertFalse(cloud.sendNow(at(page(1)), label)); pass(1)
+        assertEquals(0, uploads())
+    }
+
     // --- in the writing screen ----------------------------------------------------------------
 
     private fun find(view: View, text: String): View? {
@@ -147,5 +179,16 @@ class CloudNowTest {
         button!!.performClick()
         assertTrue(screen.cloudPanel.open)
         assertNotNull(find(screen.cloudPanel.layer, Strings.CLOUD_CONNECT))
+    }
+
+    @Test fun connectedATapSendsAndHoldingOpensTheCard() {
+        connect()
+        WriteActivity.lowLatency = false
+        val screen = Robolectric.buildActivity(WriteActivity::class.java).setup().get()
+        find(screen.window.decorView, Strings.CLOUD_TITLE)!!.performClick()
+        assertFalse("a tap sends, no card in the way", screen.cloudPanel.open)
+        find(screen.window.decorView, Strings.CLOUD_TITLE)!!.performLongClick()
+        assertTrue(screen.cloudPanel.open)
+        assertNotNull("the card says how", find(screen.cloudPanel.layer, Strings.CLOUD_TAP))
     }
 }
