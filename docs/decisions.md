@@ -5,6 +5,15 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
 
 ## 2026-12-02
 
+- **Phase 6 slice 2 (the backup) approved** (Juanma, "dale, mandale", after the plan and the
+  renders `fase6b-*.png`, `BackupDesignTest`): the card's second block, its states, "Recuperar
+  desde el Drive", the Drive layout. Uploads on leaving a notebook or the app, any network;
+  deleting in the app moves the Drive folder to `Papelera`, never deletes (origin: Claude,
+  shown in the plan). Built in three PRs: core, uploading, restoring.
+- **The backup is the file's own parts** (origin: Claude): `NotebookFile` now makes the parts
+  and zips them, so the file, the backup and restoring share one writer and one reader. Page
+  pictures go in `paginas/` without the accent the design showed: a plain name is safer in
+  Drive queries and URLs.
 - **The box's overlay is not redrawn while a selection is dragged** (origin: Claude, from a
   measurement): the emulator counted 25 frames a second dragging against 50 moving the page;
   turning the box and the halo off changed nothing, the overlay's redraw on every move did.

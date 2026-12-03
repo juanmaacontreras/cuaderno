@@ -152,6 +152,33 @@ page back at its place in its notebook (a notebook of its own if that is gone to
 both files are deleted when the library opens. A note without its file, or unreadable, is
 skipped and its file kept. Code: `cuaderno.core.Trash`.
 
+## The backup in the Drive (phase 6, slice 2)
+
+The same parts as the file, one by one, so only what changed goes up. In the Drive of the
+account connected in the app, with the `drive.file` permission (the app sees only what it made):
+
+```
+Cuaderno/                       the app's folder, at the top of "Mi unidad"
+  ahora.png                     the page being viewed (slice 1)
+  <subject>/<notebook title>/   one folder per notebook; a notebook without subject: Cuaderno/<title>/
+    manifest.json               the file's manifest.json
+    pages/<id>.strokes          the file's entries, same names, same bytes
+    attachments/<name>
+    paginas/001.png ...         a picture of each page, to read (not needed to restore)
+  Papelera/<notebook title>/    a notebook deleted in the app; never deleted by the app
+```
+
+- The parts are exactly the file's entries (`NotebookFile.parts`); a notebook is put back
+  together from them with `NotebookFile.fromParts` and written with `writeParts`, atomically.
+  `BackupTest` takes every kept fixture apart and back, byte for byte.
+- **Order:** parts and pictures first, `manifest.json` after them, deletions last
+  (`cuaderno.core.BackupPlan`). A cut at any point leaves a manifest whose parts are all there.
+- **Only what changed:** the app keeps each uploaded name's SHA-256 per notebook and uploads a
+  name only when it differs. Attachments are named by their content, so one already up never
+  goes again. A page's picture changes with its ink, anything else about it, or its place.
+- The folder carries the notebook's id (Drive `appProperties`), so a rename or another subject
+  moves the folder instead of uploading it again.
+
 ## Changing the format
 
 1. Raise `FORMAT` (or the strokes `VERSION`) and keep reading every older one.
