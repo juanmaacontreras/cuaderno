@@ -159,6 +159,28 @@ class TilesTest {
         same(tiles, render, doc, what = "removed")
     }
 
+    /** He hid and deleted Claude's marks and nothing changed until he left the notebook (2026-12-03). */
+    @Test fun claudesMarksShowHideAndGoAtOnce() {
+        val render = Render()
+        val tiles = Tiles(render)
+        val doc = document()
+        same(tiles, render, doc, what = "first")
+        doc.receive(cuaderno.core.Delivery.parse("a.json", """{"page": 1, "marks": [
+            {"kind": "ring", "x": 300, "y": 400, "width": 200, "height": 80},
+            {"kind": "note", "x": 600, "y": 600, "text": "revisá este término", "toX": 500, "toY": 450}]}"""), null)
+        same(tiles, render, doc, what = "arrived")
+        doc.add(0, stroke(250f, 230f, 60f))
+        same(tiles, render, doc, what = "his stroke under Claude's ring")
+        doc.hideClaude(0, true)
+        same(tiles, render, doc, what = "hidden")
+        doc.hideClaude(0, false)
+        same(tiles, render, doc, what = "shown again")
+        doc.clearClaude(0)
+        same(tiles, render, doc, what = "deleted")
+        doc.undo()
+        same(tiles, render, doc, what = "back by undo")
+    }
+
     @Test fun anotherPaperShowsOnTheWholePageAtOnce() {
         val render = Render()
         val tiles = Tiles(render)
