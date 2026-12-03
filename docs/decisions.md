@@ -5,6 +5,10 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
 
 ## 2026-12-02
 
+- **Restoring is from the cloud card only, each notebook by its title** (origin: Claude): no
+  date or page count in the list (each would cost downloading its manifest), and no entry in
+  the library menu yet. From the Papelera a notebook comes back without subject. One already in
+  the tablet (same id) comes as a copy, never over it.
 - **The backup runs when leaving a notebook and when the app or library shows** (origin:
   Claude, inside the approved plan): only notebooks whose file changed size or time are read,
   and with none changed no token is even asked for. Background thread priority, so the pen

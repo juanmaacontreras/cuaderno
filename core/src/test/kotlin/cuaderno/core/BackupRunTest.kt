@@ -17,7 +17,7 @@ class BackupRunTest {
     @get:Rule val tmp = TemporaryFolder()
 
     /** A Drive in memory: folders by notebook id, files by (folder, name). [cutAfter] puts, then it fails. */
-    class Memory : BackupRemote {
+    class Memory : BackupRemote {  // also read back by RestoreTest
         class Folder(val id: String, var subject: String?, var title: String, var retired: Boolean = false)
         val folders = linkedMapOf<String, Folder>()
         val files = linkedMapOf<Pair<String, String>, ByteArray>()

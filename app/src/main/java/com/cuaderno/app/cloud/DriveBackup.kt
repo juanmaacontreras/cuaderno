@@ -1,6 +1,7 @@
 package com.cuaderno.app.cloud
 
 import cuaderno.core.BackupRemote
+import cuaderno.core.BackupSource
 import java.io.IOException
 import java.net.URLEncoder
 
@@ -8,18 +9,19 @@ import java.net.URLEncoder
  * The backup's side of the Drive (phase 6, slice 2), for one run with one [token]: the folders
  * `Cuaderno/<subject>/<title>/` and the parts in them, as docs/format.md lays out. A notebook's
  * folder carries its id in `appProperties` (`cuaderno` = id), so it is found wherever it went.
- * `Cuaderno/` itself is [DriveNow]'s, shared through [ids]. Every failure throws.
+ * `Cuaderno/` itself is [DriveNow]'s, shared through [ids]. It also reads them back to restore
+ * ([BackupSource]). Every failure throws.
  */
 class DriveBackup(
     private val ids: DriveNow.Ids,
     private val token: String,
     private val base: String = "https://www.googleapis.com",
-) : BackupRemote {
+) : BackupRemote, BackupSource {
     private val now = DriveNow(ids, base)
     /** Folders found or made in this run, by parent and name. */
     private val made = HashMap<Pair<String, String>, String>()
 
-    private class Meta(val id: String, val name: String, val parents: List<String>, val trashed: Boolean)
+    private class Meta(val id: String, val name: String, val parents: List<String>, val trashed: Boolean, val folder: Boolean = false)
 
     override fun folder(id: String, subject: String?, title: String, known: String?): String {
         val parent = where(subject)
@@ -63,6 +65,59 @@ class DriveBackup(
         if (found.parents == listOf(bin)) return
         ok(DriveHttp.send("POST", "$base/drive/v3/files/$folder?fields=id&addParents=$bin&removeParents=${found.parents.joinToString(",")}",
             token, JSON, "{}".toByteArray(), DriveHttp.PATCH))
+    }
+
+    // --- reading back (restore) --------------------------------------------------------------
+
+    override fun notebooks(): List<BackupSource.Found> {
+        val top = now.folder(token)
+        // With drive.file the app sees only what it made: every folder of it, in one list.
+        val all = list("mimeType = '$FOLDER_TYPE' and trashed = false")
+        val byId = all.associateBy { it.first.id }
+        val bin = all.firstOrNull { it.first.name == TRASH && it.first.parents == listOf(top) }?.first?.id
+        return all.mapNotNull { (m, mark) ->
+            val id = mark ?: return@mapNotNull null
+            val parent = m.parents.firstOrNull() ?: return@mapNotNull null
+            when {
+                parent == top -> BackupSource.Found(m.id, id, m.name, null, false)
+                parent == bin -> BackupSource.Found(m.id, id, m.name, null, true)
+                byId[parent]?.first?.parents == listOf(top) -> BackupSource.Found(m.id, id, m.name, byId.getValue(parent).first.name, false)
+                else -> null  // somewhere else (moved by hand): not offered
+            }
+        }.sortedWith(compareBy({ it.retired }, { it.subject ?: "" }, { it.title }))
+    }
+
+    override fun parts(folder: String): Map<String, String> {
+        val out = LinkedHashMap<String, String>()
+        for ((m, _) in list("${DriveHttp.literal(folder)} in parents and trashed = false", withType = true)) {
+            if (m.folder) for ((f, _) in list("${DriveHttp.literal(m.id)} in parents and trashed = false")) out["${m.name}/${f.name}"] = f.id
+            else out[m.name] = m.id
+        }
+        return out
+    }
+
+    override fun download(file: String): ByteArray {
+        val (status, bytes) = DriveHttp.bytes("GET", "$base/drive/v3/files/$file?alt=media", token)
+        if (status !in 200..299) throw IOException("Drive answered $status")
+        return bytes
+    }
+
+    /** Every file matching [query], all pages of the answer, with its `cuaderno` mark if any. */
+    private fun list(query: String, withType: Boolean = false): List<Pair<Meta, String?>> {
+        val out = ArrayList<Pair<Meta, String?>>()
+        var page: String? = null
+        do {
+            val answer = ok(DriveHttp.send("GET", "$base/drive/v3/files?q=${URLEncoder.encode(query, "UTF-8")}" +
+                "&fields=nextPageToken,files(id,name,parents,trashed,mimeType,appProperties)&pageSize=1000&spaces=drive" +
+                (page?.let { "&pageToken=${URLEncoder.encode(it, "UTF-8")}" } ?: ""), token))
+            for (f in DriveHttp.files(answer)) {
+                val m = parse(f)
+                out += Meta(m.id, m.name, m.parents, m.trashed, f.contains(FOLDER_TYPE)) to
+                    f.substringAfter("\"appProperties\"", "").takeIf { it.isNotEmpty() }?.let { DriveHttp.field(it, MARK) }
+            }
+            page = DriveHttp.next(answer)
+        } while (page != null)
+        return out
     }
 
     // --- folders -------------------------------------------------------------------------------

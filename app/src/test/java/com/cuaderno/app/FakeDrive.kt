@@ -91,7 +91,9 @@ class FakeDrive : AutoCloseable {
     private fun lit(s: String) = s.replace("\\'", "'").replace("\\\\", "\\")
 
     private fun json(id: String, f: F) =
-        """{"id":"$id","name":"${f.name.replace("\\", "\\\\").replace("\"", "\\\"")}","parents":["${f.parent ?: "root"}"],"trashed":${f.trashed}}"""
+        """{"id":"$id","name":"${f.name.replace("\\", "\\\\").replace("\"", "\\\"")}","parents":["${f.parent ?: "root"}"],"trashed":${f.trashed},""" +
+            """"mimeType":"${if (f.folder) "application/vnd.google-apps.folder" else "application/octet-stream"}"""" +
+            (if (f.props.isEmpty()) "" else ""","appProperties":{${f.props.entries.joinToString(",") { "\"${it.key}\":\"${it.value}\"" }}}""") + "}"
 
     private fun answer(r: Request): Pair<Int, ByteArray> {
         val (status, text) = answerText(r) ?: return 200 to files.getValue(r.path.substringAfterLast('/')).content

@@ -20,6 +20,8 @@ import com.juanma.kit.Ui
 class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
                  /** The notebooks' backup, its block under the page's (phase 6, slice 2). */
                  private val backup: CloudBackup? = null,
+                 /** Opens "Recuperar desde el Drive". */
+                 private val onRestore: (() -> Unit)? = null,
                  /** The page in view and its name, for a tap that sends it now. */
                  private val current: () -> Pair<cuaderno.core.ShowRule.Shown, CloudNow.Label>? = { null }) {
     /** Over everything while the card is open; a tap outside the card closes it. */
@@ -110,6 +112,12 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
                 addView(Ui.text(activity, backupStatus(b), 14f, Ui.TEXT).apply { setPadding(dp(8f), 0, 0, 0) })
             }, 12f)
             line(Ui.text(activity, Strings.BACKUP_WHAT, 13f, Ui.DIM), 6f)
+            onRestore?.let { open ->
+                line(Ui.text(activity, Strings.BACKUP_RESTORE, 14f, Ui.ACCENT).apply {
+                    setPadding(0, dp(6f), 0, dp(2f))
+                    setOnClickListener { close(); open() }
+                }, 10f)
+            }
             rule()
         }
         line(Ui.row(activity).apply {

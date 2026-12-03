@@ -18,12 +18,16 @@ import java.util.concurrent.atomic.AtomicBoolean
  */
 class CloudBackup(
     private val prefs: SharedPreferences,
-    private val access: Access,
-    library: File,
+    /** Google's token, shared with restoring. */
+    val access: Access,
+    /** The notebooks' folder, `files/notebooks`. */
+    val library: File,
     records: File,
-    private val remote: (token: String) -> cuaderno.core.BackupRemote =
-        { DriveBackup(CloudNow.PrefIds(prefs), it) },
+    private val remote: (token: String) -> DriveBackup = { DriveBackup(CloudNow.PrefIds(prefs), it) },
 ) {
+    /** The Drive to read back from, for restoring. */
+    fun source(token: String): cuaderno.core.BackupSource = remote(token)
+
     enum class State { OFF, PENDING, RUNNING, OFFLINE, DONE }
 
     /** Called on the main thread whenever [state] may have changed. */

@@ -1,6 +1,6 @@
 # Status
 
-Updated: 2026-12-02 (v57). Read with `CLAUDE.md` at the start of a session; update at the end.
+Updated: 2026-12-02 (v58). Read with `CLAUDE.md` at the start of a session; update at the end.
 
 ## Where it is
 
@@ -218,23 +218,25 @@ points, shared by screen and PDF), `Store`,
 
 ## Next
 
-- **Phase 6 slice 2, the backup: PRs 1 and 2 of 3 merged (v57): the notebooks go up.**
-  Designs `fase6b-*.png` (`BackupDesignTest`), the real card `fase6b-real-tarjeta.png`
-  (`BackupScreenTest`), both by `tools/screens.sh`; layout in `docs/format.md` ("The backup").
-  Built: core `BackupRun` (what is pending by file size and time, the plan, manifest last,
-  a `BackupRecord` per notebook written after every upload, deleted notebooks to the Papelera
-  only after every other got up, a folder deleted by hand gets everything again;
-  `BackupRunTest`, breakages seen failing), `app/.../cloud/DriveBackup.kt` (requests;
-  `DriveBackupTest` against `FakeDrive`), `CloudBackup` (one for the app, background
-  priority, no token asked when nothing changed; `CloudBackupTest` backs up and puts a notebook
-  back together from the stand-in Drive byte for byte), the card's second block. Runs on
-  `WriteActivity.onPause`/`onResume` and `LibraryActivity.onResume`. `DriveHttp` is shared
-  with `DriveNow`.
-  **Not verified yet: the real Drive.** On the tablet: update, write, leave the notebook, then
-  Claude looks at `Cuaderno/<materia>/<cuaderno>/` with the connector.
-  **Next, PR 3, restoring** (`Recuperar desde el Drive` in the card and the library menu,
-  never over an existing notebook: as a copy; design `fase6b-3-recuperar.png`). Then phase 6
-  is done (criterion in `docs/plan.md`).
+- **Phase 6 slice 2, the backup: built, all 3 PRs merged (v58). Phase 6 is built**; it is
+  done when he passes its test on the tablet (criterion in `docs/plan.md`).
+  Designs `fase6b-*.png` (`BackupDesignTest`); the real card and restore panel
+  `fase6b-real-tarjeta.png`, `fase6b-real-recuperar.png` (`BackupScreenTest`), all by
+  `tools/screens.sh`; layout in `docs/format.md` ("The backup").
+  Uploading: core `BackupRun` (pending by file size and time, manifest last, a `BackupRecord`
+  per notebook written after every upload, deleted notebooks to the Papelera only after every
+  other got up, a folder deleted by hand gets everything again; `BackupRunTest`),
+  `app/.../cloud/DriveBackup.kt` (`DriveBackupTest` against `FakeDrive`), `CloudBackup` (one
+  for the app, background priority, no token asked when nothing changed), the card's block.
+  Runs on `WriteActivity.onPause`/`onResume` and `LibraryActivity.onResume`.
+  Restoring: core `Restore` (never over a notebook that is there: a copy with its own id and
+  "(del Drive)"; an incomplete backup writes nothing; `RestoreTest`), `RestorePanel` from the
+  card's "Recuperar desde el Drive" (`CloudBackupTest` backs up, wipes the tablet, restores
+  through the panel, byte for byte). Breakages seen failing for each.
+  **Not verified: the real Drive.** On the tablet: update, write, leave the notebook; Claude
+  looks at `Cuaderno/<materia>/<cuaderno>/` with the connector; then "Recuperar" one as a copy.
+  Left out of the design: the date and page count under each title in the restore list (it
+  would download every manifest); the library menu has no restore entry (the card has it).
 - **Phase 6 slice 1 built, v44 out. Google Cloud set up 2026-12-02** (steps 1 to 5 below, done
   by Claude in Chrome on the brain's account): project `cuaderno-516522`, Drive API on, consent
   screen, Android client with the package and SHA-1 below. **Published (In production) the same
