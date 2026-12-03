@@ -72,8 +72,10 @@ class ClaudeDesignTest {
         val pictures = if (path == null || !File(path).isFile) emptyList() else {
             val bytes = File(path).readBytes()
             val b = BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
-            val w = Page.A4_WIDTH - 60f
-            listOf(Picture(Picture.nameFor(bytes, "png"), bytes, 30f, 30f, w, w * b.height / b.width))
+            // One grid square of margin, on the grid's lines, as he leaves it by hand.
+            val square = com.cuaderno.app.page.Render.GRID
+            val w = Page.A4_WIDTH - 2 * square
+            listOf(Picture(Picture.nameFor(bytes, "png"), bytes, square, square, w, w * b.height / b.width))
         }
         return Page("p8", Page.A4_WIDTH, Page.A4_HEIGHT, Paper.GRID, emptyList(), pictures)
     }
