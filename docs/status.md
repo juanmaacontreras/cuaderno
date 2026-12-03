@@ -247,7 +247,10 @@ points, shared by screen and PDF), `Store`,
      public by nature).
   6. Tablet: the brain's account in Settings → Accounts; update to v44; the cloud → "Conectar
      con Google" → that account → allow; write, wait 20 s, tell Claude.
-  The study repo's `/clase` reads it on «mirá mi nota» (resumidor #92, 2026-12-02: the
+  Reading it: the `mirar-nota` skill (dotfiles, every Claude Code project on the PC; tried
+  2026-12-02, it read his 21:07 page), the study repo's `/clase` (connector first, resumidor
+  #95), and the Claude app through a line in his claude.ai preferences (his to paste). The
+  study repo's `/clase` reads it on «mirá mi nota» (resumidor #92, 2026-12-02: the
   PC's `~/gdrive/Cuaderno/ahora.png`, the connector elsewhere). Next: the battery after a
   class; slice 2 (the backup), starting in plan mode with designs.
 - **Phase 6 (ecosystem), direction agreed 2026-12-01** (`plan.md`, "Fase 6: dirección
