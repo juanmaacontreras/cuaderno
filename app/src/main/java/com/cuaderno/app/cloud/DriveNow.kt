@@ -1,8 +1,6 @@
 package com.cuaderno.app.cloud
 
 import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
 import java.net.URLEncoder
 
 /**
@@ -55,7 +53,8 @@ class DriveNow(private val ids: Ids, private val base: String = "https://www.goo
         return Regex("\"emailAddress\"\\s*:\\s*\"([^\"]+)\"").find(answer)?.groupValues?.get(1)
     }
 
-    private fun folder(token: String): String {
+    /** `Cuaderno/` at the top of "Mi unidad", found or made; its id is remembered. Shared with [DriveBackup]. */
+    fun folder(token: String): String {
         ids.folder?.let { return it }
         val found = find(token, "name = '$FOLDER' and mimeType = '$FOLDER_TYPE' and 'root' in parents and trashed = false")
         val id = found ?: run {
@@ -77,27 +76,7 @@ class DriveNow(private val ids: Ids, private val base: String = "https://www.goo
     private fun id(json: String) = Regex("\"id\"\\s*:\\s*\"([^\"]+)\"").find(json)?.groupValues?.get(1)
 
     private fun send(method: String, url: String, token: String, type: String? = null, body: ByteArray? = null,
-                     headers: Map<String, String> = emptyMap()): Pair<Int, String> {
-        val conn = URL(url).openConnection() as HttpURLConnection
-        try {
-            conn.requestMethod = method
-            conn.connectTimeout = 15_000
-            conn.readTimeout = 20_000
-            conn.setRequestProperty("Authorization", "Bearer $token")
-            for ((k, v) in headers) conn.setRequestProperty(k, v)
-            if (body != null) {
-                conn.doOutput = true
-                conn.setRequestProperty("Content-Type", type)
-                conn.setFixedLengthStreamingMode(body.size)
-                conn.outputStream.use { it.write(body) }
-            }
-            val status = conn.responseCode
-            val stream = if (status in 200..299) conn.inputStream else conn.errorStream
-            return status to (stream?.bufferedReader()?.use { it.readText() } ?: "")
-        } finally {
-            conn.disconnect()
-        }
-    }
+                     headers: Map<String, String> = emptyMap()) = DriveHttp.send(method, url, token, type, body, headers)
 
     companion object {
         const val FOLDER = "Cuaderno"

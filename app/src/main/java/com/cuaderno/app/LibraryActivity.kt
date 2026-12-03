@@ -75,6 +75,12 @@ class LibraryActivity : Activity() {
         refresh()
     }
 
+    override fun onResume() {
+        super.onResume()
+        // A notebook deleted, moved or renamed here: its folder in the Drive follows.
+        com.cuaderno.app.cloud.CloudBackup.of(this).soon()
+    }
+
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
         if (hasFocus) Screen.fullscreen(this)

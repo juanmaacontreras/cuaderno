@@ -30,6 +30,8 @@ class CloudNow(
 
     /** Called on the main thread whenever [state] may have changed. */
     var onState: () -> Unit = {}
+    /** Just connected: the backup can start too. */
+    var onConnected: () -> Unit = {}
     /** Connecting did not work: the screen says so. */
     var onConnectFailed: () -> Unit = {}
 
@@ -128,6 +130,7 @@ class CloudNow(
         }
         inView?.let { upload(it) }
         onState()
+        onConnected()
     }
 
     /** Forgets the account here; the files already in the Drive stay. */

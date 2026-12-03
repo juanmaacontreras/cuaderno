@@ -110,12 +110,32 @@ object Strings {
     const val CLOUD_SWITCH = "Subir la página"
     const val CLOUD_OFF = "Apagado: no sube nada"
     const val CLOUD_WAITING = "Cambió: sube en un rato"
+    const val CLOUD_NONE_YET = "Ninguna subida todavía: tocá la nube"
     const val CLOUD_UPLOADING = "Subiendo…"
     const val CLOUD_OFFLINE = "Sin conexión: sube en el próximo cambio"
     fun cloudSent(seconds: Long, page: Int) = when {
         seconds < 60 -> "Subida hace $seconds s · pág. $page"
         seconds < 3600 -> "Subida hace ${seconds / 60} min · pág. $page"
         else -> "Subida hace ${seconds / 3600} h · pág. $page"
+    }
+
+    const val BACKUP_TITLE = "Respaldo de los cuadernos"
+    const val BACKUP_SWITCH = "Respaldar los cuadernos"
+    const val BACKUP_WHAT = "Sube lo que cambió al salir de un cuaderno. Lo borrado acá queda en la Papelera del Drive."
+    const val BACKUP_OFF = "Apagado: los cuadernos están solo en la tablet"
+    const val BACKUP_LOOKING = "Mirando qué cambió…"
+    fun backupRunning(title: String) = "Respaldando «$title»…"
+    fun backupPending(n: Int) = if (n == 1) "Falta 1 · sube al salir del cuaderno" else "Faltan $n · suben al salir del cuaderno"
+    fun backupOffline(n: Int) = if (n == 1) "Sin conexión: falta 1, sube la próxima vez" else "Sin conexión: faltan $n, suben la próxima vez"
+    fun backupDone(n: Int, seconds: Long?): String {
+        val all = when (n) { 0 -> "Nada que respaldar todavía"; 1 -> "Respaldado el único"; else -> "Respaldados los $n" }
+        if (n == 0 || seconds == null) return all
+        return all + " · " + when {
+            seconds < 60 -> "recién"
+            seconds < 3600 -> "hace ${seconds / 60} min"
+            seconds < 86400 -> "hace ${seconds / 3600} h"
+            else -> "hace ${seconds / 86400} d"
+        }
     }
 
     const val UPDATE = "Actualizar"

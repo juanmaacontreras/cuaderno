@@ -89,7 +89,7 @@ class CloudNowTest {
         pass(2)
         assertEquals(1, uploads())
         assertEquals(CloudNow.State.DONE, cloud.state)
-        val png = drive.files.values.single { it.first == "ahora.png" }.third
+        val png = drive.files.values.single { it.name == "ahora.png" }.content
         val image = BitmapFactory.decodeByteArray(png, 0, png.size)
         assertEquals("a picture of the page", 1000, image.width)
         pass(600)
