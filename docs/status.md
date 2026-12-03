@@ -1,8 +1,12 @@
 # Status
 
-Updated: 2026-12-02 (v62). Read with `CLAUDE.md` at the start of a session; update at the end.
+Updated: 2026-12-03 (v62). Read with `CLAUDE.md` at the start of a session; update at the end.
 
 ## Where it is
+
+**Visual refresh, proposal A "Flotante" (decisions 2026-12-03), in steps: 1 kit (Inter, Material
+Symbols Rounded, `Ui.float`/`floatingColumn`/`chip`/`divider`, glow on the tool in use) built;
+next 2 the writing screen, 3 the library, 4 panels and cards.** Phase 7 waits on his tablet test.
 
 **Phase 7 (Claude writes): built (parts 1-3: Claude's layer and format 5, drawn in purple with
 notice and page menu, `ClaudeInbox` fetching `claude-*.json` from the notebook's Drive folder with

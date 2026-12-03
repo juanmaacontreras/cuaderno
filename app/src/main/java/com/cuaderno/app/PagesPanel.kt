@@ -322,7 +322,7 @@ class PagesPanel(
         val sheet = document().pages.getOrNull(index) ?: return
         menu.removeAllViews()
         option("add", Strings.NEW_PAGE_AFTER) { document().insertAfter(index); done() }
-        option("pages", Strings.DUPLICATE) { document().duplicate(index); done() }
+        option("copy", Strings.DUPLICATE) { document().duplicate(index); done() }
         option("dot", Strings.paperIs(name(sheet.paper))) { paperMenu(index) }
         if (sheet.favourite) option("star-off", Strings.UNSTAR) { document().favourite(index, false); done() }
         else option("star", Strings.STAR) { document().favourite(index, true); done() }

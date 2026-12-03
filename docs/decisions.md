@@ -5,6 +5,23 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
 
 ## 2026-12-03
 
+- **Visual refresh: proposal A, "Flotante"** (origen: Juanma, "el A creo que me copa", from three
+  rendered proposals; `docs/design/refresco.html?v=A|B|C&s=write|lib`, A in
+  `docs/design/refresco-a-*.png`). The sheet fills the screen; the tools float in a capsule on the
+  left; three pills along the top (where, page, actions); Inter; Material Symbols Rounded; the
+  library with a floating subjects panel and covers with the subject's colour on the spine.
+  The rest is origen: Claude, a suggestion until he sees it on the tablet:
+  - Nord stays and its old values never move (saved ink and paper use them; `NordTest`); the
+    look adds `DESK`, `GLASS`, `HAIRLINE`.
+  - No real blur behind the panels: it would be redrawn under every stroke. Translucent fill,
+    faint edge and shadow instead.
+  - Nothing goes away or deeper: the actions on the top bar stay there (the UX round of
+    2026-12-01 took them out of ⋯); undo and redo go down to the capsule, near the hand. The
+    mockup's zoom pill is left out (a new feature).
+  - In steps, one PR and one release each: kit, writing screen, library, panels and cards.
+  - Inter goes in as a subset (Latin, ~47 KB a weight, regular and semibold); characters it
+    lacks fall back to the system font.
+
 - **Claude's layer redraws the page's tiles at once** when it arrives, is hidden, shown or deleted:
   the tiles only noticed ink and pictures, so hiding or deleting showed only after reopening the
   notebook (his report). A new pen stroke on a page with visible marks redraws its area instead of
