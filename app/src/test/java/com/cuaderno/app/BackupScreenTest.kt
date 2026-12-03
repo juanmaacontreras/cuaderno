@@ -82,6 +82,17 @@ class BackupScreenTest {
             view.draw(Canvas(bitmap))
             File(out).mkdirs()
             File(out, "fase6b-real-tarjeta.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+
+            // Restoring: one notebook lost from the tablet, so it offers to bring it back.
+            File(library, "Comunicaciones/nb-2.cuaderno").delete()
+            screen.cloudPanel.close()
+            screen.restorePanel.show()
+            screen.restorePanel.await(); shadowOf(Looper.getMainLooper()).idle()
+            view.measure(View.MeasureSpec.makeMeasureSpec(2304, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(1440, View.MeasureSpec.EXACTLY))
+            view.layout(0, 0, 2304, 1440)
+            val second = Bitmap.createBitmap(2304, 1440, Bitmap.Config.ARGB_8888)
+            view.draw(Canvas(second))
+            File(out, "fase6b-real-recuperar.png").outputStream().use { second.compress(Bitmap.CompressFormat.PNG, 100, it) }
         } finally {
             CloudBackup.shared = null
             drive.close()

@@ -138,6 +138,22 @@ object Strings {
         }
     }
 
+    const val BACKUP_RESTORE = "Recuperar desde el Drive"
+    const val RESTORE_TITLE = "Recuperar desde el Drive"
+    const val RESTORE_WHAT = "Lo respaldado en Drive › Cuaderno. Lo que ya está en la tablet no se toca; si recuperás uno que ya está, entra como copia."
+    const val RESTORE_LOOKING = "Buscando en el Drive…"
+    const val RESTORING = "Recuperando…"
+    const val RESTORE_NONE = "Todavía no hay nada respaldado."
+    const val RESTORE_OFFLINE = "No se pudo leer el Drive. Probá de nuevo con conexión."
+    const val RESTORE_CONNECT = "Hay que conectar con Google de nuevo: tocá la nube."
+    const val RESTORE_BROKEN = "Ese respaldo está incompleto: no se recuperó nada. Lo que tenés en la tablet sigue igual."
+    const val RESTORE_TRASH = "Papelera"
+    const val RESTORE_NO_SUBJECT = "Sin materia"
+    const val RESTORE_HERE = "ya está"
+    const val RESTORE_ONE = "Recuperar"
+    fun restoreAll(n: Int) = if (n == 1) "Recuperar el que falta" else "Recuperar los $n que faltan"
+    fun restored(n: Int, title: String?) = if (title != null) "Recuperado: «$title». Está en la biblioteca." else "Recuperados $n. Están en la biblioteca."
+
     const val UPDATE = "Actualizar"
     const val UPDATE_INSTALL = "Instalar"
     fun updateDownloading(percent: Int) = if (percent < 0) "Bajando…" else "Bajando… $percent %"

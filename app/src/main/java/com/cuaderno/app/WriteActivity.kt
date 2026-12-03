@@ -19,6 +19,7 @@ import com.cuaderno.app.page.Render
 import com.cuaderno.app.cloud.CloudNow
 import com.cuaderno.app.cloud.CloudBackup
 import com.cuaderno.app.cloud.CloudPanel
+import com.cuaderno.app.cloud.RestorePanel
 import com.cuaderno.app.cloud.GoogleAccess
 import com.juanma.kit.Ui
 import com.juanma.kit.Updater
@@ -79,6 +80,7 @@ class WriteActivity : Activity() {
         private set
     lateinit var cloudPanel: CloudPanel
     lateinit var backup: CloudBackup
+    lateinit var restorePanel: RestorePanel
         private set
     /** Between onResume and onPause: only then can the installer open. */
     private var resumed = false
@@ -117,7 +119,9 @@ class WriteActivity : Activity() {
         pages = PagesPanel(this, page, { document }, { changed() }) { trashPage(it) }
         cloud = CloudNow(prefs, GoogleAccess(this))
         backup = CloudBackup.of(this)
-        cloudPanel = CloudPanel(this, cloud, backup) { shown()?.let { it to cloudLabel() } }
+        restorePanel = RestorePanel(this, backup.access, backup.library) { backup.source(it) }
+        restorePanel.onRestored = { backup.soon() }
+        cloudPanel = CloudPanel(this, cloud, backup, { restorePanel.show() }) { shown()?.let { it to cloudLabel() } }
         backup.onState = { cloudPanel.refresh() }
         cloud.onConnected = { backup.soon() }
         cloud.onState = { renderActions(); cloudPanel.refresh() }
@@ -187,6 +191,7 @@ class WriteActivity : Activity() {
             // A page's menu, over everything (bar included) so a tap anywhere else closes it.
             addView(pages.menuLayer, FrameLayout.LayoutParams(-1, -1))
             addView(cloudPanel.layer, FrameLayout.LayoutParams(-1, -1))
+            addView(restorePanel.layer, FrameLayout.LayoutParams(-1, -1))
         })
         renderBar()
         showProblem(store.problem?.let { Strings.UNREADABLE + it })
@@ -399,7 +404,9 @@ class WriteActivity : Activity() {
 
     @Deprecated("Still the simplest way back on every Android it runs on")
     override fun onBackPressed() {
-        if (pages.open) {
+        if (restorePanel.open) {
+            restorePanel.close()
+        } else if (pages.open) {
             pages.close()
             renderBar()
         } else if (page.deselect()) {

@@ -9,9 +9,14 @@ import java.net.URL
  * library and no JSON library (the answers asked for are a handful of fields).
  */
 object DriveHttp {
-    /** Status and body. PATCH goes as POST with Google's override header (HttpURLConnection has no PATCH). */
+    /** Status and body as text. PATCH goes as POST with Google's override header (HttpURLConnection has no PATCH). */
     fun send(method: String, url: String, token: String, type: String? = null, body: ByteArray? = null,
-             headers: Map<String, String> = emptyMap()): Pair<Int, String> {
+             headers: Map<String, String> = emptyMap()): Pair<Int, String> =
+        bytes(method, url, token, type, body, headers).let { it.first to String(it.second, Charsets.UTF_8) }
+
+    /** Status and body as bytes (a part downloaded). */
+    fun bytes(method: String, url: String, token: String, type: String? = null, body: ByteArray? = null,
+              headers: Map<String, String> = emptyMap()): Pair<Int, ByteArray> {
         val conn = URL(url).openConnection() as HttpURLConnection
         try {
             conn.requestMethod = method
@@ -27,7 +32,7 @@ object DriveHttp {
             }
             val status = conn.responseCode
             val stream = if (status in 200..299) conn.inputStream else conn.errorStream
-            return status to (stream?.bufferedReader()?.use { it.readText() } ?: "")
+            return status to (stream?.use { it.readBytes() } ?: ByteArray(0))
         } finally {
             conn.disconnect()
         }
@@ -45,8 +50,27 @@ object DriveHttp {
         return Regex("\"((?:[^\"\\\\]|\\\\.)*)\"").findAll(inside).map { unescape(it.groupValues[1]) }.toList()
     }
 
-    /** Each object of a `files` list, as its own text. */
-    fun files(json: String): List<String> = Regex("\\{[^{}]*\\}").findAll(json.substringAfter("\"files\"", "")).map { it.value }.toList()
+    /** Each object of a `files` list, as its own text (nested objects, like `appProperties`, inside it). */
+    fun files(json: String): List<String> {
+        val list = json.substringAfter("\"files\"", "").substringAfter('[', "")
+        val out = ArrayList<String>()
+        var depth = 0; var start = -1; var quoted = false; var i = 0
+        while (i < list.length) {
+            val c = list[i]
+            when {
+                quoted -> if (c == '\\') i++ else if (c == '"') quoted = false
+                c == '"' -> quoted = true
+                c == '{' -> { if (depth == 0) start = i; depth++ }
+                c == '}' -> { depth--; if (depth == 0) out += list.substring(start, i + 1) }
+                c == ']' && depth == 0 -> return out
+            }
+            i++
+        }
+        return out
+    }
+
+    /** The token for the next page of a list, if any. */
+    fun next(json: String) = field(json, "nextPageToken")
 
     /** [s] as a JSON string, quotes included. */
     fun quote(s: String): String = buildString {

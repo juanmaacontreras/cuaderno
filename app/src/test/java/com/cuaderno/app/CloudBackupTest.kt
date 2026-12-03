@@ -170,4 +170,33 @@ class CloudBackupTest {
         assertNotNull(find(screen.cloudPanel.layer, Strings.BACKUP_TITLE))
         assertNotNull(find(screen.cloudPanel.layer, Strings.backupDone(1, 0)))
     }
+
+    @Test fun onANewTabletTheNotebookComesBackFromTheDrive() {
+        val original = write("Circuitos/nb-1.cuaderno", "nb-1", "Teoría · Unidad 3",
+            listOf(Page("p1", 595f, 842f, Paper.GRID, listOf(stroke(100f), stroke(200f)), favourite = true)))
+        backup.soon(); settle()
+        val kept = original.readBytes()
+        // A new tablet: no notebooks, no record of any backup.
+        library.deleteRecursively(); File(context.filesDir, "backup").deleteRecursively()
+
+        WriteActivity.lowLatency = false
+        val screen = Robolectric.buildActivity(WriteActivity::class.java).setup().get()
+        settle()
+        find(screen.window.decorView, Strings.CLOUD_TITLE)!!.performLongClick(); settle()
+        find(screen.cloudPanel.layer, Strings.BACKUP_RESTORE)!!.performClick()
+        assertTrue(screen.restorePanel.open)
+        screen.restorePanel.await(); shadowOf(Looper.getMainLooper()).idle()
+        assertNotNull("listed under its subject", find(screen.restorePanel.layer, "Circuitos"))
+        assertNotNull(find(screen.restorePanel.layer, "Teoría · Unidad 3"))
+        find(screen.restorePanel.layer, Strings.RESTORE_ONE)!!.performClick()
+        screen.restorePanel.await(); shadowOf(Looper.getMainLooper()).idle()
+
+        val back = File(library, "Circuitos/nb-1.cuaderno")
+        assertTrue("back in its subject", back.isFile)
+        val a = NotebookFile.parts(NotebookFile.read(back))
+        val b = NotebookFile.parts(NotebookFile.read(File(context.cacheDir, "kept.cuaderno").apply { writeBytes(kept) }))
+        assertEquals(b.keys.toList(), a.keys.toList())
+        for ((name, bytes) in b) assertArrayEquals(name, bytes, a[name])
+        assertNotNull("now it says it is here", find(screen.restorePanel.layer, Strings.RESTORE_HERE))
+    }
 }

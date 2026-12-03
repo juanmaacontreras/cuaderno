@@ -187,6 +187,10 @@ Cuaderno/                       the app's folder, at the top of "Mi unidad"
   A notebook is read only when its stamp changed. Lost, it costs one upload of everything
   (an existing file of the same name is replaced, never doubled). Code: `cuaderno.core.BackupRun`.
 - The pictures are 1000 px wide, headed `pág. N`, on light paper (`NowImage`).
+- **Restoring** (`cuaderno.core.Restore`) reads every part but the pictures, puts them together
+  with `fromParts` (a missing one refuses the whole: nothing is written) and writes the file
+  atomically in its subject. A notebook whose id is already in the tablet comes in as a copy
+  with a new id and " (del Drive)" after its title.
 
 ## Changing the format
 

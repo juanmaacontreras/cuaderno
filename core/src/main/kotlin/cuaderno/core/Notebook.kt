@@ -322,6 +322,16 @@ object NotebookFile {
 
     class Summary(val title: String, val modified: String, val pages: Int, val first: Page?)
 
+    /** The notebook's id, from its manifest alone; null when the file cannot be read. */
+    fun id(file: File): String? = try {
+        ZipFile(file).use { zip ->
+            val entry = zip.getEntry("manifest.json") ?: return null
+            Json.parseToJsonElement(String(zip.getInputStream(entry).use { it.readBytes() })).jsonObject.text("id")
+        }
+    } catch (e: Exception) {
+        null
+    }
+
     private fun JsonObject.text(key: String) = getValue(key).jsonPrimitive.content
 
     /** The PDF page a page is written on (format 3), or null. [file] gives an entry's bytes. */
