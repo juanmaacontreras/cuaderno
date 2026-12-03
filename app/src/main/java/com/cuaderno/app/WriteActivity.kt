@@ -65,10 +65,15 @@ class WriteActivity : Activity() {
     private lateinit var widthPanel: LinearLayout
     /** Undo, redo, picture, paste, PDF, paper and ⋯: top right, over the page. */
     private lateinit var actions: LinearLayout
-    /** The top bar: "‹ Materia · Cuaderno" to the library, the page, the actions. */
-    private lateinit var topBar: LinearLayout
+    /** Along the top, floating over the page: "‹ Materia · Cuaderno" to the library, the page, the actions. */
+    private lateinit var whereChip: LinearLayout
+    private lateinit var pageChip: LinearLayout
+    private lateinit var actionsChip: LinearLayout
     lateinit var where: TextView
     private lateinit var pageNumber: TextView
+    /** The page and everything floating over it. */
+    lateinit var area: FrameLayout
+        private set
     private var subject: String? = null
     lateinit var pages: PagesPanel
         private set
@@ -167,48 +172,50 @@ class WriteActivity : Activity() {
         recorder = Recorder(this)
         recorder.addView(page, FrameLayout.LayoutParams(-1, -1))
 
-        bar = Ui.column(this).apply {
-            setBackgroundColor(Ui.SURFACE)
-            gravity = Gravity.CENTER_HORIZONTAL
-            val pad = Ui.dp(this@WriteActivity, 6f)
-            setPadding(pad, Ui.dp(this@WriteActivity, 8f), pad, Ui.dp(this@WriteActivity, 8f))
-        }
+        // The floating look (2026-12-03, docs/design/refresco.html): the sheet fills the
+        // screen, the tools float in a capsule on the left and three pills along the top.
+        bar = Ui.floatingColumn(this)
         actions = Ui.row(this)
-        where = Ui.text(this, "", 15f, Ui.TEXT).apply {
+        where = Ui.text(this, "", 14f, Ui.BRIGHT, bold = true).apply {
             maxLines = 1
             ellipsize = android.text.TextUtils.TruncateAt.END
-            val pad = Ui.dp(this@WriteActivity, 10f)
-            setPadding(pad, pad, pad, pad)
+            val pad = Ui.dp(this@WriteActivity, 12f)
+            setPadding(pad, 0, pad, 0)
+        }
+        whereChip = Ui.chip(this).apply {
+            addView(View(this@WriteActivity).apply { background = com.juanma.kit.Icons.drawable("back", Ui.TEXT) },
+                LinearLayout.LayoutParams(Ui.dp(this@WriteActivity, 20f), Ui.dp(this@WriteActivity, 20f)).apply {
+                    marginStart = Ui.dp(this@WriteActivity, 8f)
+                })
+            addView(where)
             setOnClickListener { toLibrary() }
         }
-        pageNumber = Ui.text(this, "", 13f, Ui.DIM).apply {
-            setPadding(0, 0, Ui.dp(this@WriteActivity, 12f), 0)
+        pageNumber = Ui.text(this, "", 14f, Ui.BRIGHT, bold = true).apply {
+            val pad = Ui.dp(this@WriteActivity, 14f)
+            setPadding(pad, 0, pad, 0)
         }
-        topBar = Ui.row(this).apply {
-            setBackgroundColor(Ui.SURFACE)
-            setPadding(Ui.dp(this@WriteActivity, 4f), 0, Ui.dp(this@WriteActivity, 4f), 0)
-            addView(where, LinearLayout.LayoutParams(0, -2, 1f))
-            addView(pageNumber)
-            addView(actions)
-        }
+        pageChip = Ui.chip(this).apply { addView(pageNumber) }
+        actionsChip = Ui.chip(this).apply { addView(actions) }
         widthPanel = Ui.row(this).apply {
-            background = Ui.rounded(Ui.SURFACE, 16f, this@WriteActivity)
+            Ui.float(this, 22f)
             val pad = Ui.dp(this@WriteActivity, 4f)
             setPadding(pad, pad, pad, pad)
             visibility = View.GONE
         }
         notice = Ui.text(this, "", 13f, Ui.YELLOW).apply {
-            background = Ui.rounded(Ui.SURFACE, 12f, this@WriteActivity)
-            val pad = Ui.dp(this@WriteActivity, 10f)
+            Ui.float(this, 14f)
+            val pad = Ui.dp(this@WriteActivity, 12f)
             setPadding(pad, pad, pad, pad)
             visibility = View.GONE
         }
-        updateButton = Ui.button(this, Strings.UPDATE, true) { installUpdate() }.apply { visibility = View.GONE }
+        updateButton = Ui.button(this, Strings.UPDATE, true) { installUpdate() }.apply {
+            visibility = View.GONE
+            elevation = Ui.dp(this@WriteActivity, 10f).toFloat()
+        }
         claudeText = Ui.text(this, "", 15f, Ui.BRIGHT).apply { setPadding(Ui.dp(this@WriteActivity, 10f), 0, Ui.dp(this@WriteActivity, 18f), 0) }
         claudeAction = Ui.text(this, "", 15f, Ui.ACCENT, bold = true)
         claudeNotice = Ui.row(this).apply {
-            background = Ui.rounded(Ui.RAISED, 14f, this@WriteActivity)
-            elevation = Ui.dp(this@WriteActivity, 6f).toFloat()
+            Ui.float(this, 22f)
             setPadding(Ui.dp(this@WriteActivity, 16f), Ui.dp(this@WriteActivity, 12f), Ui.dp(this@WriteActivity, 16f), Ui.dp(this@WriteActivity, 12f))
             addView(View(this@WriteActivity).apply {
                 background = android.graphics.drawable.GradientDrawable().apply {
@@ -220,25 +227,35 @@ class WriteActivity : Activity() {
             visibility = View.GONE
         }
 
-        val m = Ui.dp(this, 10f)
-        val area = FrameLayout(this).apply {
+        val edge = Ui.dp(this, EDGE)
+        val capsule = Ui.dp(this, CAPSULE)
+        val beside = edge + capsule + Ui.dp(this, 10f)
+        val below = edge + Ui.dp(this, 44f) + Ui.dp(this, 10f)
+        page.chrome(beside.toFloat(), below.toFloat())
+        area = FrameLayout(this).apply {
             addView(recorder, FrameLayout.LayoutParams(-1, -1))
-            addView(pages.view, FrameLayout.LayoutParams(Ui.dp(this@WriteActivity, 176f), -1, Gravity.START))
-            addView(widthPanel, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { setMargins(m, m, m, m) })
-            addView(updateButton, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { setMargins(m, m, m, m) })
-            addView(notice, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START).apply { setMargins(m, m, m, m) })
+            addView(pages.view, FrameLayout.LayoutParams(Ui.dp(this@WriteActivity, 196f), -1, Gravity.START).apply {
+                setMargins(beside, below, 0, edge)
+            })
+            addView(bar, FrameLayout.LayoutParams(capsule, -2, Gravity.START or Gravity.CENTER_VERTICAL).apply {
+                marginStart = edge
+            })
+            addView(whereChip, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply {
+                setMargins(edge, edge, 0, 0)
+            })
+            addView(pageChip, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.CENTER_HORIZONTAL).apply { topMargin = edge })
+            addView(actionsChip, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply {
+                setMargins(0, edge, edge, 0)
+            })
+            addView(widthPanel, FrameLayout.LayoutParams(-2, -2, Gravity.START or Gravity.CENTER_VERTICAL).apply { marginStart = beside })
+            addView(updateButton, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { setMargins(0, below, edge, 0) })
+            addView(notice, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START).apply { setMargins(beside, 0, edge, edge) })
             addView(claudeNotice, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
                 bottomMargin = Ui.dp(this@WriteActivity, 28f)
             })
         }
         setContentView(FrameLayout(this).apply {
-            addView(Ui.column(this@WriteActivity).apply {
-                addView(topBar, LinearLayout.LayoutParams(-1, -2))
-                addView(Ui.row(this@WriteActivity).apply {
-                    addView(bar, LinearLayout.LayoutParams(-2, -1))
-                    addView(area, LinearLayout.LayoutParams(0, -1, 1f))
-                }, LinearLayout.LayoutParams(-1, 0, 1f))
-            }, FrameLayout.LayoutParams(-1, -1))
+            addView(area, FrameLayout.LayoutParams(-1, -1))
             // A page's menu, over everything (bar included) so a tap anywhere else closes it.
             addView(pages.menuLayer, FrameLayout.LayoutParams(-1, -1))
             addView(cloudPanel.layer, FrameLayout.LayoutParams(-1, -1))
@@ -347,7 +364,7 @@ class WriteActivity : Activity() {
             widthPanel.visibility = View.GONE
             renderBar()
         })
-        bar.addView(space(10f))
+        bar.addView(Ui.divider(this))
         for ((tool, icon) in listOf(Tool.PEN to "pen", Tool.HIGHLIGHTER to "highlighter")) {
             val inUse = !page.erasing && !page.lassoing && page.tool == tool
             bar.addView(Ui.tool(this, icon, on = inUse) {
@@ -375,7 +392,7 @@ class WriteActivity : Activity() {
             widthPanel.visibility = View.GONE
             renderBar()
         })
-        bar.addView(space(10f))
+        bar.addView(Ui.divider(this))
         for (option in colors) {
             // With the lasso, the ring is on the colour of what it took.
             val current = if (page.lassoing) page.selectionColor?.let { Render.shown(it, page.darkPaper) == option } == true
@@ -393,8 +410,13 @@ class WriteActivity : Activity() {
             })
         }
 
+        bar.addView(Ui.divider(this))
+        // Undo and redo down here, by the hand (2026-12-03).
+        bar.addView(Ui.tool(this, "undo", dim = !document.canUndo) { document.undo(); changed() })
+        bar.addView(Ui.tool(this, "redo", dim = !document.canRedo) { document.redo(); changed() })
+
         val title = document.title.ifBlank { Strings.UNTITLED }
-        where.text = "‹ " + (subject?.let { "$it · $title" } ?: title)
+        where.text = subject?.let { "$it · $title" } ?: title
         showPage(page.currentPage)
         renderActions()
 
@@ -414,8 +436,6 @@ class WriteActivity : Activity() {
     private fun renderActions() {
         actions.removeAllViews()
         actions.addView(cloudPanel.button())
-        actions.addView(Ui.tool(this, "undo", dim = !document.canUndo) { document.undo(); changed() })
-        actions.addView(Ui.tool(this, "redo", dim = !document.canRedo) { document.redo(); changed() })
         actions.addView(Ui.tool(this, "image") { pickPicture() })
         actions.addView(Ui.tool(this, "paste") { pasteAt(page.width / 2f, page.height / 2f) })
         actions.addView(Ui.tool(this, "pdf") { export() })
@@ -439,6 +459,7 @@ class WriteActivity : Activity() {
     private fun showPage(n: Int) {
         val total = document.pages.size
         pageNumber.text = if (total > 1) Strings.pageOf((n + 1).coerceAtMost(total), total) else ""
+        pageChip.visibility = if (total > 1) View.VISIBLE else View.GONE
     }
 
     /** Switches the stylus to [tool] with the colour and width it had last time. */
@@ -493,7 +514,6 @@ class WriteActivity : Activity() {
         }
     }
 
-    private fun space(dp: Float) = View(this).apply { layoutParams = LinearLayout.LayoutParams(1, Ui.dp(this@WriteActivity, dp)) }
 
     private fun menu(anchor: View) {
         val popup = PopupMenu(this, anchor)
@@ -676,6 +696,9 @@ class WriteActivity : Activity() {
     private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_LONG).show()
 
     companion object {
+        /** Room between the floating tools and the screen's edge, and the capsule's width (dp). */
+        private const val EDGE = 14f
+        private const val CAPSULE = 60f
         /** The path of the notebook to open. */
         const val NOTEBOOK = "notebook"
         private const val PICK_PICTURE = 7
