@@ -170,12 +170,13 @@ object Ui {
     /**
      * Makes [view] a floating panel: translucent [GLASS] with a faint edge,
      * [radiusDp] round, casting a shadow on what is under it. No blur: it would
-     * be redrawn under every stroke.
+     * be redrawn under every stroke. [solid] for panels with content of their own
+     * (lists, forms): see-through, what is under them would show among their lines.
      */
-    fun float(view: View, radiusDp: Float) {
+    fun float(view: View, radiusDp: Float, solid: Boolean = false) {
         val context = view.context
         view.background = GradientDrawable().apply {
-            setColor(GLASS)
+            setColor(if (solid) SURFACE else GLASS)
             cornerRadius = dp(context, radiusDp).toFloat()
             setStroke(dp(context, 1f).coerceAtLeast(1), HAIRLINE)
         }

@@ -36,7 +36,7 @@ class RestorePanel(
         setOnClickListener { close() }
     }
     private val panel = Ui.column(activity).apply {
-        background = Ui.rounded(Ui.SURFACE, 20f, activity)
+        Ui.float(this, 24f, solid = true)
         setPadding(dp(24f), dp(22f), dp(24f), dp(22f))
         isClickable = true
     }

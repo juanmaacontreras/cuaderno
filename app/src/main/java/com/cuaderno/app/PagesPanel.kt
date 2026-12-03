@@ -44,8 +44,7 @@ class PagesPanel(
 ) {
     /** The panel itself, for the screen to place over the page's left side. */
     val view: LinearLayout = Ui.column(activity).apply {
-        setBackgroundColor(Ui.BG)
-        elevation = dp(6f).toFloat()
+        Ui.float(this, 24f, solid = true)
         visibility = View.GONE
         isClickable = true  // touches on the panel never reach the page under it
     }
@@ -63,9 +62,8 @@ class PagesPanel(
     }
     private val scroll = ScrollView(activity).apply { isVerticalScrollBarEnabled = false; addView(list) }
     private val menu = Ui.column(activity).apply {
-        background = Ui.rounded(Ui.RAISED, 14f, activity)
+        Ui.float(this, 16f, solid = true)
         setPadding(dp(6f), dp(6f), dp(6f), dp(6f))
-        elevation = dp(8f).toFloat()
         isClickable = true
     }
 
