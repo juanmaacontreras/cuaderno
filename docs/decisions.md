@@ -5,6 +5,12 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
 
 ## 2026-12-02
 
+- **Claude's deliveries go straight in the notebook's folder as `claude-*.json`** (not a `claude/`
+  subfolder): checked on the real Drive that the connector can add files to the app's folders
+  (`canAddChildren`) but not change them. The read permission is asked apart
+  (`GoogleAccess.forClaude`, "Permitir" in the cloud card), so the page and the backup keep
+  working without it. The app looks on opening, turning the page (once per 5 s), tapping the
+  cloud, and every 30 s while the pen has been still 5 s; never while the app is closed.
 - **Claude's deliveries are positioned in the picture's pixels** (1000 wide, 56 down), not in
   points: Claude places a mark where it sees the writing, the app converts. A delivery counts
   as taken in once, even if undone or unusable, so it never comes back (`Notebook.delivered`).

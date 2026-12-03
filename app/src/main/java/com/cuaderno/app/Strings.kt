@@ -159,6 +159,13 @@ object Strings {
     // Claude writes (phase 7)
     fun claudeMarked(page: Int, marks: Int) = "Claude marcó la pág. $page · " + if (marks == 1) "1 marca" else "$marks marcas"
     fun claudeAdded(page: Int) = "Claude agregó el enunciado como pág. $page"
+    const val CLAUDE_TITLE = "Claude escribe en tus notas"
+    const val CLAUDE_WHY = "Para traer lo que escribe Claude, Cuaderno necesita leer tu Drive. Solo mira adentro de " +
+        "la carpeta Cuaderno y no puede cambiar nada fuera de ella."
+    const val CLAUDE_GOOGLE = "Google va a mostrar \"app no verificada\" y la lista de permisos: es tu app."
+    const val CLAUDE_ALLOW = "Permitir"
+    const val CLAUDE_ON = "Activado: lo que deja Claude aparece solo en el cuaderno, en violeta."
+    const val CLAUDE_WHEN = "Mira si hay algo nuevo al abrir el cuaderno, al pasar de página, al tocar la nube y cada 30 s con el lápiz quieto."
     const val CLAUDE_SEE = "Ver"
     const val CLAUDE_UNDO = "Deshacer"
     const val CLAUDE_HIDE = "Ocultar lo de Claude"

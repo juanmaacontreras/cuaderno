@@ -79,6 +79,22 @@ class WriteActivity : Activity() {
     private lateinit var claudeText: TextView
     private lateinit var claudeAction: TextView
     private val hideClaudeNotice = Runnable { claudeNotice.visibility = View.GONE }
+    /** Claude's deliveries for the open notebook (phase 7). */
+    lateinit var inbox: com.cuaderno.app.cloud.ClaudeInbox
+        private set
+    /** When the notebook last changed: the pen counts as still [ClaudeInbox.STILL] after it. */
+    private var lastChange = 0L
+    private val lookTick = object : Runnable {
+        override fun run() {
+            page.removeCallbacks(this)
+            if (!resumed) return
+            val still = android.os.SystemClock.uptimeMillis() - lastChange >= com.cuaderno.app.cloud.ClaudeInbox.STILL
+            // Writing: never in the way of the pen; looked at once it rests.
+            if (!still) { page.postDelayed(this, com.cuaderno.app.cloud.ClaudeInbox.STILL); return }
+            lookForClaude(now = true)
+            page.postDelayed(this, com.cuaderno.app.cloud.ClaudeInbox.EVERY)
+        }
+    }
     private lateinit var updateButton: TextView
     private var update: Updater.Release? = null
     /** The page being viewed, kept in the Drive for Claude (phase 6). */
@@ -113,6 +129,7 @@ class WriteActivity : Activity() {
         // Starting to write puts the widths away: the page is for writing, not for a panel in the way.
         page.onPenDown = { if (widthPanel.visibility == View.VISIBLE) widthPanel.visibility = View.GONE }
         page.onChange = {
+            lastChange = android.os.SystemClock.uptimeMillis()
             cloudChanged()
             store.saveSoon(document)
             renderBar()
@@ -130,12 +147,19 @@ class WriteActivity : Activity() {
         cloudPanel = CloudPanel(this, cloud, backup, { restorePanel.show() },
             // The tap also brings the notebook's other pages up to date in the backup, so an
             // exercise that started on the page before is there for Claude as written.
-            onSent = { store.saveNow(document); backup.soon() }) { shown()?.let { it to cloudLabel() } }
+            onSent = { store.saveNow(document); backup.soon(); lookForClaude(now = true) }) { shown()?.let { it to cloudLabel() } }
+        inbox = claudeInbox ?: com.cuaderno.app.cloud.ClaudeInbox(prefs, GoogleAccess.forClaude(this))
+        inbox.onDelivery = { id, delivery, picture ->
+            // Only into the notebook it was for, still open.
+            if (id == document.id) document.receive(delivery, picture)?.let { received(it) }
+        }
+        inbox.onState = { cloudPanel.refresh() }
+        cloudPanel.inbox = inbox
         backup.onState = { cloudPanel.refresh() }
         cloud.onConnected = { backup.soon() }
         cloud.onState = { renderActions(); cloudPanel.refresh() }
         cloud.onConnectFailed = { toast(Strings.CLOUD_CONNECT_FAILED) }
-        page.onPageShown = { pages.markCurrent(it); showPage(it); shown()?.let { cloud.turned(it, cloudLabel()) } }
+        page.onPageShown = { pages.markCurrent(it); showPage(it); shown()?.let { cloud.turned(it, cloudLabel()) }; lookForClaude() }
         page.onSelect = { renderBar() }
         page.onAddPage = { document.addPage(); changed() }
         page.canPaste = { Clipboard.clip != null || Pasted.hasSomething(this) }
@@ -259,7 +283,14 @@ class WriteActivity : Activity() {
         // Opening the app: anything left from last time (a cut, a notebook deleted in the library).
         backup.soon()
         updater.check(this) { offer(it) }
+        // Claude may have written while the app was away.
+        lookForClaude(now = true)
+        page.removeCallbacks(lookTick)
+        page.postDelayed(lookTick, com.cuaderno.app.cloud.ClaudeInbox.EVERY)
     }
+
+    /** Asks the Drive whether Claude left something for this notebook. */
+    private fun lookForClaude(now: Boolean = false) { inbox.look(document.id, document.delivered, now) }
 
     private fun offer(release: Updater.Release) {
         update = release
@@ -286,6 +317,7 @@ class WriteActivity : Activity() {
     override fun onPause() {
         super.onPause()
         resumed = false
+        page.removeCallbacks(lookTick)
         store.saveNow(document)
         showProblem(store.problem?.let { Strings.SAVE_FAILED + it })
         cloud.leaving()
@@ -439,6 +471,7 @@ class WriteActivity : Activity() {
 
     /** Undo, redo and the pages panel change the notebook from outside the page. */
     private fun changed() {
+        lastChange = android.os.SystemClock.uptimeMillis()
         page.document = document
         cloudChanged()
         store.saveSoon(document)
@@ -536,6 +569,7 @@ class WriteActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         @Suppress("DEPRECATION") super.onActivityResult(requestCode, resultCode, data)
         if (requestCode == GoogleAccess.REQUEST) { cloud.connectResult(if (resultCode == RESULT_OK) data else null); return }
+        if (requestCode == GoogleAccess.READ_REQUEST) { inbox.allowResult(if (resultCode == RESULT_OK) data else null); return }
         val uri = data?.data
         if (requestCode != PICK_PICTURE || resultCode != RESULT_OK || uri == null) return
         thread(name = "cuaderno-picture") {
@@ -647,5 +681,7 @@ class WriteActivity : Activity() {
         private const val PICK_PICTURE = 7
         /** The tests turn this off: the front buffer needs a real screen. */
         var lowLatency = true
+        /** Tests set their own, on a stand-in Drive. */
+        var claudeInbox: com.cuaderno.app.cloud.ClaudeInbox? = null
     }
 }

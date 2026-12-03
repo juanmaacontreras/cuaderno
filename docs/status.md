@@ -4,9 +4,11 @@ Updated: 2026-12-02 (v62). Read with `CLAUDE.md` at the start of a session; upda
 
 ## Where it is
 
-**Phase 7 (Claude writes): parts 1 and 2 built (core: Claude's layer, format 5, deliveries, `ClaudeTest`;
-drawn in Nord purple by `Render`, notice with Ver/Deshacer, page menu hide/delete, `ClaudeLayerTest`);
-next: fetching deliveries from the Drive with the read permission (part 3). Plan: decisions 2026-12-02.**
+**Phase 7 (Claude writes): built (parts 1-3: Claude's layer and format 5, drawn in purple with
+notice and page menu, `ClaudeInbox` fetching `claude-*.json` from the notebook's Drive folder with
+the read permission). Unverified: Google granting `drive.readonly` to the unverified app (he taps
+"Permitir" in the cloud card), and a real delivery reaching the tablet; battery with the 30 s look.
+Rules for Claude: `docs/claude-escribe.md` (copy in the Drive as `Cuaderno/LEEME-claude.md`). Plan: decisions 2026-12-02.**
 
 **Phase 1 (write a page) built, waiting for his class-long trial. Phase 2 (notebooks) in
 built: library, pages panel, pulling for a new page, trash; waiting for his week of classes
