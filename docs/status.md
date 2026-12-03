@@ -233,8 +233,11 @@ points, shared by screen and PDF), `Store`,
   "(del Drive)"; an incomplete backup writes nothing; `RestoreTest`), `RestorePanel` from the
   card's "Recuperar desde el Drive" (`CloudBackupTest` backs up, wipes the tablet, restores
   through the panel, byte for byte). Breakages seen failing for each.
-  **Not verified: the real Drive.** On the tablet: update, write, leave the notebook; Claude
-  looks at `Cuaderno/<materia>/<cuaderno>/` with the connector; then "Recuperar" one as a copy.
+  **Verified on his tablet 2026-12-02 (v60):** the first backup against the real Drive
+  (Sistemas de Comunicaciones › Fase 1 complete in order, manifest last; a near-blank page
+  cropped, "pág. 5 · abajo, en blanco", read fine through the connector), and an exercise
+  across two pages read by the Claude app (his report). **Not verified: restoring** ("Recuperar"
+  one as a copy): his to try when he wants; phase 6 counts as done for him.
   Left out of the design: the date and page count under each title in the restore list (it
   would download every manifest); the library menu has no restore entry (the card has it).
 - **Phase 6 slice 1 built, v44 out. Google Cloud set up 2026-12-02** (steps 1 to 5 below, done

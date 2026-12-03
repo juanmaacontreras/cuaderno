@@ -5,6 +5,8 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
 
 ## 2026-12-02
 
+- **Phase 6 works for him** (Juanma, after trying it: "estoy muy sorprendido y contento por
+  esta herramienta"): backup and an exercise across two pages, on the tablet. Restore untried.
 - **The updater reads the release page's redirect, not GitHub's API** (found when Juanma saw no
   update button): the API allows 60 anonymous requests an hour per home connection, shared by
   every device and app there; spent (0 of 60 that night), it answered 403 and the app silently
