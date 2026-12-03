@@ -176,8 +176,17 @@ Cuaderno/                       the app's folder, at the top of "Mi unidad"
 - **Only what changed:** the app keeps each uploaded name's SHA-256 per notebook and uploads a
   name only when it differs. Attachments are named by their content, so one already up never
   goes again. A page's picture changes with its ink, anything else about it, or its place.
-- The folder carries the notebook's id (Drive `appProperties`), so a rename or another subject
-  moves the folder instead of uploading it again.
+- The folder carries the notebook's id (Drive `appProperties`, key `cuaderno`), so a rename
+  or another subject moves the folder instead of uploading it again; a notebook back from the
+  app's trash finds its folder in `Papelera/` and moves it back.
+- A part the notebook no longer uses (a deleted page, its picture) goes to the Drive's own
+  trash, after the manifest; Drive empties it after 30 days.
+- **In the tablet,** `files/backup/<sha-256 of the id, 24 hex>.json`, one per notebook, written
+  atomically after every upload: the file it came from (`path`, `stamp` = path, size and time),
+  the folder's id, its subject and title, and each uploaded name's fingerprint and Drive id.
+  A notebook is read only when its stamp changed. Lost, it costs one upload of everything
+  (an existing file of the same name is replaced, never doubled). Code: `cuaderno.core.BackupRun`.
+- The pictures are 1000 px wide, headed `pág. N`, on light paper (`NowImage`).
 
 ## Changing the format
 

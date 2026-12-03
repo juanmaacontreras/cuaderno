@@ -5,6 +5,14 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
 
 ## 2026-12-02
 
+- **The backup runs when leaving a notebook and when the app or library shows** (origin:
+  Claude, inside the approved plan): only notebooks whose file changed size or time are read,
+  and with none changed no token is even asked for. Background thread priority, so the pen
+  keeps the processor. Unused parts go to the Drive's own trash (recoverable 30 days), never
+  deleted. The run logic is in `core` (`BackupRun`, tested without Android); the app only
+  speaks HTTP (`DriveBackup`) and shows the state.
+- **Before any page went up the card says "Ninguna subida todavía: tocá la nube"**, not
+  "Cambió: sube en un rato" beside a green cloud.
 - **Tapping the cloud sends the page now** (Juanma: 20 s is too long to wait before asking
   Claude). A tap uploads the page in view at once, changed or not; holding it opens the card
   (and a tap does too while off or not connected). The 20 s automatic upload stays: shorter, it

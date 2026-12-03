@@ -18,6 +18,8 @@ import com.juanma.kit.Ui
  * worked out when the card opens; nothing ticks to keep it fresh.
  */
 class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
+                 /** The notebooks' backup, its block under the page's (phase 6, slice 2). */
+                 private val backup: CloudBackup? = null,
                  /** The page in view and its name, for a tap that sends it now. */
                  private val current: () -> Pair<cuaderno.core.ShowRule.Shown, CloudNow.Label>? = { null }) {
     /** Over everything while the card is open; a tap outside the card closes it. */
@@ -56,6 +58,7 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
 
     fun show(from: View) {
         anchor = from
+        backup?.look()
         fill()
         // Under the button, its right edge lined up with the button's, kept on screen.
         val area = layer.parent as View
@@ -86,7 +89,7 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
         }
         card.addView(Ui.row(activity).apply {
             addView(Ui.text(activity, Strings.CLOUD_TITLE, 16f, Ui.BRIGHT, bold = true), LinearLayout.LayoutParams(0, -2, 1f))
-            addView(switch(cloud.on).apply { setOnClickListener { cloud.setOn(!cloud.on) } })
+            addView(switch(cloud.on, Strings.CLOUD_SWITCH).apply { setOnClickListener { cloud.setOn(!cloud.on) } })
         })
         val (glyph, color) = look(cloud.state)
         line(Ui.row(activity).apply {
@@ -95,13 +98,25 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
         }, 14f)
         line(Ui.text(activity, Strings.CLOUD_WHERE, 13f, Ui.DIM), 6f)
         line(Ui.text(activity, Strings.CLOUD_TAP, 13f, Ui.DIM), 6f)
-        card.addView(View(activity).apply { setBackgroundColor(Ui.MUTED) },
-            LinearLayout.LayoutParams(-1, dp(1f)).apply { topMargin = dp(14f) })
+        rule()
+        backup?.let { b ->
+            line(Ui.row(activity).apply {
+                addView(Ui.text(activity, Strings.BACKUP_TITLE, 16f, Ui.BRIGHT, bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+                addView(switch(b.on, Strings.BACKUP_SWITCH).apply { setOnClickListener { b.setOn(!b.on); fill() } })
+            }, 16f)
+            val (glyph, color) = look(b.state)
+            line(Ui.row(activity).apply {
+                addView(View(activity).apply { background = Icons.drawable(glyph, color) }, LinearLayout.LayoutParams(dp(18f), dp(18f)))
+                addView(Ui.text(activity, backupStatus(b), 14f, Ui.TEXT).apply { setPadding(dp(8f), 0, 0, 0) })
+            }, 12f)
+            line(Ui.text(activity, Strings.BACKUP_WHAT, 13f, Ui.DIM), 6f)
+            rule()
+        }
         line(Ui.row(activity).apply {
             addView(Ui.text(activity, cloud.account ?: Strings.CLOUD_ACCOUNT, 13f, Ui.DIM), LinearLayout.LayoutParams(0, -2, 1f))
             addView(Ui.text(activity, Strings.CLOUD_DISCONNECT, 13f, Ui.ACCENT).apply {
                 setPadding(dp(8f), dp(6f), 0, dp(6f))
-                setOnClickListener { cloud.disconnect(); fill() }
+                setOnClickListener { cloud.disconnect(); backup?.forget(); fill() }
             })
         }, 12f)
     }
@@ -111,26 +126,46 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
         CloudNow.State.UPLOADING -> Strings.CLOUD_UPLOADING
         CloudNow.State.OFFLINE -> Strings.CLOUD_OFFLINE
         CloudNow.State.WAITING -> Strings.CLOUD_WAITING
-        CloudNow.State.DONE -> if (cloud.sentAt == 0L) Strings.CLOUD_WAITING
+        CloudNow.State.DONE -> if (cloud.sentAt == 0L) Strings.CLOUD_NONE_YET
             else Strings.cloudSent((System.currentTimeMillis() - cloud.sentAt) / 1000, cloud.sentPage + 1)
     }
+
+    private fun backupStatus(b: CloudBackup): String = when (b.state) {
+        CloudBackup.State.OFF -> Strings.BACKUP_OFF
+        CloudBackup.State.RUNNING -> Strings.backupRunning(b.running ?: "")
+        CloudBackup.State.OFFLINE -> Strings.backupOffline(b.pending)
+        CloudBackup.State.PENDING -> Strings.backupPending(b.pending)
+        CloudBackup.State.DONE -> if (!b.counted) Strings.BACKUP_LOOKING else Strings.backupDone(b.total, b.doneAt.takeIf { it > 0 }?.let { (System.currentTimeMillis() - it) / 1000 })
+    }
+
+    private fun rule() = card.addView(View(activity).apply { setBackgroundColor(Ui.MUTED) },
+        LinearLayout.LayoutParams(-1, dp(1f)).apply { topMargin = dp(14f) })
 
     private fun line(view: View, top: Float = 10f) =
         card.addView(view, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(top) })
 
-    private fun switch(on: Boolean): View = FrameLayout(activity).apply {
+    private fun switch(on: Boolean, name: String): View = FrameLayout(activity).apply {
         background = Ui.rounded(if (on) Ui.ACCENT else Ui.MUTED, 14f, activity)
         addView(View(activity).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(if (on) Ui.BG else Ui.DIM) } },
             FrameLayout.LayoutParams(dp(20f), dp(20f), Gravity.CENTER_VERTICAL or if (on) Gravity.END else Gravity.START).apply {
                 leftMargin = dp(4f); rightMargin = dp(4f)
             })
         layoutParams = LinearLayout.LayoutParams(dp(48f), dp(28f))
-        contentDescription = Strings.CLOUD_SWITCH
+        contentDescription = name
     }
 
     private fun dp(v: Float) = Ui.dp(activity, v)
 
     companion object {
+        /** The backup's line, as in the approved design (fase6b-2-estados). */
+        fun look(state: CloudBackup.State): Pair<String, Int> = when (state) {
+            CloudBackup.State.OFF -> "cloud-off" to Ui.DIM
+            CloudBackup.State.PENDING -> "cloud" to Ui.DIM
+            CloudBackup.State.RUNNING -> "cloud-up" to Ui.ACCENT
+            CloudBackup.State.DONE -> "cloud-done" to Ui.GREEN
+            CloudBackup.State.OFFLINE -> "cloud-off" to Ui.YELLOW
+        }
+
         /** Icon and colour of each state, as in the approved design (fase6-3-estados). */
         fun look(state: CloudNow.State): Pair<String, Int> = when (state) {
             CloudNow.State.OFF -> "cloud-off" to Ui.DIM

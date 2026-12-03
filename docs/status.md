@@ -1,6 +1,6 @@
 # Status
 
-Updated: 2026-12-02 (v52). Read with `CLAUDE.md` at the start of a session; update at the end.
+Updated: 2026-12-02 (v57). Read with `CLAUDE.md` at the start of a session; update at the end.
 
 ## Where it is
 
@@ -218,17 +218,23 @@ points, shared by screen and PDF), `Store`,
 
 ## Next
 
-- **Phase 6 slice 2, the backup: approved 2026-12-02, PR 1 of 3 merged (v52).** Plan in
-  `docs/decisions.md` (2026-12-02), designs `fase6b-*.png` (`BackupDesignTest`, run by
-  `tools/screens.sh`), layout in `docs/format.md` ("The backup in the Drive"). Done: core
-  (`NotebookFile.parts`/`fromParts`/`writeParts`, `BackupPlan`, `BackupTest`, seen failing).
-  **Next, PR 2, uploading:** `app/.../cloud/DriveBackup.kt` in plain HTTP like `DriveNow.kt`
-  (folders by subject and title, the notebook id in `appProperties`, upload/replace/move/
-  delete, folder to `Papelera` on delete), the fingerprints kept per notebook and recorded as
-  each upload succeeds, run on `WriteActivity.onPause` beside `cloud.leaving()` and at start
-  if pending, page pictures with `NowImage`, the card's second block and its states in
-  `CloudPanel.kt` as designed, tests against a stand-in Drive like `DriveNowTest`. Then PR 3,
-  restoring (`Recuperar desde el Drive`, never over an existing notebook: as a copy).
+- **Phase 6 slice 2, the backup: PRs 1 and 2 of 3 merged (v57): the notebooks go up.**
+  Designs `fase6b-*.png` (`BackupDesignTest`), the real card `fase6b-real-tarjeta.png`
+  (`BackupScreenTest`), both by `tools/screens.sh`; layout in `docs/format.md` ("The backup").
+  Built: core `BackupRun` (what is pending by file size and time, the plan, manifest last,
+  a `BackupRecord` per notebook written after every upload, deleted notebooks to the Papelera
+  only after every other got up, a folder deleted by hand gets everything again;
+  `BackupRunTest`, breakages seen failing), `app/.../cloud/DriveBackup.kt` (requests;
+  `DriveBackupTest` against `FakeDrive`), `CloudBackup` (one for the app, background
+  priority, no token asked when nothing changed; `CloudBackupTest` backs up and puts a notebook
+  back together from the stand-in Drive byte for byte), the card's second block. Runs on
+  `WriteActivity.onPause`/`onResume` and `LibraryActivity.onResume`. `DriveHttp` is shared
+  with `DriveNow`.
+  **Not verified yet: the real Drive.** On the tablet: update, write, leave the notebook, then
+  Claude looks at `Cuaderno/<materia>/<cuaderno>/` with the connector.
+  **Next, PR 3, restoring** (`Recuperar desde el Drive` in the card and the library menu,
+  never over an existing notebook: as a copy; design `fase6b-3-recuperar.png`). Then phase 6
+  is done (criterion in `docs/plan.md`).
 - **Phase 6 slice 1 built, v44 out. Google Cloud set up 2026-12-02** (steps 1 to 5 below, done
   by Claude in Chrome on the brain's account): project `cuaderno-516522`, Drive API on, consent
   screen, Android client with the package and SHA-1 below. **Published (In production) the same

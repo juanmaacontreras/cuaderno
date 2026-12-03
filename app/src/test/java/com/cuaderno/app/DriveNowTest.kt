@@ -18,18 +18,18 @@ class DriveNowTest {
 
     @Test fun theFirstTimeMakesTheFolderAndTheFileThenOnlyReplacesIt() {
         now.put("t", byteArrayOf(1, 2, 3))
-        val folder = drive.files.entries.single { it.value.first == "Cuaderno" }.key
-        val file = drive.files.entries.single { it.value.first == "ahora.png" }
-        assertEquals(folder, file.value.second)
-        assertArrayEquals(byteArrayOf(1, 2, 3), file.value.third)
+        val folder = drive.files.entries.single { it.value.name == "Cuaderno" }.key
+        val file = drive.files.entries.single { it.value.name == "ahora.png" }
+        assertEquals(folder, file.value.parent)
+        assertArrayEquals(byteArrayOf(1, 2, 3), file.value.content)
         assertEquals(folder, ids.folder); assertEquals(file.key, ids.file)
 
         drive.requests.clear()
         now.put("t", byteArrayOf(9, 9))
         val r = drive.requests.single()
         assertEquals("one request: the new content", "PATCH", r.override)
-        assertArrayEquals(byteArrayOf(9, 9), drive.files[file.key]!!.third)
-        assertEquals("still one file", 1, drive.files.values.count { it.first == "ahora.png" })
+        assertArrayEquals(byteArrayOf(9, 9), drive.files[file.key]!!.content)
+        assertEquals("still one file", 1, drive.files.values.count { it.name == "ahora.png" })
     }
 
     @Test fun aFolderAndFileAlreadyThereAreReusedNotDoubled() {
@@ -37,15 +37,15 @@ class DriveNowTest {
         // The ids forgotten (the app reinstalled): it finds them by name.
         ids.folder = null; ids.file = null
         now.put("t", byteArrayOf(2))
-        assertEquals(1, drive.files.values.count { it.first == "Cuaderno" })
-        assertEquals(1, drive.files.values.count { it.first == "ahora.png" })
+        assertEquals(1, drive.files.values.count { it.name == "Cuaderno" })
+        assertEquals(1, drive.files.values.count { it.name == "ahora.png" })
     }
 
     @Test fun aFileDeletedInTheDriveIsMadeAgain() {
         now.put("t", byteArrayOf(1))
         drive.files.clear()
         now.put("t", byteArrayOf(5))
-        assertArrayEquals(byteArrayOf(5), drive.files.values.single { it.first == "ahora.png" }.third)
+        assertArrayEquals(byteArrayOf(5), drive.files.values.single { it.name == "ahora.png" }.content)
     }
 
     @Test fun aFailureThrowsAndRemembersNothingNew() {

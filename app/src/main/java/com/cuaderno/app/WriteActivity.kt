@@ -17,6 +17,7 @@ import com.cuaderno.app.page.Clipboard
 import com.cuaderno.app.page.PageView
 import com.cuaderno.app.page.Render
 import com.cuaderno.app.cloud.CloudNow
+import com.cuaderno.app.cloud.CloudBackup
 import com.cuaderno.app.cloud.CloudPanel
 import com.cuaderno.app.cloud.GoogleAccess
 import com.juanma.kit.Ui
@@ -77,6 +78,7 @@ class WriteActivity : Activity() {
     lateinit var cloud: CloudNow
         private set
     lateinit var cloudPanel: CloudPanel
+    lateinit var backup: CloudBackup
         private set
     /** Between onResume and onPause: only then can the installer open. */
     private var resumed = false
@@ -114,7 +116,10 @@ class WriteActivity : Activity() {
         }
         pages = PagesPanel(this, page, { document }, { changed() }) { trashPage(it) }
         cloud = CloudNow(prefs, GoogleAccess(this))
-        cloudPanel = CloudPanel(this, cloud) { shown()?.let { it to cloudLabel() } }
+        backup = CloudBackup.of(this)
+        cloudPanel = CloudPanel(this, cloud, backup) { shown()?.let { it to cloudLabel() } }
+        backup.onState = { cloudPanel.refresh() }
+        cloud.onConnected = { backup.soon() }
         cloud.onState = { renderActions(); cloudPanel.refresh() }
         cloud.onConnectFailed = { toast(Strings.CLOUD_CONNECT_FAILED) }
         page.onPageShown = { pages.markCurrent(it); showPage(it); shown()?.let { cloud.turned(it, cloudLabel()) } }
@@ -219,6 +224,8 @@ class WriteActivity : Activity() {
     override fun onResume() {
         super.onResume()
         resumed = true
+        // Opening the app: anything left from last time (a cut, a notebook deleted in the library).
+        backup.soon()
         updater.check(this) { release ->
             update = release
             if (!updater.isDownloading()) updateButton.text = updateLabel(release)
@@ -233,6 +240,8 @@ class WriteActivity : Activity() {
         store.saveNow(document)
         showProblem(store.problem?.let { Strings.SAVE_FAILED + it })
         cloud.leaving()
+        // Saved just above: what changed in this notebook (and anything left from before) goes up.
+        backup.soon()
     }
 
     /** What Claude would see now: this notebook's page in view, as it is. */
