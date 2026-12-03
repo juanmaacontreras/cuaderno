@@ -50,7 +50,7 @@ class LassoDesignTest {
 
     private class Screen(val activity: WriteActivity) {
         val page get() = activity.page
-        val area get() = (activity.bar.parent as ViewGroup).getChildAt(1) as FrameLayout
+        val area get() = activity.area
         /** A point of page [index] on screen, inside the page's area. */
         fun x(px: Float) = page.offsetX + px * page.scale
         fun y(py: Float, index: Int = 0) = page.offsetY + (Render.top(page.document!!.pages, index) + py) * page.scale

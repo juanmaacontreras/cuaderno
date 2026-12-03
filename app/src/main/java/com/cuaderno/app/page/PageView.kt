@@ -311,7 +311,7 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
         val pages = document?.pages ?: return
         if (index !in pages.indices || scale == 0f) return
         stopMotion()
-        offsetY = MARGIN * resources.displayMetrics.density - Render.top(pages, index) * scale
+        offsetY = MARGIN * resources.displayMetrics.density + chromeTop - Render.top(pages, index) * scale
         clamp()
         redraw()
     }
@@ -487,19 +487,34 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
         addView(pasteHere, LayoutParams(-2, -2, Gravity.TOP or Gravity.START))
     }
 
+    /**
+     * Pixels on the left and top taken by the tools floating over the page (2026-12-03): at
+     * the whole-sheet zoom the sheet sits beside and below them; zoomed in, it goes under.
+     */
+    var chromeLeft = 0f
+        private set
+    var chromeTop = 0f
+        private set
+
+    fun chrome(left: Float, top: Float) {
+        if (left == chromeLeft && top == chromeTop) return
+        chromeLeft = left; chromeTop = top
+        if (width > 0 && height > 0) onSizeChanged(width, height, width, height)
+    }
+
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
         if (w <= 0 || h <= 0) return
         val margin = MARGIN * resources.displayMetrics.density
         val pageWidth = document?.pages?.firstOrNull()?.width ?: cuaderno.core.Page.A4_WIDTH
         val wasFit = scale == 0f || scale == fit
-        fit = (w - 2 * margin) / pageWidth
+        fit = (w - 2 * margin - chromeLeft) / pageWidth
         val pageHeight = document?.pages?.firstOrNull()?.height ?: cuaderno.core.Page.A4_HEIGHT
         smallest = minOf(fit * SMALLEST, (h - 2 * margin) / pageHeight).coerceIn(fit * 0.3f, fit)
         if (wasFit) {
             // The sheet as wide as the screen, like paper on a desk.
             scale = fit
-            if (oldw <= 0) offsetY = margin
+            if (oldw <= 0 || offsetY == margin) offsetY = margin + chromeTop
         }
         clamp()
         redraw()
@@ -1216,7 +1231,7 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
         pull = 0f
         val pages = document?.pages ?: return
         // To the new page's top, or back to the end of the notebook.
-        val toY = if (add) (MARGIN * resources.displayMetrics.density - Render.top(pages, pages.size - 1) * scale)
+        val toY = if (add) (MARGIN * resources.displayMetrics.density + chromeTop - Render.top(pages, pages.size - 1) * scale)
             .coerceIn(rangeY(scale).first, rangeY(scale).second) else rangeY(scale).first
         settling = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = if (add) 320 else 200
@@ -1309,15 +1324,16 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
     private fun rangeX(s: Float): Pair<Float, Float> {
         val margin = MARGIN * resources.displayMetrics.density
         val contentW = (document?.pages?.firstOrNull()?.width ?: 0f) * s
-        if (contentW <= width - 2 * margin) return Pair((width - contentW) / 2, (width - contentW) / 2)
-        return Pair(width - contentW - margin, margin)
+        val room = width - chromeLeft
+        if (contentW <= room - 2 * margin) return Pair(chromeLeft + (room - contentW) / 2, chromeLeft + (room - contentW) / 2)
+        return Pair(width - contentW - margin, margin + chromeLeft)
     }
 
     private fun rangeY(s: Float): Pair<Float, Float> {
         val margin = MARGIN * resources.displayMetrics.density
         val contentH = Render.height(document?.pages ?: emptyList()) * s
-        if (contentH <= height - 2 * margin) return Pair(margin, margin)
-        return Pair(height - contentH - margin, margin)
+        if (contentH <= height - 2 * margin - chromeTop) return Pair(margin + chromeTop, margin + chromeTop)
+        return Pair(height - contentH - margin, margin + chromeTop)
     }
 
     private fun clamp() {

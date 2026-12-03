@@ -308,7 +308,7 @@ class Render {
             (color and 0xFFFFFF) or ((highlightAlpha(dark) * 255).toInt() shl 24)
 
         /** What shows around and between the sheets. */
-        const val DESK = 0xFF242933.toInt()
+        const val DESK = Ui.DESK
 
         fun height(pages: List<Page>): Float = pages.sumOf { (it.height + GAP).toDouble() }.toFloat() - GAP
 

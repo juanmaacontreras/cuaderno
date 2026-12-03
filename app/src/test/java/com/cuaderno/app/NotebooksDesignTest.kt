@@ -225,8 +225,6 @@ class NotebooksDesignTest {
     // --- 3: the pages of a notebook, beside the real writing screen ------------------------
 
     private fun pagesPanel(activity: WriteActivity) {
-        // The bar has the library and pages buttons now (v20, v21).
-        val row = activity.bar.parent as ViewGroup
 
         val panel = Ui.column(activity).apply {
             setBackgroundColor(Ui.BG)
@@ -247,7 +245,7 @@ class NotebooksDesignTest {
             panel.addView(item)
         }
         // Over the page, not beside it: opening it does not shrink the sheet or move the writing.
-        val area = row.getChildAt(1) as FrameLayout
+        val area = activity.area
         panel.elevation = dp(6f).toFloat()
         area.addView(panel, FrameLayout.LayoutParams(dp(176f), -1, Gravity.START))
 

@@ -5,6 +5,15 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
 
 ## 2026-12-03
 
+- **Refresh step 2, the writing screen floats** (origen: Claude, carrying out proposal A). The
+  page fills the screen on `Ui.DESK`; the tools are a floating capsule (library/pages, pen,
+  highlighter, eraser, lasso · colours · undo, redo) and three chips run along the top (where you
+  are, which goes to the library; the page number, hidden with a single page; the actions). The
+  whole sheet sits beside the capsule and under the chips (`PageView.chrome`); zoomed or scrolled
+  it passes underneath them, and the chrome covers the fast ink (it lives under the window):
+  emulator, PC, a line written under the capsule and through the page chip. The desk's dotted
+  pattern is left out (cosmetic).
+
 - **The lasso carries across pages and lets the ink reach the sheet's edge** (origen: Juanma,
   "me gustaría poder moverlo entre páginas" and the box hitting the edge before the ink did).
   The limit is now the ink, not the selection box (which may go past the sheet); a drag goes
