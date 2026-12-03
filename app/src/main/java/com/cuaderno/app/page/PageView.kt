@@ -403,7 +403,7 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
         setPadding((18 * d).toInt(), (10 * d).toInt(), (22 * d).toInt(), (10 * d).toInt())
         elevation = 8 * d
         gravity = Gravity.CENTER_VERTICAL
-        addView(View(context).apply { background = Icons.drawable("pages", Ui.BG) },
+        addView(View(context).apply { background = Icons.drawable("paste", Ui.BG) },
             android.widget.LinearLayout.LayoutParams((20 * d).toInt(), (20 * d).toInt()))
         addView(Ui.text(context, Strings.PASTE, 16f, Ui.BG, bold = true).apply { setPadding((10 * d).toInt(), 0, 0, 0) })
         setOnClickListener { paste() }
@@ -428,7 +428,7 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
         setPadding((18 * d).toInt(), (10 * d).toInt(), (22 * d).toInt(), (10 * d).toInt())
         elevation = 8 * d
         gravity = Gravity.CENTER_VERTICAL
-        addView(View(context).apply { background = Icons.drawable("pages", Ui.BG) },
+        addView(View(context).apply { background = Icons.drawable("paste", Ui.BG) },
             android.widget.LinearLayout.LayoutParams((20 * d).toInt(), (20 * d).toInt()))
         addView(Ui.text(context, Strings.PASTE, 16f, Ui.BG, bold = true).apply { setPadding((10 * d).toInt(), 0, 0, 0) })
         setOnClickListener {

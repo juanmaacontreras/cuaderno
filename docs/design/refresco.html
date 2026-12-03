@@ -1,0 +1,207 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Caveat:wght@500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,300..600,0..1,0&display=block" rel="stylesheet">
+<style>
+:root{
+  --n0:#2E3440;--n1:#3B4252;--n2:#434C5E;--n3:#4C566A;--dim:#8792A8;--text:#D8DEE9;--bright:#ECEFF4;
+  --acc:#88C0D0;--acc2:#81A1C1;--deep:#5E81AC;--red:#BF616A;--green:#A3BE8C;--yellow:#EBCB8B;--orange:#D08770;--purple:#B48EAD;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1280px;height:800px;overflow:hidden}
+body{font-family:Inter,sans-serif;color:var(--text);-webkit-font-smoothing:antialiased}
+.ms{font-family:'Material Symbols Rounded';font-size:22px;line-height:1;font-variation-settings:'FILL' 0,'wght' 400;display:inline-block}
+.screen{position:relative;width:1280px;height:800px;overflow:hidden}
+
+/* ---------- the sheet (same ink in every variant) ---------- */
+.sheet{position:absolute;background:#FBFBF8;border-radius:4px}
+.sheet .lines{position:absolute;inset:0;background-image:radial-gradient(circle,#c9ced8 1.1px,transparent 1.3px);background-size:26px 26px;background-position:13px 13px;border-radius:inherit}
+.ink{position:absolute;font-family:Caveat,cursive;color:#2b3140;font-weight:500;white-space:nowrap}
+.hl{background:linear-gradient(transparent 35%,rgba(235,203,139,.6) 35%,rgba(235,203,139,.6) 88%,transparent 88%)}
+
+/* ================= A: floating ================= */
+.A{background:#22262E}
+.A .canvas{position:absolute;inset:0;background-image:radial-gradient(circle,#2c313b 1px,transparent 1.2px);background-size:22px 22px}
+.A .sheet{left:200px;top:84px;width:880px;height:1245px;box-shadow:0 24px 60px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.3)}
+.glass{background:rgba(59,66,82,.82);backdrop-filter:blur(18px);border:1px solid rgba(236,239,244,.07);box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.A .rail{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:60px;border-radius:24px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.A .t{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--text)}
+.A .t.on{background:var(--acc);color:var(--n0);box-shadow:0 4px 14px rgba(136,192,208,.35)}
+.A .t.on .ms{font-variation-settings:'FILL' 1,'wght' 500}
+.A .sep{width:28px;height:1px;background:rgba(236,239,244,.1);margin:6px 0}
+.A .dot{width:22px;height:22px;border-radius:50%;margin:5px 0}
+.A .dot.on{box-shadow:0 0 0 3px #3B4252,0 0 0 5px var(--acc)}
+.A .chip{position:absolute;top:16px;height:44px;border-radius:22px;display:flex;align-items:center;gap:6px;padding:0 8px;font-size:14px}
+.A .chip .ms{font-size:20px}
+.A .ib{width:36px;height:36px;border-radius:18px;display:grid;place-items:center;color:var(--text)}
+.A .crumb{left:18px;padding:0 16px 0 10px}
+.A .crumb b{color:var(--bright);font-weight:600}
+.A .crumb span.m{color:var(--dim)}
+.A .pg{left:50%;transform:translateX(-50%);padding:0 16px;font-weight:600;color:var(--bright);font-variant-numeric:tabular-nums}
+.A .pg span{color:var(--dim);font-weight:500}
+.A .acts{right:18px}
+.A .zoom{position:absolute;right:18px;bottom:18px;height:40px;border-radius:20px;padding:0 6px;display:flex;align-items:center;gap:2px;font-size:13px;font-weight:600;color:var(--text)}
+.A .zoom .ib{width:32px;height:32px}
+
+/* ================= B: studio (docked, quiet) ================= */
+.B{background:#2B303B}
+.B .ms{font-variation-settings:'FILL' 0,'wght' 300}
+.B .top{position:absolute;left:0;right:0;top:0;height:52px;background:var(--n0);border-bottom:1px solid rgba(236,239,244,.06);display:flex;align-items:center;padding:0 14px 0 76px;gap:10px;font-size:13.5px}
+.B .top .title{font-weight:600;color:var(--bright)}
+.B .top .sub{color:var(--dim)}
+.B .top .sp{flex:1}
+.B .top .pg{color:var(--dim);font-variant-numeric:tabular-nums;padding:0 10px;border-right:1px solid rgba(236,239,244,.08);margin-right:4px}
+.B .ib{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;color:var(--text)}
+.B .rail{position:absolute;left:0;top:0;bottom:0;width:64px;background:var(--n0);border-right:1px solid rgba(236,239,244,.06);display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:2px}
+.B .logo{width:36px;height:36px;border-radius:10px;background:var(--n1);display:grid;place-items:center;color:var(--acc);margin-bottom:8px}
+.B .t{position:relative;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;color:var(--dim)}
+.B .t.on{background:rgba(136,192,208,.12);color:var(--acc)}
+.B .t.on::before{content:"";position:absolute;left:-10px;top:12px;bottom:12px;width:3px;border-radius:2px;background:var(--acc)}
+.B .lbl{font-size:9.5px;letter-spacing:.08em;color:#5d6678;font-weight:600;margin:10px 0 4px}
+.B .dot{width:18px;height:18px;border-radius:50%;margin:6px 0}
+.B .dot.on{outline:2px solid var(--bright);outline-offset:3px}
+.B .sheet{left:240px;top:76px;width:864px;height:1220px;box-shadow:0 1px 0 rgba(0,0,0,.2),0 8px 24px rgba(0,0,0,.25);border-radius:2px}
+.B .status{position:absolute;right:14px;bottom:12px;font-size:12px;color:var(--dim);display:flex;gap:14px;align-items:center}
+
+/* ================= C: deep, grouped ================= */
+.C{background:#1C2028}
+.C .ms{font-variation-settings:'FILL' 0,'wght' 500}
+.C .head{position:absolute;left:112px;right:24px;top:18px;height:56px;display:flex;align-items:center;gap:14px}
+.C .back{width:44px;height:44px;border-radius:14px;background:#262B35;display:grid;place-items:center;color:var(--text)}
+.C .h1{font-size:20px;font-weight:700;color:var(--bright);letter-spacing:-.01em}
+.C .h2{font-size:13px;color:var(--dim);margin-top:2px}
+.C .sp{flex:1}
+.C .pill{height:40px;border-radius:12px;background:#262B35;display:flex;align-items:center;gap:2px;padding:0 4px}
+.C .ib{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;color:var(--text)}
+.C .cta{height:40px;border-radius:12px;padding:0 16px;background:linear-gradient(135deg,#88C0D0,#81A1C1);color:#1C2028;font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px}
+.C .dock{position:absolute;left:20px;top:18px;bottom:18px;width:72px;display:flex;flex-direction:column;gap:10px}
+.C .grp{background:#262B35;border-radius:20px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px;border:1px solid rgba(255,255,255,.03)}
+.C .t{width:52px;height:48px;border-radius:14px;display:grid;place-items:center;color:var(--text)}
+.C .t.on{background:linear-gradient(135deg,#88C0D0,#81A1C1);color:#1C2028;box-shadow:0 6px 18px rgba(136,192,208,.3)}
+.C .t.on .ms{font-variation-settings:'FILL' 1,'wght' 600}
+.C .dot{width:24px;height:24px;border-radius:8px;margin:4px 0}
+.C .dot.on{box-shadow:0 0 0 2px #262B35,0 0 0 4px var(--bright)}
+.C .fill{flex:1}
+.C .sheet{left:250px;top:96px;width:860px;height:1216px;border-radius:10px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+.C .sheet .lines{border-radius:10px}
+
+/* ---------- library ---------- */
+.cover{position:relative;border-radius:10px;overflow:hidden}
+.cover .spine{position:absolute;left:0;top:0;bottom:0;width:10px}
+.cover .pv{position:absolute;inset:0;background:#FBFBF8}
+.cover .pv i{position:absolute;left:22px;right:18px;height:3px;border-radius:2px;background:#c5cad4}
+.cap{margin-top:10px}
+.cap b{display:block;font-size:14px;font-weight:600;color:var(--bright)}
+.cap span{font-size:12px;color:var(--dim)}
+.subj{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;font-size:14px;color:var(--text)}
+.subj i{width:10px;height:10px;border-radius:3px;flex:none}
+.subj em{margin-left:auto;font-style:normal;font-size:12px;color:var(--dim)}
+</style></head>
+<body>
+<div id="root"></div>
+<script>
+const P=new URLSearchParams(location.search);const v=P.get('v')||'A';const s=P.get('s')||'write';
+const ms=n=>`<span class="ms">${n}</span>`;
+const sheetInk=`<div class="lines"></div>
+<div class="ink" style="left:60px;top:44px;font-size:44px;font-weight:600">Unidad 3 — Filtros activos</div>
+<div class="ink" style="left:62px;top:110px;font-size:30px">Pasabajos de 2º orden (Sallen-Key):</div>
+<div class="ink" style="left:100px;top:166px;font-size:38px">H(s) = <span class="hl">ω₀² / (s² + s·ω₀/Q + ω₀²)</span></div>
+<div class="ink" style="left:62px;top:238px;font-size:30px">• Q = 0,707 → Butterworth, máx. plano</div>
+<div class="ink" style="left:62px;top:282px;font-size:30px;color:#3a6ea8">• ω₀ = 1/√(R₁R₂C₁C₂)  ← ver ej. 4</div>
+<svg style="position:absolute;left:70px;top:350px" width="580" height="250" viewBox="0 0 580 250" fill="none" stroke-linecap="round" stroke-linejoin="round">
+ <path d="M30 20 L30 220 L500 220" stroke="#2b3140" stroke-width="2.6"/>
+ <path d="M34 70 C 150 70, 210 68, 250 62 C 270 58, 282 80, 300 110 C 340 170, 400 200, 490 214" stroke="#2b3140" stroke-width="2.6"/>
+ <path d="M250 40 L250 220" stroke="#BF616A" stroke-width="2" stroke-dasharray="6 7"/>
+ <text x="236" y="242" font-family="Caveat" font-size="24" fill="#BF616A">ω₀</text>
+ <text x="40" y="44" font-family="Caveat" font-size="24" fill="#2b3140">|H| dB</text>
+ <text x="470" y="196" font-family="Caveat" font-size="24" fill="#2b3140">-40 dB/déc</text>
+</svg>
+<div class="ink" style="left:62px;top:640px;font-size:30px">Ej. 4: R₁ = R₂ = 10 kΩ, C₁ = 22 nF ...</div>`;
+
+function write(){
+ if(v==='A') return `<div class="screen A"><div class="canvas"></div>
+  <div class="sheet">${sheetInk}</div>
+  <div class="glass rail">
+   <div class="t">${ms('dashboard')}</div><div class="t">${ms('auto_stories')}</div>
+   <div class="sep"></div>
+   <div class="t on">${ms('edit')}</div><div class="t">${ms('ink_highlighter')}</div><div class="t">${ms('ink_eraser')}</div><div class="t">${ms('gesture_select')}</div>
+   <div class="sep"></div>
+   <div class="dot on" style="background:#2b3140"></div><div class="dot" style="background:#5E81AC"></div><div class="dot" style="background:#BF616A"></div><div class="dot" style="background:#A3BE8C"></div><div class="dot" style="background:#D08770"></div>
+   <div class="sep"></div>
+   <div class="t">${ms('undo')}</div><div class="t">${ms('redo')}</div>
+  </div>
+  <div class="glass chip crumb">${ms('chevron_left')}<b>Unidad 3</b><span class="m">· Circuitos II · Teoría</span></div>
+  <div class="glass chip pg">3 <span>/ 12</span></div>
+  <div class="glass chip acts"><div class="ib">${ms('cloud_done')}</div><div class="ib">${ms('star')}</div><div class="ib">${ms('ios_share')}</div><div class="ib">${ms('more_horiz')}</div></div>
+  <div class="glass zoom"><div class="ib">${ms('remove')}</div>100%<div class="ib">${ms('add')}</div></div>
+ </div>`;
+ if(v==='B') return `<div class="screen B">
+  <div class="sheet">${sheetInk}</div>
+  <div class="top"><span class="title">Unidad 3</span><span class="sub">Teoría de Circuitos II  /  Teoría</span><span class="sp"></span>
+   <span class="pg">pág. 3 de 12</span><div class="ib">${ms('cloud_done')}</div><div class="ib">${ms('star')}</div><div class="ib">${ms('ios_share')}</div><div class="ib">${ms('more_vert')}</div></div>
+  <div class="rail"><div class="logo">${ms('menu_book')}</div>
+   <div class="t">${ms('dashboard')}</div><div class="t">${ms('auto_stories')}</div>
+   <div class="lbl">TINTA</div>
+   <div class="t on">${ms('edit')}</div><div class="t">${ms('ink_highlighter')}</div><div class="t">${ms('ink_eraser')}</div><div class="t">${ms('gesture_select')}</div>
+   <div class="lbl">COLOR</div>
+   <div class="dot on" style="background:#2b3140;border:1px solid #6b7488"></div><div class="dot" style="background:#5E81AC"></div><div class="dot" style="background:#BF616A"></div><div class="dot" style="background:#A3BE8C"></div><div class="dot" style="background:#D08770"></div>
+   <div style="flex:1"></div>
+   <div class="t">${ms('undo')}</div><div class="t">${ms('redo')}</div>
+  </div>
+  <div class="status"><span>Guardado</span><span>100 %</span></div>
+ </div>`;
+ return `<div class="screen C">
+  <div class="sheet">${sheetInk}</div>
+  <div class="head"><div class="back">${ms('arrow_back')}</div><div><div class="h1">Unidad 3 — Filtros activos</div><div class="h2">Teoría de Circuitos II · Teoría · pág. 3 de 12</div></div><span class="sp"></span>
+   <div class="pill"><div class="ib">${ms('cloud_done')}</div><div class="ib">${ms('star')}</div><div class="ib">${ms('more_horiz')}</div></div><div class="cta">${ms('ios_share')}Exportar</div></div>
+  <div class="dock">
+   <div class="grp"><div class="t">${ms('dashboard')}</div><div class="t">${ms('auto_stories')}</div></div>
+   <div class="grp"><div class="t on">${ms('edit')}</div><div class="t">${ms('ink_highlighter')}</div><div class="t">${ms('ink_eraser')}</div><div class="t">${ms('gesture_select')}</div></div>
+   <div class="grp"><div class="dot on" style="background:#2b3140;border:1px solid #4C566A"></div><div class="dot" style="background:#5E81AC"></div><div class="dot" style="background:#BF616A"></div><div class="dot" style="background:#A3BE8C"></div><div class="dot" style="background:#D08770"></div></div>
+   <div class="fill"></div>
+   <div class="grp"><div class="t">${ms('undo')}</div><div class="t">${ms('redo')}</div></div>
+  </div>
+ </div>`;
+}
+
+const subjects=[['Teoría de Circuitos II','#5E81AC',6],['Sistemas de Comunicaciones','#A3BE8C',4],['Electrónica Aplicada','#D08770',5],['CNC','#B48EAD',2],['Personal','#EBCB8B',3]];
+const books=[['Unidad 3','Teoría','#5E81AC','hace 2 h'],['Unidad 2','Teoría','#5E81AC','ayer'],['Guía TP 4','PDF · 18 págs.','#81A1C1','ayer'],['Prácticas','Ejercicios','#5E81AC','3 dic'],['Parcial 1','Repaso','#BF616A','28 nov'],['Unidad 1','Teoría','#5E81AC','20 nov']];
+function cover(b,w,h,r){const lines=[0,1,2,3,4,5,6].map(i=>`<i style="top:${34+i*18}px;right:${18+(i*37%60)}px"></i>`).join('');
+ return `<div><div class="cover" style="width:${w}px;height:${h}px;border-radius:${r}px;box-shadow:0 10px 26px rgba(0,0,0,.35)"><div class="pv">${lines}</div><div class="spine" style="background:${b[2]}"></div>${b[1].startsWith('PDF')?`<div style="position:absolute;right:10px;bottom:10px;background:#BF616A;color:#fff;font-size:10px;font-weight:700;padding:3px 6px;border-radius:6px">PDF</div>`:''}</div><div class="cap"><b>${b[0]}</b><span>${b[1]} · ${b[3]}</span></div></div>`}
+function lib(){
+ if(v==='A') return `<div class="screen A"><div class="canvas"></div>
+  <div class="glass" style="position:absolute;left:18px;top:18px;bottom:18px;width:280px;border-radius:24px;padding:20px 12px">
+   <div style="font-size:22px;font-weight:700;color:var(--bright);padding:0 12px 16px">Cuaderno</div>
+   ${subjects.map((x,i)=>`<div class="subj" style="${i==0?'background:rgba(136,192,208,.14);color:var(--bright);font-weight:600':''}"><i style="background:${x[1]}"></i>${x[0]}<em>${x[2]}</em></div>`).join('')}
+   <div class="subj" style="color:var(--dim);margin-top:8px">${ms('add')} Nueva materia</div>
+   <div class="subj" style="position:absolute;bottom:16px;left:12px;right:12px;color:var(--dim)">${ms('delete')} Papelera</div>
+  </div>
+  <div style="position:absolute;left:330px;top:34px;right:30px;display:flex;align-items:center">
+   <div><div style="font-size:28px;font-weight:700;color:var(--bright);letter-spacing:-.02em">Teoría de Circuitos II</div><div style="color:var(--dim);font-size:14px;margin-top:4px">6 cuadernos</div></div>
+   <span style="flex:1"></span><div class="glass" style="height:44px;border-radius:22px;padding:0 18px 0 14px;display:flex;align-items:center;gap:8px;background:var(--acc);color:var(--n0);font-weight:600;font-size:14px;border:none">${ms('add')}Nuevo cuaderno</div></div>
+  <div style="position:absolute;left:330px;top:130px;right:30px;display:grid;grid-template-columns:repeat(5,1fr);gap:34px 26px">${books.map(b=>cover(b,160,220,14)).join('')}</div>
+ </div>`;
+ if(v==='B') return `<div class="screen B" style="background:#2B303B">
+  <div style="position:absolute;left:0;top:0;bottom:0;width:272px;background:var(--n0);border-right:1px solid rgba(236,239,244,.06);padding:18px 12px">
+   <div style="display:flex;align-items:center;gap:10px;padding:0 8px 18px"><div class="logo" style="margin:0">${ms('menu_book')}</div><b style="color:var(--bright);font-size:15px">Cuaderno</b></div>
+   <div class="lbl" style="padding-left:12px">MATERIAS</div>
+   ${subjects.map((x,i)=>`<div class="subj" style="padding:8px 12px;border-radius:8px;font-size:13.5px;${i==0?'background:rgba(136,192,208,.12);color:var(--acc)':''}"><i style="background:${x[1]};border-radius:50%;width:8px;height:8px"></i>${x[0]}<em>${x[2]}</em></div>`).join('')}
+   <div class="subj" style="padding:8px 12px;font-size:13.5px;color:var(--dim)">${ms('add')} Nueva materia</div>
+   <div class="subj" style="position:absolute;bottom:14px;left:12px;right:12px;padding:8px 12px;font-size:13.5px;color:var(--dim)">${ms('delete')} Papelera</div>
+  </div>
+  <div style="position:absolute;left:272px;right:0;top:0;height:52px;border-bottom:1px solid rgba(236,239,244,.06);background:var(--n0);display:flex;align-items:center;padding:0 16px 0 28px;font-size:13.5px"><b style="color:var(--bright)">Teoría de Circuitos II</b><span style="color:var(--dim);margin-left:10px">6 cuadernos</span><span style="flex:1"></span>
+   <div style="height:34px;border-radius:8px;border:1px solid rgba(236,239,244,.12);padding:0 12px;display:flex;align-items:center;gap:6px;color:var(--text)">${ms('add')}Nuevo cuaderno</div></div>
+  <div style="position:absolute;left:304px;top:92px;right:32px;display:grid;grid-template-columns:repeat(5,1fr);gap:34px 28px">${books.map(b=>cover(b,160,220,4)).join('')}</div>
+ </div>`;
+ return `<div class="screen C">
+  <div style="position:absolute;left:24px;right:24px;top:24px;display:flex;align-items:center;gap:14px">
+   <div style="width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,#88C0D0,#5E81AC);display:grid;place-items:center;color:#1C2028">${ms('menu_book')}</div>
+   <div><div style="font-size:26px;font-weight:700;color:var(--bright);letter-spacing:-.02em">Biblioteca</div><div style="color:var(--dim);font-size:13px">20 cuadernos · 5 materias</div></div><span style="flex:1"></span>
+   <div class="pill"><div class="ib">${ms('cloud_done')}</div><div class="ib">${ms('delete')}</div></div><div class="cta">${ms('add')}Nuevo cuaderno</div></div>
+  <div style="position:absolute;left:24px;top:104px;display:flex;gap:10px">${subjects.map((x,i)=>`<div style="height:40px;border-radius:12px;padding:0 14px;display:flex;align-items:center;gap:8px;font-size:14px;${i==0?'background:#ECEFF4;color:#1C2028;font-weight:600':'background:#262B35;color:var(--text)'}"><i style="width:10px;height:10px;border-radius:3px;background:${x[1]}"></i>${x[0]}</div>`).join('')}</div>
+  <div style="position:absolute;left:24px;top:174px;font-size:13px;font-weight:600;color:var(--dim);letter-spacing:.04em">RECIENTES</div>
+  <div style="position:absolute;left:24px;top:204px;right:24px;display:grid;grid-template-columns:repeat(6,1fr);gap:28px 22px">${books.map(b=>cover(b,172,230,18)).join('')}</div>
+ </div>`;
+}
+document.getElementById('root').innerHTML = s==='lib'?lib():write();
+document.fonts.ready.then(()=>document.body.dataset.ready=1);
+</script></body></html>
