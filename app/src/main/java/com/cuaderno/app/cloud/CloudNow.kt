@@ -71,6 +71,25 @@ class CloudNow(
         rule.turned(now, clock()); schedule()
     }
 
+    /**
+     * The cloud tapped: [now], the page in view, goes up at once, changed or not, without the
+     * 20 s wait (Juanma, 2026-12-02: he taps it before asking Claude). Given by the screen, so
+     * a notebook just opened, not yet written on or turned, goes too. False when it is off.
+     */
+    fun sendNow(now: ShowRule.Shown?, name: Label): Boolean {
+        if (!on) return false
+        main.removeCallbacks(tick)
+        if (now != null) {
+            inView = now; label = name
+            // The rule knows it is the page shown: if the upload fails it stays pending, and
+            // the cloud says "sin conexión" instead of looking done.
+            rule.changed(now, clock())
+            upload(now)
+        }
+        onState()
+        return true
+    }
+
     /** Leaving the notebook or the app: what is pending goes now. */
     fun leaving() {
         main.removeCallbacks(tick)

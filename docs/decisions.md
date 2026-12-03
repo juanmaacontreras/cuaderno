@@ -5,6 +5,11 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
 
 ## 2026-12-02
 
+- **Tapping the cloud sends the page now** (Juanma: 20 s is too long to wait before asking
+  Claude). A tap uploads the page in view at once, changed or not; holding it opens the card
+  (and a tap does too while off or not connected). The 20 s automatic upload stays: shorter, it
+  would upload at every pause mid-sentence. Battery: one upload is a few joules, negligible
+  (origin: Claude, an estimate, not measured).
 - **Phase 7 is "Claude writes"** (origin: Juanma): phase 6 is reading (the open page, then
   the backup), phase 7 lets Claude edit his notes too; how is decided when it comes. The
   extras move to phase 8. Phase 6 is not finished until the backup is (PRs 2 and 3).

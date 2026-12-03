@@ -247,6 +247,7 @@ points, shared by screen and PDF), `Store`,
      public by nature).
   6. Tablet: the brain's account in Settings → Accounts; update to v44; the cloud → "Conectar
      con Google" → that account → allow; write, wait 20 s, tell Claude.
+  A tap on the cloud sends the page at once (hold it for the card).
   Reading it: the `mirar-nota` skill (dotfiles, every Claude Code project on the PC; tried
   2026-12-02, it read his 21:07 page), the study repo's `/clase` (connector first, resumidor
   #95), and the Claude app through a line in his claude.ai preferences (his to paste). The

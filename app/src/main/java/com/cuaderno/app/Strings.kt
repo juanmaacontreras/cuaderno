@@ -99,10 +99,11 @@ object Strings {
 
     const val CLOUD_TITLE = "Mostrarle tu página a Claude"
     const val CLOUD_WHAT = "Cuaderno sube al Drive la página que estás mirando. En cualquier sesión de Claude (PC, tablet o celu) decís «mirá mi nota» y la ve."
-    const val CLOUD_WHEN = "Sube solo si la página cambió: al pasar de página, o 20 s después de dejar de escribir. Con la app cerrada, nada."
+    const val CLOUD_WHEN = "Sube sola si la página cambió: al pasar de página, o 20 s después de dejar de escribir. Tocando la nube, al instante. Con la app cerrada, nada."
     const val CLOUD_CONNECT = "Conectar con Google"
     const val CLOUD_WHICH = "Elegí la cuenta del cerebro. Cuaderno solo ve la carpeta que crea él."
     const val CLOUD_WHERE = "Drive › Cuaderno › ahora.png"
+    const val CLOUD_TAP = "Tocá la nube y la página sube al instante. Mantenela apretada para ver esta tarjeta."
     const val CLOUD_ACCOUNT = "Cuenta de Google"
     const val CLOUD_DISCONNECT = "Desconectar"
     const val CLOUD_CONNECT_FAILED = "No se pudo conectar con Google"

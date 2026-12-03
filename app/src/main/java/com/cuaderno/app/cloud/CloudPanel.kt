@@ -12,11 +12,14 @@ import com.juanma.kit.Icons
 import com.juanma.kit.Ui
 
 /**
- * The cloud in the top bar, coloured by [CloudNow.state], and the card it opens: connecting the
+ * The cloud in the top bar, coloured by [CloudNow.state]: tapped, the page goes up now; held (or
+ * while not connected or off), the card: connecting the
  * Google account, or the switch, when the page last went up and which account. "Hace 12 s" is
  * worked out when the card opens; nothing ticks to keep it fresh.
  */
-class CloudPanel(private val activity: Activity, private val cloud: CloudNow) {
+class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
+                 /** The page in view and its name, for a tap that sends it now. */
+                 private val current: () -> Pair<cuaderno.core.ShowRule.Shown, CloudNow.Label>? = { null }) {
     /** Over everything while the card is open; a tap outside the card closes it. */
     val layer: FrameLayout = FrameLayout(activity).apply {
         visibility = View.GONE
@@ -44,7 +47,10 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow) {
             Icons.drawable(glyph, color))).apply { setLayerInset(1, inset, inset, inset, inset) }
         layoutParams = LinearLayout.LayoutParams(dp(44f), dp(44f))
         contentDescription = Strings.CLOUD_TITLE
-        setOnClickListener { if (open) close() else show(this) }
+        // On: a tap sends the page now and the cloud shows it going up; held, the card.
+        // Off or not connected: a tap opens the card, to connect or turn it on.
+        setOnClickListener { if (open) close() else if (!current().let { cloud.sendNow(it?.first, it?.second ?: CloudNow.Label(null, "")) }) show(this) }
+        setOnLongClickListener { show(this); true }
         anchor = this
     }
 
@@ -88,6 +94,7 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow) {
             addView(Ui.text(activity, status(), 14f, Ui.TEXT).apply { setPadding(dp(8f), 0, 0, 0) })
         }, 14f)
         line(Ui.text(activity, Strings.CLOUD_WHERE, 13f, Ui.DIM), 6f)
+        line(Ui.text(activity, Strings.CLOUD_TAP, 13f, Ui.DIM), 6f)
         card.addView(View(activity).apply { setBackgroundColor(Ui.MUTED) },
             LinearLayout.LayoutParams(-1, dp(1f)).apply { topMargin = dp(14f) })
         line(Ui.row(activity).apply {
