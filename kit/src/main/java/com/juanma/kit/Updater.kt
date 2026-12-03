@@ -7,7 +7,6 @@ import android.net.Uri
 import android.provider.Settings
 import android.util.Log
 import androidx.core.content.FileProvider
-import org.json.JSONObject
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -16,7 +15,7 @@ import kotlin.concurrent.thread
 
 /**
  * Updates from GitHub Releases of a public repo ([repo] is "owner/name"), so
- * neither the release list nor the APK needs a token. A release is tagged
+ * neither the release page nor the APK needs a token. A release is tagged
  * v<N> where N is the versionCode (tools/release.sh); a tag above the
  * installed one is offered. Android never installs silently: the user
  * confirms, and it only accepts an APK signed with the same key as the
@@ -30,7 +29,12 @@ import kotlin.concurrent.thread
  * The app's manifest needs REQUEST_INSTALL_PACKAGES and a FileProvider with
  * authority "<applicationId>.fileprovider" exposing cache-path "update/".
  */
-class Updater(private val repo: String) {
+class Updater(
+    private val repo: String,
+    /** The APK attached to every release (tools/release.sh): "cuaderno.apk" for "owner/cuaderno". */
+    private val asset: String = repo.substringAfter('/') + ".apk",
+    private val site: String = "https://github.com",
+) {
     class Release(val version: Long, val apkUrl: String)
 
     sealed interface State {
@@ -53,23 +57,32 @@ class Updater(private val repo: String) {
     fun check(activity: Activity, onNewer: (Release) -> Unit) {
         val installed = installedVersion(activity)
         thread(name = "update-check") {
-            val release = try {
-                val conn = URL("https://api.github.com/repos/$repo/releases/latest").openConnection() as HttpURLConnection
-                conn.setRequestProperty("Accept", "application/vnd.github+json")
-                conn.setRequestProperty("User-Agent", "android-app")  // GitHub refuses requests without one
-                conn.connectTimeout = 10000
-                conn.readTimeout = 10000
-                try {
-                    if (conn.responseCode !in 200..299) null
-                    else parse(conn.inputStream.bufferedReader().use { it.readText() })
-                } finally {
-                    conn.disconnect()
-                }
-            } catch (e: Exception) {
-                null  // offline, or no release yet
-            }
+            val release = latest()
             if (release != null && release.version > installed) activity.runOnUiThread { onNewer(release) }
         }
+    }
+
+    /**
+     * The latest release, from the web page's redirect (`/releases/latest` → `/releases/tag/vN`),
+     * or null (offline, no release). Not GitHub's API: that allows 60 requests an hour to every
+     * device behind one home connection together, and once his apps had spent them it answered
+     * 403 and no update was ever offered (2026-12-02). Off the main thread.
+     */
+    fun latest(): Release? = try {
+        val conn = URL("$site/$repo/releases/latest").openConnection() as HttpURLConnection
+        try {
+            conn.instanceFollowRedirects = false
+            conn.requestMethod = "HEAD"
+            conn.setRequestProperty("User-Agent", "android-app")
+            conn.connectTimeout = 10000
+            conn.readTimeout = 10000
+            if (conn.responseCode !in 300..399) null
+            else fromTag(conn.getHeaderField("Location") ?: "", site, repo, asset)
+        } finally {
+            conn.disconnect()
+        }
+    } catch (e: Exception) {
+        null
     }
 
     fun isDownloading() = downloading
@@ -133,18 +146,10 @@ class Updater(private val repo: String) {
 
     companion object {
         /** Pure: what a "latest release" answer offers, or null. Tested without a device. */
-        fun parse(json: String): Release? {
-            val release = try { JSONObject(json) } catch (e: Exception) { return null }
-            val version = release.optString("tag_name").trimStart('v', 'V').toLongOrNull() ?: return null
-            val assets = release.optJSONArray("assets") ?: return null
-            for (i in 0 until assets.length()) {
-                val asset = assets.optJSONObject(i) ?: continue
-                val url = asset.optString("browser_download_url")
-                if (asset.optString("name").endsWith(".apk") && url.startsWith("https://")) {
-                    return Release(version, url)
-                }
-            }
-            return null
+        /** The release a `/releases/tag/v<N>` address names, with its APK's download address. */
+        fun fromTag(location: String, site: String, repo: String, asset: String): Release? {
+            val version = Regex("/releases/tag/[vV](\\d+)$").find(location)?.groupValues?.get(1)?.toLongOrNull() ?: return null
+            return Release(version, "$site/$repo/releases/download/v$version/$asset")
         }
 
         /**
