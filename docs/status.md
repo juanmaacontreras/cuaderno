@@ -1,8 +1,11 @@
 # Status
 
-Updated: 2026-12-02 (v59). Read with `CLAUDE.md` at the start of a session; update at the end.
+Updated: 2026-12-02 (v62). Read with `CLAUDE.md` at the start of a session; update at the end.
 
 ## Where it is
+
+**Phase 7 (Claude writes) designs approved; next: core (Claude's layer, format 5, reading a
+delivery), then drawing it, then fetching it with the read permission. Plan: decisions 2026-12-02.**
 
 **Phase 1 (write a page) built, waiting for his class-long trial. Phase 2 (notebooks) in
 built: library, pages panel, pulling for a new page, trash; waiting for his week of classes

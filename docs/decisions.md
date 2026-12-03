@@ -5,6 +5,18 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
 
 ## 2026-12-02
 
+- **Phase 7, first batch: Claude marks a page and puts a statement in the notebook** (his
+  choice from six ideas: margin corrections and the /clase statement as a new page). Designs
+  approved on 2026-12-02 (`ClaudeDesignTest`): Claude's things in Nord purple on a layer of its
+  own that eraser and lasso never touch, a notice when something arrives ("Ver"), hide or delete
+  them from the page menu, the statement as a new page with one grid square of margin (his own
+  habit) and the grid free below. He wants it real time both ways, without tapping the cloud:
+  the app looks when the notebook opens, on turning the page, and every 30 s while the pen is
+  still; faster after measuring the battery.
+- **The app will ask to read the Drive (`drive.readonly`, besides `drive.file`)**: with
+  `drive.file` alone it cannot see files the Claude connector writes, and the connector cannot
+  change the app's. He accepted it with the plan (2026-12-02). The app only looks inside
+  `Cuaderno/`; unverified-app limits to be checked when it is added.
 - **The ⋮ menu shows the installed version** ("Versión N · buscar actualización"); tapping it
   asks GitHub now and says "Estás al día" or shows the update button. He could not tell whether
   he was up to date when the button did not show.
