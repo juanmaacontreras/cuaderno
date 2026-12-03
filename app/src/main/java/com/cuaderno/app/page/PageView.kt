@@ -166,7 +166,11 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
                        val minX: Float, val maxX: Float, val minY: Float, val maxY: Float,
                        /** Resizing: the content's corner held, the one pulled (page points), the limits. */
                        val corner: Int, val ax: Float, val ay: Float, val cx: Float, val cy: Float,
-                       val minK: Float, val maxK: Float)
+                       val minK: Float, val maxK: Float,
+                       /** Where each page starts down the notebook and its size, to see where a drop lands. */
+                       val tops: List<Float>, val sizes: List<Pair<Float, Float>>,
+                       /** The content's bounds when lifted, page points. */
+                       val content: FloatArray)
     @Volatile private var lift: Lift? = null
     @Volatile private var liftX = 0f
     @Volatile private var liftY = 0f
@@ -954,7 +958,6 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
         val pages = document?.pages ?: return
         val page = pages.getOrNull(p.page) ?: return
         val c = content() ?: return
-        val pad = BOX_PAD
         val set = p.which.strokes.toHashSet()
         val pics = p.which.pictures.toHashSet()
         val without = pages.mapIndexed { i, pg ->
@@ -973,10 +976,13 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
         val maxK = minOf(
             if (w > 0f) (if (right) page.width - ax else ax) / w else Float.MAX_VALUE,
             if (h > 0f) (if (bottom) page.height - ay else ay) / h else Float.MAX_VALUE).coerceAtLeast(1f)
-        // The box stays on its sheet: ink pushed off the page would be there but never seen.
-        lift = Lift(p.page, Render.top(pages, p.page), taken(), takenPictures(), without,
-            minOf(0f, pad - c[0]), maxOf(0f, page.width - pad - c[2]), minOf(0f, pad - c[1]), maxOf(0f, page.height - pad - c[3]),
-            corner, ax, ay, cx, cy, minK, maxK)
+        // The ink may go right up to the sheet's edge (the box past it) and down or up to
+        // other pages; where it is dropped decides the page (Lasso.land, 2026-12-03).
+        val top = Render.top(pages, p.page)
+        val tops = pages.indices.map { Render.top(pages, it) }
+        lift = Lift(p.page, top, taken(), takenPictures(), without,
+            minOf(0f, -c[0]), maxOf(0f, page.width - c[2]), minOf(0f, -top - c[1]), maxOf(0f, Render.height(pages) - top - c[3]),
+            corner, ax, ay, cx, cy, minK, maxK, tops, pages.map { it.width to it.height }, c)
         actions.visibility = GONE
         redraw()
     }
@@ -998,6 +1004,20 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
         redraw()
     }
 
+    private val landingPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE }
+
+    /** While dragging toward another page, that sheet outlined: dropping there carries it over. */
+    private fun landingSheet(canvas: Canvas, l: Lift, color: Int) {
+        if (l.corner >= 0) return
+        val to = Lasso.land(l.tops, l.sizes, l.page, l.content, liftX, liftY).page
+        if (to == l.page) return
+        landingPaint.color = color
+        landingPaint.strokeWidth = 3f * resources.displayMetrics.density
+        val (w, h) = l.sizes[to]
+        val top = offsetY + l.tops[to] * scale
+        canvas.drawRect(offsetX, top, offsetX + w * scale, top + h * scale, landingPaint)
+    }
+
     /** Leaves the dragged strokes where they are now: one undo step. */
     private fun drop() {
         stopEdge()
@@ -1005,8 +1025,11 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
         val p = picked
         val dx = liftX; val dy = liftY; val k = liftK
         lift = null
+        val c = l.content
         if (p != null && l.corner < 0 && (dx != 0f || dy != 0f)) {
-            document?.move(l.page, p.which, dx, dy)
+            val land = Lasso.land(l.tops, l.sizes, l.page, c, dx, dy)
+            if (land.page == l.page) document?.move(l.page, p.which, land.dx, land.dy)
+            else document?.carry(l.page, p.which, land.page, land.dx, land.dy)?.let { picked = Picked(land.page, it, p.touch) }
             onChange?.invoke()
         }
         if (p != null && l.corner >= 0 && k != 1f) {
@@ -1372,8 +1395,7 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
             canvas.translate(x, y)
             canvas.scale(s, s)
             canvas.translate(0f, it.top)
-            val page = it.pages[it.page]
-            canvas.clipRect(0f, 0f, page.width, page.height)
+            // Not clipped to its page: it can be carried to another (see [drop]).
             canvas.translate(liftX, liftY)
             val k = liftK
             if (k != 1f) {
@@ -1388,7 +1410,10 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
             for (stroke in it.strokes) if (stroke.tool != Tool.HIGHLIGHTER) brush.render.stroke(canvas, stroke)
             canvas.restore()
         }
-        if (lifted != null) box(canvas, if (dark) Ui.ACCENT else Ui.ACCENT_DEEP, resources.displayMetrics.density, sceneBox)
+        if (lifted != null) {
+            landingSheet(canvas, lifted, if (dark) Ui.ACCENT else Ui.ACCENT_DEEP)
+            box(canvas, if (dark) Ui.ACCENT else Ui.ACCENT_DEEP, resources.displayMetrics.density, sceneBox)
+        }
         held?.let {
             canvas.save()
             canvas.translate(x, y)

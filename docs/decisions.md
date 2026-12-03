@@ -5,6 +5,15 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
 
 ## 2026-12-03
 
+- **The lasso carries across pages and lets the ink reach the sheet's edge** (origen: Juanma,
+  "me gustaría poder moverlo entre páginas" and the box hitting the edge before the ink did).
+  The limit is now the ink, not the selection box (which may go past the sheet); a drag goes
+  up and down the whole notebook, and on dropping it lands on the page under its middle
+  (`Lasso.land`), pushed whole onto that sheet if it crossed an edge; the other page is outlined
+  in the accent while held there (origen: Claude). Carried over is one undo step
+  (`Document.carry`); it goes on top of what that page has, like a paste. Resizing keeps its
+  limits. `LassoPagesTest`, `LassoViewTest` (three new), render `fase3-6-entre-paginas.png`.
+
 - **Visual refresh: proposal A, "Flotante"** (origen: Juanma, "el A creo que me copa", from three
   rendered proposals; `docs/design/refresco.html?v=A|B|C&s=write|lib`, A in
   `docs/design/refresco-a-*.png`). The sheet fills the screen; the tools float in a capsule on the

@@ -259,6 +259,40 @@ class LassoDesignTest {
         save(moved(), "fase3-3-mover-agrandar-color.png")
         save(paste(), "fase3-4-pegar.png")
         save(picture(), "fase3-5-imagen.png")
+        save(acrossPages(), "fase3-6-entre-paginas.png")
+    }
+
+    /**
+     * The real thing (2026-12-03): the sine taken and dragged down onto page 2 with the pen,
+     * that sheet outlined while it is held there.
+     */
+    private fun acrossPages(): View {
+        val s = screen()
+        val page = s.page
+        page.document!!.addPage()
+        page.rectangle = true
+        // A finger takes the view down to where page 1 ends.
+        fun finger(action: Int, x: Float, y: Float) {
+            val props = arrayOf(android.view.MotionEvent.PointerProperties().apply { id = 0; toolType = android.view.MotionEvent.TOOL_TYPE_FINGER })
+            val coords = arrayOf(android.view.MotionEvent.PointerCoords().apply { this.x = x; this.y = y; pressure = 0.7f })
+            val now = android.os.SystemClock.uptimeMillis()
+            val e = android.view.MotionEvent.obtain(now, now, action, 1, props, coords, 0, 0, 1f, 1f, 0, 0, 0, 0)
+            page.onTouchEvent(e); e.recycle()
+        }
+        val c = chosen(s).let { cuaderno.core.Lasso.bounds(it) }
+        val ys = s.y(c[1]); val ye = s.y(c[3])
+        page.penDown(s.x(c[0]) - 20f, ys - 20f)
+        page.penMove(s.x(c[2]) + 20f, ye + 20f)
+        page.penUp()
+        val shift = s.y(0f, 1) - 700f
+        finger(android.view.MotionEvent.ACTION_DOWN, 1500f, 1200f)
+        for (k in 1..20) finger(android.view.MotionEvent.ACTION_MOVE, 1500f, 1200f - shift * k / 20)
+        finger(android.view.MotionEvent.ACTION_UP, 1500f, 1200f - shift)
+        val grab = s.y((c[1] + c[3]) / 2)
+        val x = s.x((c[0] + c[2]) / 2)
+        page.penDown(x, grab)
+        for (k in 1..10) page.penMove(x, grab + (s.y(20f + (c[3] - c[1]) / 2, 1) - grab) * k / 10)
+        return s.activity.window.decorView
     }
 
     private fun layout(view: View) {

@@ -66,6 +66,30 @@ class Document(notebook: Notebook, private val paper: Paper = Paper.GRID) {
         edit(page, which, { it.moved(dx, dy) }) { it.moved(dx, dy) }
     }
 
+    /**
+     * Takes what is in [which] off [from] and puts it on [to], moved by [dx], [dy] in [to]'s
+     * points, over what is there. One undo step. Returns where it went on [to].
+     */
+    fun carry(from: Int, which: Selection, to: Int, dx: Float, dy: Float): Selection {
+        if (from == to) { move(from, which, dx, dy); return which }
+        val source = pages.getOrNull(from) ?: return Selection(emptyList())
+        val target = pages.getOrNull(to) ?: return Selection(emptyList())
+        if (which.isEmpty) return which
+        val set = which.strokes.toHashSet()
+        val pics = which.pictures.toHashSet()
+        val strokes = which.strokes.mapNotNull { source.strokes.getOrNull(it)?.moved(dx, dy) }
+        val pictures = which.pictures.mapNotNull { source.pictures.getOrNull(it)?.moved(dx, dy) }
+        change(pages.mapIndexed { i, p ->
+            when (i) {
+                from -> p.with(p.strokes.filterIndexed { k, _ -> k !in set }, p.pictures.filterIndexed { k, _ -> k !in pics })
+                to -> p.with(p.strokes + strokes, p.pictures + pictures)
+                else -> p
+            }
+        }, merge = false)
+        return Selection((target.strokes.size until target.strokes.size + strokes.size).toList(),
+            (target.pictures.size until target.pictures.size + pictures.size).toList())
+    }
+
     /** Makes the strokes of [page] at [which] [k] times as big around [ax], [ay]. Like [move]. */
     fun scale(page: Int, which: Collection<Int>, ax: Float, ay: Float, k: Float) = scale(page, Selection(which.toList()), ax, ay, k)
 

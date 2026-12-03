@@ -277,8 +277,60 @@ class LassoViewTest {
         view.penMove(-2000f, -2000f)
         view.penUp()
         val s = strokes(view)[0]
-        // The box keeps 8 points of room and the line is 1.1 wide: its left edge and top at 0.
-        assertEquals(8.55f, s.x(0), 0.01f); assertEquals(8.55f, s.y(0), 0.01f)
+        // The ink right up to the sheet's edge (the box may go past it): the line is 1.1 wide.
+        assertEquals(0.55f, s.x(0), 0.01f); assertEquals(0.55f, s.y(0), 0.01f)
+    }
+
+    @Test fun droppedOnTheNextPageItGoesThereAsOneUndo() {
+        val view = written()
+        view.document!!.addPage()
+        loop(view, 80f, 80f, 340f, 140f)
+        view.penDown(200f, 108f)
+        view.penMove(200f, 1000f)
+        view.penMove(200f, 1900f)                      // 896 points down: past the gap, on page 2
+        view.penUp()
+        val pages = view.document!!.pages
+        assertEquals("only the other line stays on page 1", 1, pages[0].strokes.size)
+        assertEquals(200f, pages[0].strokes[0].y(0), 0.01f)
+        assertEquals(1, pages[1].strokes.size)
+        assertEquals("in page 2's own points", 50f + 896f - 856f, pages[1].strokes[0].y(0), 0.01f)
+        view.document!!.undo()
+        assertEquals(2, view.document!!.pages[0].strokes.size)
+        assertTrue(view.document!!.pages[1].strokes.isEmpty())
+    }
+
+    @Test fun droppedAcrossTheGapItSettlesOnThePageUnderItsMiddle() {
+        val view = written()
+        view.document!!.addPage()
+        loop(view, 80f, 80f, 340f, 140f)
+        view.penDown(200f, 108f)
+        view.penMove(200f, 108f + 2 * 798f)            // its middle at 848, in the gap: still page 1
+        view.penUp()
+        val s = strokes(view)
+        assertEquals(2, s.size)
+        assertEquals("pushed back to touch the sheet's bottom", 842f - 0.55f, s.maxOf { it.y(0) }, 0.01f)
+    }
+
+    @Test fun whileDraggedTowardAnotherPageThatSheetIsOutlined() {
+        val view = page()
+        view.document!!.addPage()
+        // A finger takes the view down to where page 1 ends and page 2 starts.
+        touch(view, MotionEvent.ACTION_DOWN, 900f, 780f, MotionEvent.TOOL_TYPE_FINGER)
+        for (k in 1..12) touch(view, MotionEvent.ACTION_MOVE, 900f, 780f - k * 100f, MotionEvent.TOOL_TYPE_FINGER)
+        touch(view, MotionEvent.ACTION_UP, 900f, -420f, MotionEvent.TOOL_TYPE_FINGER)
+        val y0 = view.offsetY
+        val secondTop = y0 + 856f * 2f
+        assertTrue("page 2's top in view: $secondTop", secondTop in 300f..780f)
+        line(view, 108f, secondTop - 100f, 308f, secondTop - 100f)
+        view.lassoing = true
+        loop(view, 80f, secondTop - 130f, 340f, secondTop - 70f)
+        view.penDown(200f, secondTop - 100f)
+        view.penMove(200f, secondTop + 100f)           // its middle 50 points into page 2
+        val image = view.snapshot()
+        val edge = image.getPixel(900, secondTop.toInt())
+        assertTrue("page 2's top edge in the accent: ${Integer.toHexString(edge)}", Color.blue(edge) > 150 && Color.red(edge) < 150)
+        view.penUp()
+        assertEquals(1, view.document!!.pages[1].strokes.size)
     }
 
     @Test fun leavingTheLassoOrUndoingLetsGo() {

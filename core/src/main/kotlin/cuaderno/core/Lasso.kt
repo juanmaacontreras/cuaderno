@@ -104,4 +104,30 @@ object Lasso {
         }
         return floatArrayOf(l, t, r, b)
     }
+
+    /** Where a drag lands: the [page] and how far to move there, in that page's points. */
+    data class Landing(val page: Int, val dx: Float, val dy: Float)
+
+    /**
+     * Where content with bounds [b] (page [from]'s points) lands when dragged [dx], [dy]
+     * (2026-12-03, his ask: across pages and right up to the edge). [tops] are where each page
+     * starts down the notebook and [sizes] their width and height. The page is the one under
+     * the content's middle; there the ink is kept whole on the sheet, touching its edge at most
+     * (the selection box may go past it). Content bigger than the sheet keeps its top left on it.
+     */
+    fun land(tops: List<Float>, sizes: List<Pair<Float, Float>>, from: Int, b: FloatArray, dx: Float, dy: Float): Landing {
+        val middle = tops[from] + (b[1] + b[3]) / 2 + dy
+        var to = 0
+        for (i in tops.indices) if (middle >= tops[i]) to = i
+        // In the gap below a page, it still belongs to that page up to half the gap.
+        if (to + 1 < tops.size) {
+            val bottom = tops[to] + sizes[to].second
+            if (middle > bottom + (tops[to + 1] - bottom) / 2) to += 1
+        }
+        val (w, h) = sizes[to]
+        val shift = tops[from] - tops[to]
+        val x = (b[0] + dx).coerceIn(0f, maxOf(0f, w - (b[2] - b[0])))
+        val y = (b[1] + dy + shift).coerceIn(0f, maxOf(0f, h - (b[3] - b[1])))
+        return Landing(to, x - b[0], y - b[1])
+    }
 }

@@ -195,3 +195,63 @@ class PicturesTest {
         assertEquals(11f, doc.pages[0].pictures[0].x, 0.001f)
     }
 }
+
+/** Dragging across pages and up to the sheet's edge (2026-12-03). */
+class LassoPagesTest {
+    private fun line(x0: Float, y0: Float, x1: Float, y1: Float): Stroke {
+        val b = StrokeBuilder(Tool.PEN, -1, 2f)
+        for (i in 0..4) b.add(x0 + (x1 - x0) * i / 4, y0 + (y1 - y0) * i / 4, 0.4f, i * 5f)
+        return b.build()
+    }
+
+    private val bytes = ByteArray(32) { it.toByte() }
+    private fun picture(x: Float, y: Float) = Picture(Picture.nameFor(bytes, "jpg"), bytes, x, y, 100f, 50f)
+
+    // Two A4 pages, 14 points apart, as the app stacks them.
+    private val tops = listOf(0f, 856f)
+    private val sizes = listOf(595f to 842f, 595f to 842f)
+
+    @Test fun landingStaysOnThePageAndTheInkMayTouchItsEdge() {
+        val b = floatArrayOf(100f, 100f, 200f, 150f)
+        val l = Lasso.land(tops, sizes, 0, b, 1000f, -500f)
+        assertEquals(0, l.page)
+        assertEquals("the ink's right edge on the sheet's", 595f, b[2] + l.dx, 0.001f)
+        assertEquals("its top on the sheet's top", 0f, b[1] + l.dy, 0.001f)
+        val near = Lasso.land(tops, sizes, 0, b, 390f, 0f)
+        assertEquals("up to the edge, not a box's width before", 390f, near.dx, 0.001f)
+    }
+
+    @Test fun landingGoesToThePageUnderTheMiddle() {
+        val b = floatArrayOf(100f, 700f, 200f, 800f)
+        val down = Lasso.land(tops, sizes, 0, b, 0f, 200f)
+        assertEquals(1, down.page)
+        assertEquals("on the next page, in its own points", 44f, b[1] + down.dy, 0.001f)
+        val crossing = Lasso.land(tops, sizes, 0, b, 0f, 90f)
+        assertEquals("the middle still on the first page: pushed back onto it", 0, crossing.page)
+        assertEquals(842f, b[3] + crossing.dy, 0.001f)
+        val back = Lasso.land(tops, sizes, 1, floatArrayOf(100f, 10f, 200f, 60f), 0f, -300f)
+        assertEquals(0, back.page)
+        assertEquals(856f + 10f - 300f, 10f + back.dy, 0.001f)
+    }
+
+    @Test fun carryingToAnotherPageIsOneUndo() {
+        val doc = Document(Notebook("n", "t", "c", "m", emptyList()))
+        doc.addPage()
+        val a = line(100f, 100f, 200f, 100f); val b = line(100f, 300f, 200f, 300f)
+        val there = line(50f, 50f, 60f, 50f)
+        doc.add(0, a); doc.add(0, b); doc.add(1, there)
+        val pic = picture(10f, 10f)
+        doc.insert(0, pic)
+        val went = doc.carry(0, Selection(listOf(0), listOf(0)), 1, 5f, 20f)
+        assertEquals(listOf(b), doc.pages[0].strokes)
+        assertTrue(doc.pages[0].pictures.isEmpty())
+        assertEquals(Selection(listOf(1), listOf(0)), went)
+        assertEquals(105f, doc.pages[1].strokes[1].x(0), 0.001f)
+        assertEquals(120f, doc.pages[1].strokes[1].y(0), 0.001f)
+        assertEquals(15f, doc.pages[1].pictures[0].x, 0.001f)
+        doc.undo()
+        assertEquals(listOf(a, b), doc.pages[0].strokes)
+        assertEquals(listOf(there), doc.pages[1].strokes)
+        assertEquals(1, doc.pages[0].pictures.size)
+    }
+}
