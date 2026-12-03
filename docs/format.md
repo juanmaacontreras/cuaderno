@@ -106,9 +106,13 @@ and the lasso never touch it; the page menu hides it or deletes it.
 
 ## Claude's deliveries (phase 7)
 
-Claude does not edit notebook files: it leaves a delivery, a small JSON file, in the notebook's
-folder in the Drive, `Cuaderno/<subject>/<title>/claude/<id>.json` (with the statement's PNG
-beside it), and the app takes it in once:
+Claude does not edit notebook files: it leaves a delivery, a small JSON file, right in the
+notebook's folder in the Drive, `Cuaderno/<subject>/<title>/claude-<when>.json` (with the
+statement's PNG beside it, also named `claude-…`), and the app takes it in once. The Claude
+connector can add files to the app's folders but not change the app's files, and the app sees
+the connector's files only with the read permission (`drive.readonly`, asked apart:
+`GoogleAccess.forClaude`, `ClaudeInbox`). The backup ignores these files; Claude may trash its
+own old ones.
 
 ```json
 {"cuaderno": 1, "page": 7,
@@ -122,7 +126,7 @@ beside it), and the app takes it in once:
   the page starting 56 down, under the caption (`image: {"width", "top"}` if another). The app
   turns them into points: `x · page width / 1000`, `(y − 56) · page width / 1000`.
 - `page`: from 1, as the caption counts. Marks for a page that is not there are left out.
-- `statement`: `image`, a PNG in the same folder; it becomes a new page after page `after` (0:
+- `statement`: `image`, a PNG in the same folder, named `claude-….png`; it becomes a new page after page `after` (0:
   first; missing: after `page`, or at the end), with the paper and size of the page before it,
   the picture one grid square (14.17 pt) from the top and sides, its full width.
 - A delivery that cannot be used still counts as taken in, so it is not tried again.

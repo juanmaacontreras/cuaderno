@@ -38,6 +38,8 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
         isClickable = true
     }
     private var anchor: View? = null
+    /** Claude's deliveries (phase 7): its block, to allow reading the Drive. */
+    var inbox: ClaudeInbox? = null
 
     init {
         layer.addView(card, FrameLayout.LayoutParams(dp(360f), -2, Gravity.TOP or Gravity.START))
@@ -128,11 +130,29 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
             }
             rule()
         }
+        inbox?.let { box ->
+            line(Ui.row(activity).apply {
+                gravity = Gravity.CENTER_VERTICAL
+                addView(View(activity).apply {
+                    background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(com.cuaderno.app.page.Render.CLAUDE) }
+                }, LinearLayout.LayoutParams(dp(10f), dp(10f)))
+                addView(Ui.text(activity, Strings.CLAUDE_TITLE, 16f, Ui.BRIGHT, bold = true).apply { setPadding(dp(10f), 0, 0, 0) })
+            }, 16f)
+            if (box.allowed) {
+                line(Ui.text(activity, Strings.CLAUDE_ON, 14f, Ui.TEXT), 10f)
+            } else {
+                line(Ui.text(activity, Strings.CLAUDE_WHY, 14f, Ui.TEXT), 10f)
+                line(Ui.text(activity, Strings.CLAUDE_GOOGLE, 13f, Ui.DIM), 6f)
+                line(Ui.button(activity, Strings.CLAUDE_ALLOW, filled = true) { close(); box.allow(activity) }, 12f)
+            }
+            line(Ui.text(activity, Strings.CLAUDE_WHEN, 12f, Ui.DIM), 8f)
+            rule()
+        }
         line(Ui.row(activity).apply {
             addView(Ui.text(activity, cloud.account ?: Strings.CLOUD_ACCOUNT, 13f, Ui.DIM), LinearLayout.LayoutParams(0, -2, 1f))
             addView(Ui.text(activity, Strings.CLOUD_DISCONNECT, 13f, Ui.ACCENT).apply {
                 setPadding(dp(8f), dp(6f), 0, dp(6f))
-                setOnClickListener { cloud.disconnect(); backup?.forget(); fill() }
+                setOnClickListener { cloud.disconnect(); backup?.forget(); inbox?.forget(); fill() }
             })
         }, 12f)
     }

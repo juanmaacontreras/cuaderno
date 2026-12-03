@@ -102,6 +102,19 @@ class DriveBackup(
         return bytes
     }
 
+    // --- Claude's deliveries (phase 7) -----------------------------------------------------------
+
+    /**
+     * The files Claude left in notebook [id]'s folder, by name: `claude-*.json` deliveries and
+     * the pictures they name. Empty when the notebook has no folder (never backed up). Needs the
+     * read permission: with `drive.file` alone the connector's files are invisible.
+     */
+    fun deliveries(id: String): Map<String, String> {
+        val folder = marked(id)?.id ?: return emptyMap()
+        return list("${DriveHttp.literal(folder)} in parents and name contains 'claude-' and trashed = false")
+            .filter { it.first.name.startsWith(PREFIX) }.associate { it.first.name to it.first.id }
+    }
+
     /** Every file matching [query], all pages of the answer, with its `cuaderno` mark if any. */
     private fun list(query: String, withType: Boolean = false): List<Pair<Meta, String?>> {
         val out = ArrayList<Pair<Meta, String?>>()
@@ -183,6 +196,8 @@ class DriveBackup(
     companion object {
         const val MARK = "cuaderno"
         const val TRASH = "Papelera"
+        /** What every file Claude leaves in a notebook's folder is named with. */
+        const val PREFIX = "claude-"
         const val FOLDER_TYPE = DriveNow.FOLDER_TYPE
         private const val JSON = "application/json; charset=UTF-8"
     }
