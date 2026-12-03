@@ -326,6 +326,12 @@ class PagesPanel(
         option("dot", Strings.paperIs(name(sheet.paper))) { paperMenu(index) }
         if (sheet.favourite) option("star-off", Strings.UNSTAR) { document().favourite(index, false); done() }
         else option("star", Strings.STAR) { document().favourite(index, true); done() }
+        // Claude's layer on this page (phase 7): hide it or take it off; his ink is never touched.
+        if (sheet.claude.isNotEmpty()) {
+            if (sheet.claudeHidden) option("dot", Strings.CLAUDE_SHOW, tint = com.cuaderno.app.page.Render.CLAUDE) { document().hideClaude(index, false); done() }
+            else option("dot", Strings.CLAUDE_HIDE, tint = com.cuaderno.app.page.Render.CLAUDE) { document().hideClaude(index, true); done() }
+            option("delete", Strings.CLAUDE_DELETE, tint = com.cuaderno.app.page.Render.CLAUDE) { document().clearClaude(index); done() }
+        }
         // The only page stays: a notebook has at least one (the whole notebook goes from the library).
         if (document().pages.size > 1) option("delete", Strings.TO_TRASH, tint = Ui.RED) {
             closeMenu()

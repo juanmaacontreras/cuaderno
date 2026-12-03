@@ -4,8 +4,9 @@ Updated: 2026-12-02 (v62). Read with `CLAUDE.md` at the start of a session; upda
 
 ## Where it is
 
-**Phase 7 (Claude writes): part 1 built (core: Claude's layer, format 5, deliveries, `ClaudeTest`);
-next: drawing it (part 2), then fetching it with the read permission (part 3). Plan: decisions 2026-12-02.**
+**Phase 7 (Claude writes): parts 1 and 2 built (core: Claude's layer, format 5, deliveries, `ClaudeTest`;
+drawn in Nord purple by `Render`, notice with Ver/Deshacer, page menu hide/delete, `ClaudeLayerTest`);
+next: fetching deliveries from the Drive with the read permission (part 3). Plan: decisions 2026-12-02.**
 
 **Phase 1 (write a page) built, waiting for his class-long trial. Phase 2 (notebooks) in
 built: library, pages panel, pulling for a new page, trash; waiting for his week of classes

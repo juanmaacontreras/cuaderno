@@ -4,6 +4,7 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
 import com.juanma.kit.Ui
+import cuaderno.core.Mark
 import cuaderno.core.Page
 import cuaderno.core.Paper
 import cuaderno.core.Picture
@@ -93,7 +94,69 @@ class Render {
                 stroke(canvas, stroke)
             }
         }
+        // What Claude wrote, over everything of his, in its own colour (phase 7).
+        if (!page.claudeHidden && page.claude.isNotEmpty()) claude(canvas, page)
         canvas.restore()
+    }
+
+    private val mark = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
+        strokeWidth = CLAUDE_WIDTH
+    }
+    private val words = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        textSize = Mark.TEXT
+        typeface = android.graphics.Typeface.DEFAULT_BOLD
+    }
+    private val oval = android.graphics.RectF()
+
+    /** Claude's layer of [page]: checks, crosses, rings, boxes and short notes, in [CLAUDE]. */
+    fun claude(canvas: Canvas, page: Page) {
+        mark.color = CLAUDE; words.color = CLAUDE
+        for (m in page.claude) when (m.kind) {
+            Mark.Kind.CHECK -> {
+                val h = m.size / 2
+                val path = Path()
+                path.moveTo(m.x - h, m.y)
+                path.lineTo(m.x - h * 0.3f, m.y + h * 0.7f)
+                path.lineTo(m.x + h, m.y - h * 0.9f)
+                canvas.drawPath(path, mark)
+            }
+            Mark.Kind.CROSS -> {
+                val h = m.size * 0.4f
+                canvas.drawLine(m.x - h, m.y - h, m.x + h, m.y + h, mark)
+                canvas.drawLine(m.x + h, m.y - h, m.x - h, m.y + h, mark)
+            }
+            Mark.Kind.RING -> { oval.set(m.x, m.y, m.x + m.width, m.y + m.height); canvas.drawOval(oval, mark) }
+            Mark.Kind.BOX -> canvas.drawRoundRect(m.x, m.y, m.x + m.width, m.y + m.height, 3f, 3f, mark)
+            Mark.Kind.NOTE -> {
+                val lines = wrap(m.text, (page.width - m.x - 8f).coerceAtLeast(80f))
+                lines.forEachIndexed { i, line -> canvas.drawText(line, m.x, m.y + i * Mark.TEXT * 1.25f, words) }
+                if (m.toX != null && m.toY != null) arrow(canvas, m.x - 3f, m.y - Mark.TEXT * 0.35f, m.toX!!, m.toY!!)
+            }
+        }
+    }
+
+    /** A line from the note to what it is about, with a small head at that end. */
+    private fun arrow(canvas: Canvas, fromX: Float, fromY: Float, toX: Float, toY: Float) {
+        canvas.drawLine(fromX, fromY, toX, toY, mark)
+        val a = Math.atan2((toY - fromY).toDouble(), (toX - fromX).toDouble())
+        for (side in listOf(-0.5, 0.5)) {
+            canvas.drawLine(toX, toY, toX - 5f * Math.cos(a + side).toFloat(), toY - 5f * Math.sin(a + side).toFloat(), mark)
+        }
+    }
+
+    /** [text] broken at spaces into lines no wider than [width] points. */
+    private fun wrap(text: String, width: Float): List<String> {
+        val lines = ArrayList<String>()
+        var line = ""
+        for (word in text.split(' ')) {
+            val next = if (line.isEmpty()) word else "$line $word"
+            if (line.isNotEmpty() && words.measureText(next) > width) { lines.add(line); line = word } else line = next
+        }
+        if (line.isNotEmpty()) lines.add(line)
+        return lines
     }
 
     private fun paper(canvas: Canvas, page: Page) {
@@ -207,6 +270,10 @@ class Render {
         private const val MAX_IMAGES = 12
         /** 5 mm squares; 8 mm lines. */
         const val GRID = 14.17f
+        /** Claude's colour: Nord's purple, apart from the pen's colours (phase 7). */
+        const val CLAUDE = 0xFFB48EAD.toInt()
+        /** Claude's line, in points: a little over his pen's, so a mark reads as a correction. */
+        const val CLAUDE_WIDTH = 1.6f
         const val LINE = 22.68f
         const val PAPER_DARK = Ui.BG
         const val RULE_DARK = Ui.SURFACE

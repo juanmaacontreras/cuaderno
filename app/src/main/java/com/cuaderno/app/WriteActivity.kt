@@ -73,6 +73,12 @@ class WriteActivity : Activity() {
     lateinit var pages: PagesPanel
         private set
     private lateinit var notice: TextView
+    /** Something of Claude's just came in (phase 7): what, and a way to it or back. */
+    lateinit var claudeNotice: LinearLayout
+        private set
+    private lateinit var claudeText: TextView
+    private lateinit var claudeAction: TextView
+    private val hideClaudeNotice = Runnable { claudeNotice.visibility = View.GONE }
     private lateinit var updateButton: TextView
     private var update: Updater.Release? = null
     /** The page being viewed, kept in the Drive for Claude (phase 6). */
@@ -174,6 +180,21 @@ class WriteActivity : Activity() {
             visibility = View.GONE
         }
         updateButton = Ui.button(this, Strings.UPDATE, true) { installUpdate() }.apply { visibility = View.GONE }
+        claudeText = Ui.text(this, "", 15f, Ui.BRIGHT).apply { setPadding(Ui.dp(this@WriteActivity, 10f), 0, Ui.dp(this@WriteActivity, 18f), 0) }
+        claudeAction = Ui.text(this, "", 15f, Ui.ACCENT, bold = true)
+        claudeNotice = Ui.row(this).apply {
+            background = Ui.rounded(Ui.RAISED, 14f, this@WriteActivity)
+            elevation = Ui.dp(this@WriteActivity, 6f).toFloat()
+            setPadding(Ui.dp(this@WriteActivity, 16f), Ui.dp(this@WriteActivity, 12f), Ui.dp(this@WriteActivity, 16f), Ui.dp(this@WriteActivity, 12f))
+            addView(View(this@WriteActivity).apply {
+                background = android.graphics.drawable.GradientDrawable().apply {
+                    shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(com.cuaderno.app.page.Render.CLAUDE)
+                }
+            }, LinearLayout.LayoutParams(Ui.dp(this@WriteActivity, 10f), Ui.dp(this@WriteActivity, 10f)))
+            addView(claudeText)
+            addView(claudeAction)
+            visibility = View.GONE
+        }
 
         val m = Ui.dp(this, 10f)
         val area = FrameLayout(this).apply {
@@ -182,6 +203,9 @@ class WriteActivity : Activity() {
             addView(widthPanel, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.START).apply { setMargins(m, m, m, m) })
             addView(updateButton, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { setMargins(m, m, m, m) })
             addView(notice, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START).apply { setMargins(m, m, m, m) })
+            addView(claudeNotice, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
+                bottomMargin = Ui.dp(this@WriteActivity, 28f)
+            })
         }
         setContentView(FrameLayout(this).apply {
             addView(Ui.column(this@WriteActivity).apply {
@@ -518,6 +542,34 @@ class WriteActivity : Activity() {
             val ready = Pictures.prepare(this, uri)
             runOnUiThread { if (ready == null) toast(Strings.PICTURE_FAILED) else place(ready) }
         }
+    }
+
+    /**
+     * Claude's delivery [got] was just taken into the open notebook: the page redrawn, saved,
+     * and a notice for a few seconds. A statement offers "Deshacer" (only while nothing else
+     * changed, or undo would take his own writing back); marks offer "Ver", which goes to them.
+     */
+    fun received(got: cuaderno.core.Received) {
+        if (got.marked == null && got.added == null) { changed(); return }
+        changed()
+        val after = document.revision
+        if (got.added != null) {
+            claudeText.text = Strings.claudeAdded(got.added!! + 1)
+            claudeAction.text = Strings.CLAUDE_UNDO
+            claudeAction.setOnClickListener {
+                if (document.revision == after) { document.undo(); changed() }
+                claudeNotice.visibility = View.GONE
+            }
+            page.showPage(got.added!!)
+        } else {
+            val at = got.marked!!
+            claudeText.text = Strings.claudeMarked(at + 1, got.marks)
+            claudeAction.text = Strings.CLAUDE_SEE
+            claudeAction.setOnClickListener { page.showPage(at); claudeNotice.visibility = View.GONE }
+        }
+        claudeNotice.visibility = View.VISIBLE
+        claudeNotice.removeCallbacks(hideClaudeNotice)
+        claudeNotice.postDelayed(hideClaudeNotice, 10_000)
     }
 
     private fun showProblem(text: String?) {
