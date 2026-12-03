@@ -5,6 +5,13 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
 
 ## 2026-12-02
 
+- **The updater reads the release page's redirect, not GitHub's API** (found when Juanma saw no
+  update button): the API allows 60 anonymous requests an hour per home connection, shared by
+  every device and app there; spent (0 of 60 that night), it answered 403 and the app silently
+  offered nothing. `/releases/latest` redirects to `/releases/tag/vN` without that limit; the
+  APK is `/releases/download/vN/<repo>.apk`. Checked on the emulator against the real GitHub
+  with the API spent: the button appeared and v59 downloaded. Enlace and time-tracker have
+  their own copies of the old updater and the same problem (origin: Claude): not changed here.
 - **Spend as little as possible on what Claude reads, without losing a continued exercise**
   (Juanma: "optimicémoslo lo más posible, pero que estas situaciones no me arruinen"). Pictures
   stop below the last thing written and say "abajo, en blanco" (a PDF page whole); a tap on the

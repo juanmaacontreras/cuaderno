@@ -18,18 +18,49 @@ import java.nio.file.Files
 import kotlin.concurrent.thread
 
 class UpdaterTest {
-    @Test fun aReleaseWithAnApkIsOffered() {
-        val release = Updater.parse("""{"tag_name":"v12","assets":[
-            {"name":"notes.txt","browser_download_url":"https://example.com/notes.txt"},
-            {"name":"cuaderno.apk","browser_download_url":"https://example.com/cuaderno.apk"}]}""")!!
-        assertEquals(12L, release.version)
-        assertEquals("https://example.com/cuaderno.apk", release.apkUrl)
+    @Test fun theLatestTagNamesTheReleaseAndItsApk() {
+        val release = Updater.fromTag("https://github.com/juanmaacontreras/cuaderno/releases/tag/v59",
+            "https://github.com", "juanmaacontreras/cuaderno", "cuaderno.apk")!!
+        assertEquals(59L, release.version)
+        assertEquals("https://github.com/juanmaacontreras/cuaderno/releases/download/v59/cuaderno.apk", release.apkUrl)
     }
 
     @Test fun anythingElseIsNot() {
-        assertNull(Updater.parse("not json"))
-        assertNull(Updater.parse("""{"tag_name":"nightly","assets":[]}"""))
-        assertNull(Updater.parse("""{"tag_name":"v3","assets":[{"name":"a.apk","browser_download_url":"http://plain"}]}"""))
+        assertNull(Updater.fromTag("", "s", "o/r", "r.apk"))
+        assertNull("no release yet: the page itself", Updater.fromTag("https://github.com/o/r/releases", "s", "o/r", "r.apk"))
+        assertNull(Updater.fromTag("https://github.com/o/r/releases/tag/nightly", "s", "o/r", "r.apk"))
+    }
+
+    /** A site on this machine answering `/releases/latest` with [status] and [location]. */
+    private fun site(status: Int, location: String?): Pair<ServerSocket, String> {
+        val server = ServerSocket(0, 50, InetAddress.getLoopbackAddress())
+        thread(isDaemon = true) {
+            while (!server.isClosed) {
+                val socket = try { server.accept() } catch (e: Exception) { break }
+                socket.use {
+                    val input = it.getInputStream().bufferedReader()
+                    while (input.readLine()?.isNotEmpty() == true) {}
+                    val head = "HTTP/1.1 $status X\r\n" + (location?.let { l -> "Location: $l\r\n" } ?: "") +
+                        "Content-Length: 0\r\nConnection: close\r\n\r\n"
+                    it.getOutputStream().write(head.toByteArray()); it.getOutputStream().flush()
+                }
+            }
+        }
+        return server to "http://127.0.0.1:${server.localPort}"
+    }
+
+    @Test fun itReadsTheRedirectWithoutFollowingIt() {
+        val (server, base) = site(302, "https://github.com/o/cuaderno/releases/tag/v60")
+        server.use {
+            val release = Updater("o/cuaderno", site = base).latest()!!
+            assertEquals(60L, release.version)
+            assertEquals("$base/o/cuaderno/releases/download/v60/cuaderno.apk", release.apkUrl)
+        }
+    }
+
+    @Test fun aRefusalOffersNothing() {
+        val (server, base) = site(403, null)
+        server.use { assertNull(Updater("o/cuaderno", site = base).latest()) }
     }
 }
 
