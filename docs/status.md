@@ -1,6 +1,6 @@
 # Status
 
-Updated: 2026-12-04 (v80). Read with `CLAUDE.md` at the start of a session; update at the end.
+Updated: 2026-12-04 (v84). Read with `CLAUDE.md` at the start of a session; update at the end.
 
 ## Where it is
 
@@ -247,7 +247,7 @@ points, shared by screen and PDF), `Store`,
   `npm run e2e`, `LiveTest`, `ClaudeLiveTest`, `LiveScreenTest`, `tools/live-check.sh` (~180 ms a
   page, 25 KB). Polished after his test (decisions 2026-12-04, last entry): linked, the tablet
   stops uploading `ahora.png` and the card drops "Mostrarle tu página"; the cloud shows the
-  connector's state (green, yellow without a line, grey connecting). First release cut by the
+  connector's state (green, yellow without a line, grey connecting): v84, the first release cut by the
   GitHub "Release" workflow since its secrets were set.
 - **Phase 6 slice 2, the backup: built, all 3 PRs merged (v58). Phase 6 is built**; it is
   done when he passes its test on the tablet (criterion in `docs/plan.md`).
