@@ -22,6 +22,15 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
   the Claude app, and that Claude sees an image a tool returns; if not, fall back to A. Needs a
   free Cloudflare account and a sign-in for the connector (they are his notes). Starts in plan
   mode with designs, like every phase.
+- **B must cost no more than pasting a picture in the chat** (origen: Juanma, "quiero que gaste
+  muy pocos tokens", no 5 minutes where 5 seconds would do). How (origen: Claude): one call
+  answers "mirá mi nota" (the picture and its one-line header, ~1-2 s), instead of today's
+  search, metadata and download through the Drive; few tools with short descriptions; writing
+  carries its rules in the tool, not in a `LEEME-claude.md` read every time (~1,000 tokens);
+  the picture stays at today's size or smaller (1000 px wide, cut below the ink, ~1,900 tokens
+  for a full A4) and can be only the part written last; a tablet that does not answer in ~5 s
+  fails at once ("la tablet no está conectada"), never a wait. No Claude watching on a loop.
+  Measured in the first proof against the Drive way and a pasted screenshot.
 
 ## 2026-12-03
 
