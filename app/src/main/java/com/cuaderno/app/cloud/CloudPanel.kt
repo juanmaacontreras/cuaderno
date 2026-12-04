@@ -80,6 +80,7 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
             topMargin = at[1] - base[1] + from.height + dp(4f)
         }
         layer.visibility = View.VISIBLE
+        Ui.reveal(card, 4f)
         layer.requestLayout()
     }
 

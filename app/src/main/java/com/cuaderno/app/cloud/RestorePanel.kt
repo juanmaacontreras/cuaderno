@@ -8,7 +8,6 @@ import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import android.widget.Toast
 import com.cuaderno.app.Strings
 import com.juanma.kit.Icons
 import com.juanma.kit.Ui
@@ -60,7 +59,8 @@ class RestorePanel(
 
     fun show() {
         found = null; problem = null
-        layer.visibility = View.VISIBLE
+        Ui.reveal(layer, 0f)
+        Ui.reveal(panel)
         fill()
         load()
     }
@@ -78,7 +78,7 @@ class RestorePanel(
         }) {
             busy = false
             if (problem == null) {
-                Toast.makeText(activity, Strings.restored(items.size, items.singleOrNull()?.title), Toast.LENGTH_LONG).show()
+                Ui.say(activity, Strings.restored(items.size, items.singleOrNull()?.title))
                 onRestored()
             }
             fill()

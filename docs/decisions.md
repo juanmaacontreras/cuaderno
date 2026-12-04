@@ -5,6 +5,17 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
 
 ## 2026-12-03
 
+- **Last polish; the look is closed for a good while** (origen: Juanma, "que quede lo más estético
+  y profesional posible así no tocamos la estética hasta dentro de un buen tiempo y puedo avanzar
+  con la fase 7"; he likes minimal, modern, professional). What it brings (origen: Claude):
+  - Panels, menus, dialogs and the update pill appear with a short fade and rise (170 ms,
+    `Ui.reveal`); closing stays instant. Off in tests and when Android's animations are off.
+  - A soft light under the finger on tools, chips, menu lines, subjects and covers (`Ui.press`).
+  - The ⋯ menu is the app's own floating menu (`Ui.menu`, `Ui.menuItem`, also the page menu's),
+    not Android's popup. Messages float in a Nord pill (`Ui.say`) instead of Android's toast.
+  - Left out on purpose: dimming the top chips while writing. Moving views as the pen lands
+    could add delay to the stroke, and writing comes first.
+
 - **The desk is Nord, and dotted** (origen: Juanma, "lo noto muy negro, puede ser que no es nord?"
   and "quiero los puntos de fondo que propusiste"). `Ui.DESK` was an invented #22262E, darker than
   any Nord tone; it is now Nord's own background (`BG`, #2E3440), with a dot of Nord's muted grey

@@ -6,7 +6,6 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowPopupMenu
 
 /** The ⋮ menu says which version is installed, so he never has to guess whether he is up to date. */
 @RunWith(RobolectricTestRunner::class)
@@ -16,9 +15,22 @@ class MenuVersionTest {
         WriteActivity.lowLatency = false
         val screen = Robolectric.buildActivity(WriteActivity::class.java).setup().get()
         find(screen.window.decorView, Strings.MORE)!!.performClick()
-        val menu = ShadowPopupMenu.getLatestPopupMenu().menu
-        val titles = (0 until menu.size()).map { menu.getItem(it).title.toString() }
+        val titles = texts(screen.window.decorView)
         assertTrue(titles.toString(), titles.any { it.startsWith("Versión ") && it.endsWith("buscar actualización") })
+    }
+
+    /** Messages come in the app's own floating pill, not Android's toast. */
+    @Test fun aMessageFloatsInTheAppsOwnPill() {
+        WriteActivity.lowLatency = false
+        val screen = Robolectric.buildActivity(WriteActivity::class.java).setup().get()
+        com.juanma.kit.Ui.say(screen, "Nada para pegar")
+        assertTrue(texts(screen.window.decorView).contains("Nada para pegar"))
+    }
+
+    private fun texts(view: android.view.View): List<String> = when (view) {
+        is android.widget.TextView -> listOf(view.text.toString())
+        is android.view.ViewGroup -> (0 until view.childCount).flatMap { texts(view.getChildAt(it)) }
+        else -> emptyList()
     }
 
     private fun find(view: android.view.View, text: String): android.view.View? {

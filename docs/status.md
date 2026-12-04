@@ -6,7 +6,7 @@ Updated: 2026-12-03 (v62). Read with `CLAUDE.md` at the start of a session; upda
 
 **Visual refresh, proposal A "Flotante" (decisions 2026-12-03), in steps: 1 kit (Inter, Material
 Symbols Rounded, `Ui.float`/`floatingColumn`/`chip`/`divider`, glow on the tool in use) built; 2 the writing screen (floating capsule and chips) built, emulator-checked (v72); 3 the library and 4 panels
-and cards built (refresh done; desk Nord and dotted at his ask; his tablet look pending).** The lasso carries a
+and cards built (refresh done and polished: motion, press light, own ⋯ menu and messages; the look is closed for a while, next is phase 7).** The lasso carries a
 selection to another page and lets the ink touch the sheet's edge (decisions 2026-12-03): tested; emulator (PC, 2026-12-03): a line
 held at the bottom edge took the view to page 2, that sheet outlined, dropped there and still taken. Not on the tablet. Phase 7 waits on his tablet test.
 

@@ -61,11 +61,7 @@ class PagesPanel(
         setPadding(dp(18f), 0, dp(18f), dp(18f))
     }
     private val scroll = ScrollView(activity).apply { isVerticalScrollBarEnabled = false; addView(list) }
-    private val menu = Ui.column(activity).apply {
-        Ui.float(this, 16f, solid = true)
-        setPadding(dp(6f), dp(6f), dp(6f), dp(6f))
-        isClickable = true
-    }
+    private val menu = Ui.menu(activity)
 
     private val worker = Executors.newSingleThreadExecutor { Thread(it, "cuaderno-thumbnails") }
     private val workerRender = Render()  // only ever used on the worker
@@ -107,7 +103,7 @@ class PagesPanel(
     fun toggle() = if (open) close() else show()
 
     fun show() {
-        view.visibility = View.VISIBLE
+        Ui.reveal(view)
         refresh()
         scrollTo(page.currentPage)
     }
@@ -313,6 +309,7 @@ class PagesPanel(
             topMargin = top
         }
         menuLayer.visibility = View.VISIBLE
+        Ui.reveal(menu, 4f)
         menuLayer.requestLayout()
     }
 
@@ -349,14 +346,7 @@ class PagesPanel(
     }
 
     private fun option(glyph: String, label: String, bold: Boolean = false, tint: Int = Ui.TEXT, onClick: () -> Unit) {
-        val line = Ui.row(activity).apply {
-            setPadding(dp(14f), dp(12f), dp(22f), dp(12f))
-            setOnClickListener { onClick() }
-        }
-        line.addView(View(activity).apply { if (glyph.isNotEmpty()) background = Icons.drawable(glyph, tint) },
-            LinearLayout.LayoutParams(dp(20f), dp(20f)))
-        line.addView(Ui.text(activity, label, 15f, tint, bold = bold).apply { setPadding(dp(14f), 0, 0, 0) })
-        menu.addView(line)
+        menu.addView(Ui.menuItem(activity, glyph, label, tint, bold, onClick))
     }
 
     private fun name(paper: Paper) = when (paper) {

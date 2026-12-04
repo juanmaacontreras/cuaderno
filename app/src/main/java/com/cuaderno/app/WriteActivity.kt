@@ -9,9 +9,7 @@ import android.view.Gravity
 import android.view.View
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-import android.widget.PopupMenu
 import android.widget.TextView
-import android.widget.Toast
 import androidx.core.content.FileProvider
 import com.cuaderno.app.page.Clipboard
 import com.cuaderno.app.page.PageView
@@ -208,10 +206,7 @@ class WriteActivity : Activity() {
             setPadding(pad, pad, pad, pad)
             visibility = View.GONE
         }
-        updateButton = Ui.button(this, Strings.UPDATE, true) { installUpdate() }.apply {
-            visibility = View.GONE
-            elevation = Ui.dp(this@WriteActivity, 10f).toFloat()
-        }
+        updateButton = Ui.pill(this, Strings.UPDATE, true) { installUpdate() }.apply { visibility = View.GONE }
         claudeText = Ui.text(this, "", 15f, Ui.BRIGHT).apply { setPadding(Ui.dp(this@WriteActivity, 10f), 0, Ui.dp(this@WriteActivity, 18f), 0) }
         claudeAction = Ui.text(this, "", 15f, Ui.ACCENT, bold = true)
         claudeNotice = Ui.row(this).apply {
@@ -254,8 +249,10 @@ class WriteActivity : Activity() {
                 bottomMargin = Ui.dp(this@WriteActivity, 28f)
             })
         }
+        moreLayer = FrameLayout(this).apply { visibility = View.GONE; setOnClickListener { closeMore() } }
         setContentView(FrameLayout(this).apply {
             addView(area, FrameLayout.LayoutParams(-1, -1))
+            addView(moreLayer, FrameLayout.LayoutParams(-1, -1))
             // A page's menu, over everything (bar included) so a tap anywhere else closes it.
             addView(pages.menuLayer, FrameLayout.LayoutParams(-1, -1))
             addView(cloudPanel.layer, FrameLayout.LayoutParams(-1, -1))
@@ -312,7 +309,7 @@ class WriteActivity : Activity() {
     private fun offer(release: Updater.Release) {
         update = release
         if (!updater.isDownloading()) updateButton.text = updateLabel(release)
-        updateButton.visibility = View.VISIBLE
+        if (updateButton.visibility != View.VISIBLE) Ui.reveal(updateButton)
     }
 
     /** The menu's version line, tapped: asks GitHub now and says what it found. */
@@ -370,7 +367,7 @@ class WriteActivity : Activity() {
             bar.addView(Ui.tool(this, icon, on = inUse) {
                 if (inUse) {
                     // Tapping the tool in use opens its widths, as in Samsung Notes.
-                    widthPanel.visibility = if (widthPanel.visibility == View.VISIBLE) View.GONE else View.VISIBLE
+                    if (widthPanel.visibility == View.VISIBLE) widthPanel.visibility = View.GONE else Ui.reveal(widthPanel, 0f)
                 } else {
                     use(tool)
                     widthPanel.visibility = View.GONE
@@ -502,7 +499,9 @@ class WriteActivity : Activity() {
 
     @Deprecated("Still the simplest way back on every Android it runs on")
     override fun onBackPressed() {
-        if (restorePanel.open) {
+        if (moreLayer.visibility == View.VISIBLE) {
+            closeMore()
+        } else if (restorePanel.open) {
             restorePanel.close()
         } else if (pages.open) {
             pages.close()
@@ -515,27 +514,37 @@ class WriteActivity : Activity() {
     }
 
 
+    /** Over everything while the ⋯ menu is open; a tap outside it closes it. */
+    private lateinit var moreLayer: FrameLayout
+
+    /** The ⋯ menu, in the app's own look: what is rarely needed (recording, fluency, the version). */
     private fun menu(anchor: View) {
-        val popup = PopupMenu(this, anchor)
-        popup.menu.add(0, 2, 2, if (recorder.recording) Strings.RECORD_STOP else Strings.RECORD)
-        popup.menu.add(0, 4, 3, if (page.onFluency != null) Strings.FLUENCY_STOP else Strings.FLUENCY)
-        // Which version this is, and a way to look for a newer one without waiting.
-        popup.menu.add(0, 6, 4, Strings.version(updater.installedVersion(this)))
-        popup.setOnMenuItemClickListener { item ->
-            when (item.itemId) {
-                2 -> if (recorder.recording) stopRecording() else recorder.begin()
-                6 -> checkNow()
-                4 -> if (page.onFluency != null) {
-                    page.onFluency = null
-                    showProblem(null)
-                } else {
-                    page.onFluency = { frames, worst, hz -> showProblem(Strings.fluency(frames, worst, hz)) }
-                }
-            }
-            true
+        val box = Ui.menu(this)
+        fun item(label: String, action: () -> Unit) = box.addView(Ui.menuItem(this, null, label) { closeMore(); action() })
+        item(if (recorder.recording) Strings.RECORD_STOP else Strings.RECORD) {
+            if (recorder.recording) stopRecording() else recorder.begin()
         }
-        popup.show()
+        item(if (page.onFluency != null) Strings.FLUENCY_STOP else Strings.FLUENCY) {
+            if (page.onFluency != null) {
+                page.onFluency = null
+                showProblem(null)
+            } else {
+                page.onFluency = { frames, worst, hz -> showProblem(Strings.fluency(frames, worst, hz)) }
+            }
+        }
+        // Which version this is, and a way to look for a newer one without waiting.
+        item(Strings.version(updater.installedVersion(this))) { checkNow() }
+        // Under the actions, its right edge lined up with theirs.
+        val edge = Ui.dp(this, EDGE)
+        moreLayer.removeAllViews()
+        moreLayer.addView(box, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply {
+            setMargins(0, (actionsChip.bottom.takeIf { it > 0 } ?: (edge + Ui.dp(this@WriteActivity, 44f))) + Ui.dp(this@WriteActivity, 6f), edge, 0)
+        })
+        moreLayer.visibility = View.VISIBLE
+        Ui.reveal(box, 4f)
     }
+
+    private fun closeMore() { moreLayer.visibility = View.GONE }
 
     /**
      * The gallery: Android's photo picker where there is one (13 and later: photos and
@@ -621,7 +630,7 @@ class WriteActivity : Activity() {
             claudeAction.text = Strings.CLAUDE_SEE
             claudeAction.setOnClickListener { page.showPage(at); claudeNotice.visibility = View.GONE }
         }
-        claudeNotice.visibility = View.VISIBLE
+        Ui.reveal(claudeNotice)
         claudeNotice.removeCallbacks(hideClaudeNotice)
         claudeNotice.postDelayed(hideClaudeNotice, 10_000)
     }
@@ -693,7 +702,7 @@ class WriteActivity : Activity() {
     private fun updateLabel(release: Updater.Release) =
         (if (updater.isDownloaded(this, release)) Strings.UPDATE_INSTALL else Strings.UPDATE) + " · v" + release.version
 
-    private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_LONG).show()
+    private fun toast(text: String) = Ui.say(this, text)
 
     companion object {
         /** Room between the floating tools and the screen's edge, and the capsule's width (dp). */

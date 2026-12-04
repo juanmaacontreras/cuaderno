@@ -167,6 +167,7 @@ object Ui {
                 outlineAmbientShadowColor = ACCENT
             }
             layoutParams = LinearLayout.LayoutParams(dp(context, 44f), dp(context, 44f))
+            press(this, 14f)
             setOnClickListener { onClick() }
         }
 
@@ -198,6 +199,7 @@ object Ui {
     /** A floating pill 44dp high, for what sits along the top over the page. */
     fun chip(context: Context) = row(context).apply {
         float(this, 22f)
+        press(this, 22f)
         minimumHeight = dp(context, 44f)
         val pad = dp(context, 4f)
         setPadding(pad, pad, pad, pad)
@@ -252,6 +254,74 @@ object Ui {
         android.graphics.drawable.BitmapDrawable(context.resources, deskTile(context)).apply {
             setTileModeXY(android.graphics.Shader.TileMode.REPEAT, android.graphics.Shader.TileMode.REPEAT)
         }
+
+    /**
+     * Whether the screen moves: not under Robolectric (a test's still frame would catch a panel
+     * half-way in) and not when animations are turned off in Android's settings.
+     */
+    val motion: Boolean
+        get() = android.os.Build.FINGERPRINT != "robolectric" && android.animation.ValueAnimator.areAnimatorsEnabled()
+
+    /**
+     * Shows [view] with a short fade, rising [riseDp] into place: panels and menus appear, they
+     * do not jump. Only on opening (closing stays instant), and never for views placed by
+     * translation. Nothing runs while the pen writes.
+     */
+    fun reveal(view: View, riseDp: Float = 8f) {
+        view.visibility = View.VISIBLE
+        view.animate().cancel()
+        if (!motion) { view.alpha = 1f; view.translationY = 0f; return }
+        view.alpha = 0f
+        view.translationY = dp(view.context, riseDp).toFloat()
+        view.animate().alpha(1f).translationY(0f).setDuration(170)
+            .setInterpolator(android.view.animation.DecelerateInterpolator()).start()
+    }
+
+    /** A soft light under the finger on [view] while pressed, [radiusDp] round. */
+    fun press(view: View, radiusDp: Float) {
+        view.foreground = RippleDrawable(ColorStateList.valueOf(0x26ECEFF4), null,
+            rounded(0xFFFFFFFF.toInt(), radiusDp, view.context))
+    }
+
+    /** A floating menu: a solid card of [menuItem]s. */
+    fun menu(context: Context) = column(context).apply {
+        float(this, 16f, solid = true)
+        val pad = dp(context, 6f)
+        setPadding(pad, pad, pad, pad)
+        isClickable = true
+    }
+
+    /** One line of a [menu]: an icon from [Icons] (none when null), its words, in [tint]. */
+    fun menuItem(context: Context, glyph: String?, label: String, tint: Int = TEXT, bold: Boolean = false,
+                 onClick: () -> Unit): View = row(context).apply {
+        setPadding(dp(context, 14f), dp(context, 12f), dp(context, 22f), dp(context, 12f))
+        press(this, 12f)
+        setOnClickListener { onClick() }
+        if (glyph != null) {
+            addView(View(context).apply { if (glyph.isNotEmpty()) background = Icons.drawable(glyph, tint) },
+                LinearLayout.LayoutParams(dp(context, 20f), dp(context, 20f)).apply { marginEnd = dp(context, 14f) })
+        }
+        addView(text(context, label, 15f, tint, bold = bold))
+    }
+
+    /**
+     * A short message in a floating pill at the bottom of [activity]'s screen, gone after a few
+     * seconds: the app's own, in its look, instead of Android's grey toast.
+     */
+    fun say(activity: android.app.Activity, message: String) {
+        val root = activity.findViewById<android.widget.FrameLayout>(android.R.id.content) ?: return
+        val pill = text(activity, message, 15f, BRIGHT).apply {
+            float(this, 22f, solid = true)
+            gravity = Gravity.CENTER
+            setPadding(dp(activity, 20f), dp(activity, 12f), dp(activity, 20f), dp(activity, 12f))
+        }
+        root.addView(pill, android.widget.FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
+            bottomMargin = dp(activity, 32f)
+            marginStart = dp(activity, 24f); marginEnd = dp(activity, 24f)
+        })
+        reveal(pill)
+        pill.postDelayed({ root.removeView(pill) }, 3500)
+    }
 
     /** A faint line between groups in a floating column. */
     fun divider(context: Context) = View(context).apply {
