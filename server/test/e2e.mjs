@@ -39,8 +39,9 @@ function tabletSocket(token, got = []) {
       if (e.data === "pong") return got.push("pong");
       const m = JSON.parse(e.data);
       got.push(m);
-      if (m.t === "ver") ws.send(JSON.stringify({ id: m.id, texto: `Circuitos · Teoría · pág. ${m.pagina ?? 4} · ${m.zona}`, png: "iVBORw0KGgo=" }));
-      if (m.t === "escribir") ws.send(JSON.stringify({ id: m.id, texto: `Marcado en la pág. ${m.entrega.page}` }));
+      if (m.t === "ver") ws.send(JSON.stringify({ id: m.id, texto: `Circuitos · Teoría · pág. ${m.pagina ?? 4} · ${m.zona}`, png: "iVBORw0KGgo=", cuaderno: "nb-circuitos" }));
+      if (m.t === "escribir" && m.entrega.notebook === "nb-otro") ws.send(JSON.stringify({ id: m.id, texto: "Ese cuaderno no está abierto", espera: true }));
+      else if (m.t === "escribir") ws.send(JSON.stringify({ id: m.id, texto: `Marcado en la pág. ${m.entrega.page}` }));
     };
   });
 }
@@ -72,10 +73,16 @@ try {
 
   step("queued");
   // Linking: a wrong code, then the right one, which works once.
-  const code = (await tool("vincular_tablet")).content[0].text.match(/\d{6}/)[0];
+  const linkText = (await tool("vincular_tablet")).content[0].text;
+  const page = linkText.match(/https?:\/\/\S+\/vincular\/(\d{6})/);
+  assert.ok(page, linkText);
+  const code = page[1];
+  const html = await (await fetch(page[0])).text();
+  assert.match(html, new RegExp(`intent://vincular\\?servidor=${encodeURIComponent(BASE).replace(/[.]/g, "\\.")}&codigo=${code}`), "the page hands server and code to the app");
   const link = (c) => fetch(`${BASE}/vincular`, { method: "POST", body: JSON.stringify({ codigo: c }) });
   assert.equal((await link(code === "000000" ? "000001" : "000000")).status, 403);
   const token = (await (await link(code)).json()).token;
+  assert.ok(token, "opening the page did not spend the code");
   assert.equal((await link(code)).status, 403, "a code works once");
   await assert.rejects(tabletSocket("no-es-el-token-de-la-tablet"), "an unknown tablet is refused");
 
@@ -101,6 +108,7 @@ try {
   r = await tool("escribir", { pagina: 5, marcas: [{ kind: "ring", x: 1, y: 2, width: 30, height: 10 }] });
   const writeMs = performance.now() - t0;
   assert.equal(r.content[0].text, "Marcado en la pág. 5");
+  assert.equal(got.at(-1).entrega.notebook, "nb-circuitos", "a delivery names the notebook last seen");
 
   step("live calls");
   // The keep-alive.

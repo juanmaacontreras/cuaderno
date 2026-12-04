@@ -19,10 +19,16 @@ claude.ai / Claude app / Claude Code ──MCP──▶ Worker ──WebSocket�
     dialog; accepted as `Authorization: Bearer …`, bare `Authorization` or `X-Api-Key`.
   - `GET /tableta`: the tablet's WebSocket, with its token as `Authorization: Bearer …`.
   - `POST /vincular`: `{"codigo": "123456"}` → `{"token": "…"}`.
-- **The app** (not built yet; designs `docs/design/conector-*.png`): opens the socket while a
-  notebook is open and in front, closes it when leaving; answers `ver` with the page drawn
-  (`NowImage`, the same picture and caption as `ahora.png`) and `escribir` through
-  `Document.receive`, the way a Drive delivery comes in today.
+  - `GET /vincular/<code>`: the page Claude's link opens on the tablet, a button into the app
+    (`cuaderno://vincular?servidor=…&codigo=…`). Opening it spends nothing: the app trades the code.
+- **The app**: `cloud/ClaudeLive.kt` (OkHttp's WebSocket: open while a notebook is in front,
+  closed on pause, a "ping" a minute, reconnecting after 2, 5, 15, 30, then 60 s;
+  `Live.retryAfter`), `LinkActivity` (the link), `WriteActivity.answerClaude`: `ver` drawn
+  behind the pen (`NowImage.shot`, the same picture as `ahora.png`; `zona: ultimo` from
+  `Reading.recent`), `escribir` through `Document.receive`, only into the notebook it names.
+  The messages are `core`'s `Live`. While live, `ahora.png` is not uploaded (`CloudNow.paused`);
+  when the socket is down it is, as before. Screens: `docs/design/conector-real-*.png`
+  (`LiveScreenTest`); the mock-ups before them, `conector-{mirando,tarjeta,vincular}.png`.
 
 ## Tools (what Claude sees)
 
@@ -33,7 +39,7 @@ for all three; `mcp.test.js` fails if the list grows past 3,200 characters).
 |---|---|---|
 | `ver_pagina` | `pagina` (another of the open notebook; default the open one), `zona` (`pagina` or `ultimo`: only what was written last) | the caption and the PNG, one call |
 | `escribir` | `pagina`, `marcas` (the marks of a delivery, `docs/format.md`), `imagen` (`{width, top}` when `ver_pagina` gave one) | the tablet's words ("Marcado en la pág. 7") |
-| `vincular_tablet` | a 6-digit code for linking | the code |
+| `vincular_tablet` | a link for the tablet (a 6-digit code inside) | the link |
 
 Statements (a new page with a picture) still go through the Drive (`docs/claude-escribe.md`):
 sending a picture through a tool call would make Claude write it out in base64, which costs
@@ -45,8 +51,11 @@ JSON text frames.
 
 - server → tablet: `{"t": "ver", "id", "pagina": n|null, "zona": "pagina"|"ultimo"}`,
   `{"t": "escribir", "id", "entrega": {…a delivery, format.md…}}`.
-- tablet → server: `{"id", "texto", "png"?}` (base64 PNG) or `{"id", "error"}`. Every
-  message with an id also confirms a delivery with that id.
+- tablet → server: `{"id", "texto", "png"?, "cuaderno"?}` (base64 PNG; the notebook's id) or
+  `{"id", "error"}`. Every message with an id also confirms a delivery with that id, except
+  `{"id", "texto", "espera": true}`: a delivery for a notebook that is not open, kept queued.
+- A page's answer names its notebook; the next delivery carries it (`entrega.notebook`), so
+  marks never land in another notebook.
 - `"ping"` → `"pong"`, every 60 s from the tablet while open, answered by Cloudflare without
   waking the object (`setWebSocketAutoResponse`).
 - The tablet answers within 8 s or Claude is told "no contestó"; with no socket Claude is told
@@ -58,9 +67,9 @@ JSON text frames.
 
 - `CONECTOR_KEY`: made by Juanma (a password manager's long random password), kept as a
   repository secret (the workflow puts it in the Worker) and in claude.ai. Never in git or Drive.
-- The tablet never sees that key. Claude's `vincular_tablet` makes a 6-digit code (10 min, 5
-  wrong tries kill it); the tablet trades it once for a 256-bit token it keeps; the server keeps
-  only its SHA-256.
+- The tablet never sees that key. Claude's `vincular_tablet` gives a link with a 6-digit code
+  (10 min, 5 wrong tries kill it); tapped on the tablet, the app trades it once for a 256-bit
+  token it keeps; the server keeps only its SHA-256. A 401 on connecting forgets the token.
 
 ## Cost, measured
 
@@ -70,8 +79,9 @@ JSON text frames.
   screenshot (1000 px wide, cut below the ink: ~1,900 for a full A4, less for half);
   `zona: ultimo` costs a fraction. One tool call instead of the Drive's search and download.
   The tools' descriptions, ~580 tokens a turn in claude.ai; in Claude Code they load on use.
-- **Time:** relay on this machine (`npm run e2e`, `wrangler dev`): ~10 ms per call. Real:
-  network both ways plus the tablet drawing the page; to measure in the first real test.
+- **Time:** relay on this machine (`npm run e2e`, `wrangler dev`): ~10 ms per call. The app
+  against that server (`tools/live-check.sh`, Robolectric drawing included): ~180 ms for a page,
+  a 25 KB picture. Real: plus the network both ways; to measure in the first real test.
 - **Battery:** one open socket and a ping a minute while a notebook is open, instead of today's
   look at the Drive every 30 s and an upload after every pause. To measure after a class.
 
@@ -80,6 +90,8 @@ JSON text frames.
 ```bash
 cd server && npm ci && npm test      # tools, deliveries, linking (node:test)
 npm run e2e                          # the real runtime (workerd) with a stand-in tablet
+gradle test                          # LiveTest (core), ClaudeLiveTest (the screen, a stand-in server)
+tools/live-check.sh                  # the real app against the real server, here
 ```
 
 Both run in "Check" on every push; "Connector" publishes `server/` from main once the
@@ -98,5 +110,8 @@ Cloudflare secrets exist.
 4. **claude.ai** → Settings → Connectors → Add custom connector: name `Cuaderno`, that
    address, sign-in **API key** with the key from step 2 (or Request headers →
    `authorization` → the key).
-5. **Tablet** (once the app part is out): hold the cloud → Conectar con Claude; in any chat,
-   «vinculá mi tablet» → type the code.
+5. **Tablet:** in a chat with Claude on the tablet, «vinculá mi tablet» → tap the link →
+   "Abrir en Cuaderno". The cloud turns green.
+6. **His claude.ai preferences:** the Cuaderno lines become one: «mirá mi nota» = `ver_pagina`
+   of the Cuaderno connector (zona «ultimo» for a step); with no tablet connected, the Drive's
+   `Cuaderno/ahora.png`.

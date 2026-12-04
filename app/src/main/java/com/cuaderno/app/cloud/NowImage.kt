@@ -33,20 +33,31 @@ object NowImage {
      * every pixel it reads, and blank paper tells it nothing. When something is left out the
      * caption says the rest is blank, so the picture is not taken for one cut short.
      */
-    fun png(page: Page, caption: String): ByteArray {
+    fun png(page: Page, caption: String): ByteArray = shot(page, caption).png
+
+    /** A picture and where the page starts in it, in its pixels (Claude's marks are measured from there). */
+    class Shot(val png: ByteArray, val top: Int)
+
+    /**
+     * Like [png], starting [from] points down the page ([Reading.recent], the connector's "lo
+     * último"): the strip pays for itself, and [Shot.top] (above the picture's top when cut,
+     * so negative) tells Claude's marks where the page is.
+     */
+    fun shot(page: Page, caption: String, from: Float = 0f): Shot {
         val sheet = Thumbnail.draw(page, WIDTH, false, 1f)
         val cut = Reading.cut(page)
         val keep = if (cut) (sheet.height * Reading.bottom(page) / page.height).toInt().coerceIn(1, sheet.height) else sheet.height
-        val image = Bitmap.createBitmap(WIDTH, keep + HEAD, Bitmap.Config.ARGB_8888)
+        val start = (sheet.height * from / page.height).toInt().coerceIn(0, (keep - 1).coerceAtLeast(0))
+        val image = Bitmap.createBitmap(WIDTH, keep - start + HEAD, Bitmap.Config.ARGB_8888)
         val c = Canvas(image)
         c.drawColor(0xFFFFFFFF.toInt())
         val label = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF2E3440.toInt(); textSize = 24f }
         c.drawText(if (cut) "$caption · $BLANK" else caption, 24f, 36f, label)
-        c.drawBitmap(sheet, android.graphics.Rect(0, 0, WIDTH, keep), android.graphics.Rect(0, HEAD, WIDTH, HEAD + keep), null)
+        c.drawBitmap(sheet, android.graphics.Rect(0, start, WIDTH, keep), android.graphics.Rect(0, HEAD, WIDTH, HEAD + keep - start), null)
         sheet.recycle()
         val out = ByteArrayOutputStream()
         image.compress(Bitmap.CompressFormat.PNG, 100, out)
         image.recycle()
-        return out.toByteArray()
+        return Shot(out.toByteArray(), HEAD - start)
     }
 }

@@ -39,6 +39,10 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
     private var anchor: View? = null
     /** Claude's deliveries (phase 7): its block, to allow reading the Drive. */
     var inbox: ClaudeInbox? = null
+    /** Claude, live (the connector): its block on top, and the cloud's look while connected. */
+    var live: ClaudeLive? = null
+    /** Claude just looked: the cloud glows purple. */
+    var looking: () -> Boolean = { false }
 
     init {
         layer.addView(card, FrameLayout.LayoutParams(dp(360f), -2, Gravity.TOP or Gravity.START))
@@ -48,9 +52,20 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
 
     /** The top bar's button for the state now. */
     fun button(): View = View(activity).apply {
-        val (glyph, color) = look(cloud.state)
+        val liveNow = live?.state == ClaudeLive.State.LIVE
+        val glowing = looking()
+        val (glyph, color) = when {
+            glowing -> "cloud" to com.cuaderno.app.page.Render.CLAUDE
+            liveNow -> "cloud-done" to Ui.GREEN
+            else -> look(cloud.state)
+        }
         val inset = dp(11f)
-        background = LayerDrawable(arrayOf(if (open) Ui.rounded(Ui.RAISED, 12f, activity) else GradientDrawable(),
+        val under = when {
+            glowing -> Ui.rounded((com.cuaderno.app.page.Render.CLAUDE and 0x00FFFFFF) or 0x33000000, 12f, activity)
+            open -> Ui.rounded(Ui.RAISED, 12f, activity)
+            else -> GradientDrawable()
+        }
+        background = LayerDrawable(arrayOf(under,
             Icons.drawable(glyph, color))).apply { setLayerInset(1, inset, inset, inset, inset) }
         layoutParams = LinearLayout.LayoutParams(dp(44f), dp(44f))
         contentDescription = Strings.CLOUD_TITLE
@@ -59,6 +74,8 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
         setOnClickListener {
             when {
                 open -> close()
+                // Live, Claude sees the page as it is: nothing to send, the tap shows the card.
+                liveNow -> show(this)
                 current().let { cloud.sendNow(it?.first, it?.second ?: CloudNow.Label(null, "")) } -> onSent()
                 else -> show(this)
             }
@@ -91,6 +108,7 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
 
     private fun fill() {
         card.removeAllViews()
+        live?.let { liveBlock(it); rule(); card.addView(View(activity), LinearLayout.LayoutParams(-1, dp(4f))) }
         if (!cloud.connected) {
             card.addView(Ui.text(activity, Strings.CLOUD_TITLE, 17f, Ui.BRIGHT, bold = true))
             line(Ui.text(activity, Strings.CLOUD_WHAT, 14f, Ui.TEXT))
@@ -108,8 +126,11 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
             addView(View(activity).apply { background = Icons.drawable(glyph, color) }, LinearLayout.LayoutParams(dp(18f), dp(18f)))
             addView(Ui.text(activity, status(), 14f, Ui.TEXT).apply { setPadding(dp(8f), 0, 0, 0) })
         }, 14f)
-        line(Ui.text(activity, Strings.CLOUD_WHERE, 13f, Ui.DIM), 6f)
-        line(Ui.text(activity, Strings.CLOUD_TAP, 13f, Ui.DIM), 6f)
+        // Live, Claude sees the page itself: where it goes up and the tap no longer matter.
+        if (!cloud.paused()) {
+            line(Ui.text(activity, Strings.CLOUD_WHERE, 13f, Ui.DIM), 6f)
+            line(Ui.text(activity, Strings.CLOUD_TAP, 13f, Ui.DIM), 6f)
+        }
         rule()
         backup?.let { b ->
             line(Ui.row(activity).apply {
@@ -157,12 +178,58 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
         }, 12f)
     }
 
+    /** Claude, live: how to link, or the connection and its switch (docs/design/conector-*.png). */
+    private fun liveBlock(l: ClaudeLive) {
+        val dot = { color: Int -> View(activity).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(color) } } }
+        val head = Ui.row(activity).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            addView(dot(com.cuaderno.app.page.Render.CLAUDE), LinearLayout.LayoutParams(dp(10f), dp(10f)))
+            addView(Ui.text(activity, if (l.linked) Strings.LIVE_TITLE else Strings.LIVE_CONNECT_TITLE, 17f, Ui.BRIGHT, bold = true).apply { setPadding(dp(10f), 0, 0, 0) })
+        }
+        card.addView(head)
+        if (!l.linked) {
+            line(Ui.text(activity, Strings.LIVE_HOW, 14f, Ui.TEXT))
+            line(Ui.text(activity, Strings.LIVE_BEFORE, 13f, Ui.DIM), 6f)
+            return
+        }
+        val (word, color) = when (l.state) {
+            ClaudeLive.State.LIVE -> Strings.LIVE_ON to Ui.GREEN
+            ClaudeLive.State.OFFLINE -> Strings.LIVE_OFFLINE to Ui.YELLOW
+            else -> Strings.LIVE_CONNECTING to Ui.DIM
+        }
+        line(Ui.row(activity).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            background = Ui.rounded(Ui.BG, 14f, activity)
+            setPadding(dp(14f), dp(10f), dp(14f), dp(10f))
+            addView(dot(color), LinearLayout.LayoutParams(dp(10f), dp(10f)))
+            addView(Ui.column(activity).apply {
+                setPadding(dp(12f), 0, 0, 0)
+                addView(Ui.text(activity, word, 14f, Ui.BRIGHT, bold = true))
+                if (l.state == ClaudeLive.State.LIVE) addView(Ui.text(activity, Strings.LIVE_ON_ABOUT, 13f, Ui.DIM))
+            })
+        }, 14f)
+        line(Ui.text(activity, Strings.LIVE_USE, 13f, Ui.DIM))
+        line(Ui.row(activity).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            addView(Ui.text(activity, Strings.LIVE_SHOW_LOOKS, 14f, Ui.TEXT), LinearLayout.LayoutParams(0, -2, 1f))
+            addView(switch(l.showLooks, Strings.LIVE_SHOW_LOOKS).apply { setOnClickListener { l.showLooks = !l.showLooks; fill() } })
+        }, 12f)
+        line(Ui.row(activity).apply {
+            gravity = Gravity.CENTER_VERTICAL
+            addView(Ui.text(activity, Strings.liveLinkedAt((System.currentTimeMillis() - l.linkedAt) / 1000), 13f, Ui.DIM), LinearLayout.LayoutParams(0, -2, 1f))
+            addView(Ui.text(activity, Strings.LIVE_UNLINK, 13f, Ui.ACCENT).apply {
+                setPadding(dp(8f), dp(6f), 0, dp(6f))
+                setOnClickListener { l.unlink(); fill() }
+            })
+        }, 10f)
+    }
+
     private fun status(): String = when (cloud.state) {
         CloudNow.State.OFF -> Strings.CLOUD_OFF
         CloudNow.State.UPLOADING -> Strings.CLOUD_UPLOADING
         CloudNow.State.OFFLINE -> Strings.CLOUD_OFFLINE
         CloudNow.State.WAITING -> Strings.CLOUD_WAITING
-        CloudNow.State.DONE -> if (cloud.sentAt == 0L) Strings.CLOUD_NONE_YET
+        CloudNow.State.DONE -> if (cloud.paused()) Strings.LIVE_DRIVE_PAUSED else if (cloud.sentAt == 0L) Strings.CLOUD_NONE_YET
             else Strings.cloudSent((System.currentTimeMillis() - cloud.sentAt) / 1000, cloud.sentPage + 1)
     }
 

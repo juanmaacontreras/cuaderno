@@ -11,7 +11,7 @@ function tablet(answer = { texto: "Circuitos · Teoría · pág. 4 de 6 · 10:31
     sent,
     ask: async (m) => (sent.push(m), answer),
     deliver: async (d) => (sent.push(d), answer),
-    pairingCode: async () => "123456",
+    pairingCode: async () => ({ code: "123456", link: "https://x.workers.dev/vincular/123456" }),
   };
 }
 
@@ -90,9 +90,9 @@ test("escribir refuses marks the app could not draw", async () => {
   }
 });
 
-test("vincular_tablet gives the code", async () => {
+test("vincular_tablet gives the link", async () => {
   const { json } = await handle(rpc("tools/call", { name: "vincular_tablet", arguments: {} }), tablet());
-  assert.match(json.result.content[0].text, /123456/);
+  assert.match(json.result.content[0].text, /https:\/\/x\.workers\.dev\/vincular\/123456/);
 });
 
 test("garbage, unknown methods and batches", async () => {

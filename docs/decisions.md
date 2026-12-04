@@ -32,6 +32,23 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
   fails at once ("la tablet no está conectada"), never a wait. No Claude watching on a loop.
   Measured in the first proof against the Drive way and a pasted screenshot.
 
+- **The app part of the connector, built** (origen: Juanma, "te doy el ok de todo, tenés riendas
+  libres"; the details are Claude's). Changes from the designs, found building it:
+  - **Linking is a link, not six boxes:** typing a code would still leave the tablet without the
+    server's address (his own `workers.dev` name, not something for the public repo or the APK).
+    Claude's `vincular_tablet` gives a link; tapped on the tablet it opens a page with "Abrir en
+    Cuaderno", and the app links by itself. Nothing to type. The page spends nothing: a link
+    preview cannot use the code up.
+  - **Marks never land in the wrong notebook:** the page's answer names its notebook; a later
+    delivery carries it, and one for a notebook not open waits on the server until it opens.
+  - **The Drive's `ahora.png` stays as the fallback:** not uploaded while live; uploaded as
+    before when the socket is down (the app away, no internet, not linked). Removing it waits
+    for the connector working everywhere he uses Claude (the PC's `mirar-nota` reads the file).
+  - "Claude miró la pág. N" is the app's own message pill at the bottom, the cloud purple for 2 s.
+  - OkHttp for the socket (reconnecting and pinging right is not worth hand-writing).
+  - `tools/live-check.sh`: the real app (Robolectric) against the real server (`wrangler dev`):
+    link, page, marks. Seen failing when the answer's picture key is broken.
+
 - **The connector, designed and its server built** (origen: Juanma, "exprimirle el jugo lo más
   posible", "proponé cosas que no se me hayan ocurrido"; the design is Claude's, his OK pending on
   the app's screens). Whole design: `docs/conector.md`; screens `docs/design/conector-*.png`.

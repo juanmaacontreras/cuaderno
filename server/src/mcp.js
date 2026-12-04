@@ -61,7 +61,7 @@ export const TOOLS = [
   },
   {
     name: "vincular_tablet",
-    description: "Un código de 6 dígitos para vincular la tablet (Cuaderno › nube › Conectar con Claude). Solo si él lo pide.",
+    description: "Un enlace para vincular la tablet con Cuaderno, que él toca desde la tablet. Solo si él lo pide.",
     inputSchema: { type: "object", properties: {}, additionalProperties: false },
   },
 ];
@@ -71,7 +71,7 @@ export const TOOLS = [
  * - `ask(message)` → `{texto, png?}` answered, `{error}` refused, `{offline: true}` no tablet,
  *   `{late: true}` no answer in time.
  * - `deliver(delivery)` → like ask, but a delivery that does not get through stays queued.
- * - `pairingCode()` → a fresh 6-digit code.
+ * - `pairingCode()` → `{code, link}`: a fresh 6-digit code and the page that hands it to the app.
  */
 export async function handle(body, tablet) {
   let parsed;
@@ -133,8 +133,8 @@ async function call(id, params, tablet) {
       return ok(id, written(answer));
     }
     case "vincular_tablet": {
-      const code = await tablet.pairingCode();
-      return ok(id, text(`Código: ${code}. En la tablet: mantener la nube › Conectar con Claude › escribirlo. Vale 10 minutos.`));
+      const { link } = await tablet.pairingCode();
+      return ok(id, text(`Que lo toque desde la tablet: ${link} (vale 10 minutos, una vez). Si chatea desde otro aparato, que lo abra en el navegador de la tablet.`));
     }
     default:
       return rpcError(id, -32602, `No existe la herramienta: ${params.name}`);

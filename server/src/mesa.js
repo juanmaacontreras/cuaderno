@@ -5,7 +5,10 @@
 //
 // Tablet protocol (JSON text frames; docs/conector.md):
 //   server → tablet  {t: "ver", id, pagina, zona} | {t: "escribir", id, entrega}
-//   tablet → server  {id, texto, png?} answered | {id, error} refused
+//   tablet → server  {id, texto, png?, cuaderno?} answered | {id, error} refused |
+//                    {id, texto, espera: true} a delivery for a notebook not open: kept queued
+//   A page's answer names its notebook (`cuaderno`, the notebook's id); the next delivery
+//   carries it (`entrega.notebook`), so marks never land in another notebook.
 //   "ping" → "pong", every minute from the tablet, to keep the connection alive.
 
 import { DurableObject } from "cloudflare:workers";
@@ -25,6 +28,7 @@ export class Mesa extends DurableObject {
   async fetch(request) {
     const path = new URL(request.url).pathname;
     if (path === "/mcp") {
+      this.origin = new URL(request.url).origin;
       const { status, json } = await handle(await request.text(), this);
       return json === undefined ? new Response(null, { status }) : Response.json(json, { status });
     }
@@ -71,7 +75,8 @@ export class Mesa extends DurableObject {
       return;
     }
     if (typeof m?.id !== "string") return;
-    await this.ctx.storage.delete("cola:" + m.id);
+    if (!m.espera) await this.ctx.storage.delete("cola:" + m.id);
+    if (typeof m.cuaderno === "string") await this.ctx.storage.put("cuaderno", m.cuaderno);
     const waiting = this.pending.get(m.id);
     if (waiting) {
       this.pending.delete(m.id);
@@ -108,11 +113,14 @@ export class Mesa extends DurableObject {
   }
 
   async deliver(delivery) {
+    const notebook = await this.ctx.storage.get("cuaderno");
+    if (notebook) delivery.notebook = notebook;
     await this.ctx.storage.put("cola:" + delivery.id, delivery);
     return this.ask({ t: "escribir", entrega: delivery }, delivery.id);
   }
 
-  pairingCode() {
-    return this.vinculo.code();
+  async pairingCode() {
+    const code = await this.vinculo.code();
+    return { code, link: `${this.origin}/vincular/${code}` };
   }
 }

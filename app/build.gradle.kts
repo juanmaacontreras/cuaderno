@@ -79,7 +79,12 @@ dependencies {
     // the tablet's own Google sign-in. Only the authorization part of Play services.
     implementation("com.google.android.gms:play-services-auth:21.3.0")
 
+    // Claude, live (docs/conector.md): the connector's WebSocket. OkHttp, Apache 2.0: a socket
+    // that reconnects and pings right is not worth writing by hand.
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+
     testImplementation("junit:junit:4.13.2")
+    testImplementation("com.squareup.okhttp3:mockwebserver:4.12.0")
     // Draws the real screens to PNG without a device (tools/screens.sh).
     testImplementation("org.robolectric:robolectric:4.14.1")
 }
@@ -87,5 +92,7 @@ dependencies {
 // tools/screens.sh says where the PNGs go; without it ScreensTest skips itself.
 tasks.withType<Test> {
     systemProperty("cuaderno.screens", System.getenv("CUADERNO_SCREENS") ?: "")
-    outputs.upToDateWhen { System.getenv("CUADERNO_SCREENS").isNullOrEmpty() }
+    // tools/live-check.sh: the connector running here, "url|key" (LiveServerTest).
+    systemProperty("cuaderno.live", System.getenv("CUADERNO_LIVE") ?: "")
+    outputs.upToDateWhen { System.getenv("CUADERNO_SCREENS").isNullOrEmpty() && System.getenv("CUADERNO_LIVE").isNullOrEmpty() }
 }

@@ -28,6 +28,8 @@ class CloudNow(
     /** What the picture is named by: subject, notebook, page. */
     class Label(val subject: String?, val title: String)
 
+    /** Claude sees the page live (the connector): nothing goes up while this says so. */
+    var paused: () -> Boolean = { false }
     /** Called on the main thread whenever [state] may have changed. */
     var onState: () -> Unit = {}
     /** Just connected: the backup can start too. */
@@ -57,19 +59,19 @@ class CloudNow(
         else -> State.DONE
     }
 
-    private val tick = Runnable { rule.due(clock())?.let { upload(it) } }
+    private val tick = Runnable { if (!paused()) rule.due(clock())?.let { upload(it) } }
 
     // --- what happens on the page ----------------------------------------------------------
 
     fun changed(now: ShowRule.Shown, name: Label) {
         inView = now; label = name
-        if (!on) return
+        if (!on || paused()) return
         rule.changed(now, clock()); schedule()
     }
 
     fun turned(now: ShowRule.Shown, name: Label) {
         inView = now; label = name
-        if (!on) return
+        if (!on || paused()) return
         rule.turned(now, clock()); schedule()
     }
 
@@ -95,7 +97,7 @@ class CloudNow(
     /** Leaving the notebook or the app: what is pending goes now. */
     fun leaving() {
         main.removeCallbacks(tick)
-        if (on) rule.leaving()?.let { upload(it) }
+        if (on && !paused()) rule.leaving()?.let { upload(it) }
         onState()
     }
 
