@@ -154,6 +154,7 @@ class LibraryActivity : Activity() {
         val row = Ui.row(this).apply {
             setPadding(dp(14f), dp(11f), dp(14f), dp(11f))
             if (on) background = Ui.rounded(Ui.RAISED, 14f, this@LibraryActivity)
+            Ui.press(this, 14f)
             setOnClickListener { onClick() }
         }
         when {
@@ -268,10 +269,11 @@ class LibraryActivity : Activity() {
     private fun danger(label: String, onClick: () -> Unit) =
         Ui.button(this, label, filled = false, onClick = onClick).apply { setTextColor(Ui.RED) }
 
-    private fun toast(text: String) = android.widget.Toast.makeText(this, text, android.widget.Toast.LENGTH_LONG).show()
+    private fun toast(text: String) = Ui.say(this, text)
 
     private fun cover(entry: Library.Entry, color: Int): View {
         val card = Ui.column(this).apply {
+            Ui.press(this, 14f)
             setOnClickListener { open(entry.file) }
             setOnLongClickListener { edit(entry); true }
         }
@@ -466,6 +468,8 @@ class LibraryActivity : Activity() {
         }
         dialog = layer
         root.addView(layer, FrameLayout.LayoutParams(-1, -1))
+        Ui.reveal(layer, 0f)
+        Ui.reveal(card)
     }
 
     fun close() {
@@ -502,7 +506,7 @@ class LibraryActivity : Activity() {
                 refresh()
             } catch (e: Exception) {
                 close()
-                android.widget.Toast.makeText(this, Strings.EDIT_FAILED, android.widget.Toast.LENGTH_LONG).show()
+                toast(Strings.EDIT_FAILED)
             }
         }
         present(form.card, 600f)
