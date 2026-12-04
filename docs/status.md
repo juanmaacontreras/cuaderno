@@ -234,8 +234,11 @@ points, shared by screen and PDF), `Store`,
   link; Claude saw his open page through the connector from the Claude app (his report, "lo
   ve") and from a Claude Code cloud session (`ver_pagina`, `zona: ultimo`: "Sistemas de
   Comunicaciones · Fase 3 · pág. 1 de 1 · vie 4/12 18:05", a statement picture, ~1000x680 px,
-  ~900 tokens; a page with no strokes comes whole). Not yet tried: `escribir` on the tablet,
-  the purple glow, battery after a class, his preferences line.
+  ~900 tokens; a page with no strokes comes whole). `escribir` too: on his tablet Claude looked
+  and marked "sin problemas" (his report, 2026-12-04). His claude.ai preferences now send «mirá
+  mi nota» to the connector, the Drive as the fallback. Not yet seen: the purple glow, `zona:
+  ultimo` on handwriting, a delivery queued while the app is closed, battery after a class. Then:
+  removing `ahora.png` once it works everywhere he uses Claude.
 - **The connector (decisions 2026-12-04, `docs/conector.md`): published 2026-12-04.** The app
   with it is v80 (cut with `tools/release.sh` on the PC). The server is on Cloudflare Workers
   ("Connector" workflow, Publish ran): checked from the PC, the root answers
