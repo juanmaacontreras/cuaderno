@@ -237,9 +237,10 @@ points, shared by screen and PDF), `Store`,
   ~900 tokens; a page with no strokes comes whole). `escribir` too: on his tablet Claude looked
   and marked "sin problemas" (his report, 2026-12-04). His claude.ai preferences now send «mirá
   mi nota» to the connector, the Drive as the fallback. Not yet seen: the purple glow, `zona:
-  ultimo` on handwriting, a delivery queued while the app is closed, battery after a class. Then:
-  removing `ahora.png`'s code once it works everywhere he uses Claude (his PC's `mirar-nota`
-  skill and the study repo's `/clase` still read it: their update is a prompt for his PC).
+  ultimo` on handwriting, a delivery queued while the app is closed, battery after a class: all
+  seen in normal use, nothing to set up (he closed the topic, 2026-12-04). His PC's `mirar-nota`
+  and the study repo's `/clase` use the connector first (his PC session, 2026-12-04).
+  `ahora.png` stays: the fallback when the tablet is not linked, idle while it is.
 - **The connector (decisions 2026-12-04, `docs/conector.md`): published 2026-12-04.** Server on
   Cloudflare Workers ("Connector" workflow); all five repository secrets set (`CUADERNO_KEYSTORE`,
   `CUADERNO_SIGNING_PROPERTIES`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CONECTOR_KEY`);
