@@ -299,6 +299,16 @@ que definirla con Juanma.
   **que use su letra**. "Lo vamos a ir charlando": nada decidido. Lo que ya existe y podría
   servir (origen: Claude, a confirmar): las grabaciones de su lápiz (`core/Recording.kt`) son
   muestras reales de su trazo.
+- **Un ayudante de clase** (origen: Juanma, 2026-12-04, "no para hacer ahora pero sí para pensar
+  en la viabilidad"): durante la clase el micrófono escucha al profe, él saca fotos al pizarrón y
+  anota; sirve para armar el resumen después y para que Claude lo ayude durante la clase. Lo que
+  ve Claude (a confirmar): es el mismo sistema, no otra herramienta. Cuaderno junta lo de la clase
+  con la hora de cada cosa (audio, la fase 8 "audio sincronizado"; fotos como imágenes de la
+  página; la tinta), el conector propio de la decisión 2026-12-04 se lo muestra a Claude, y el
+  resumen lo arma el `/clase` del repo de estudio. Lo nuevo es pasar el audio a texto: en la
+  tablet o con un servicio aparte (Claude no recibe audio). Grabar no puede tocar el trazo ni
+  gastar de más; transcribir en vivo cuesta batería, después de la clase casi nada. Preguntar
+  al profe antes de grabar.
 
 ## 7. Cuándo frenar
 

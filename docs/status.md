@@ -1,6 +1,6 @@
 # Status
 
-Updated: 2026-12-03 (v62). Read with `CLAUDE.md` at the start of a session; update at the end.
+Updated: 2026-12-04 (v62). Read with `CLAUDE.md` at the start of a session; update at the end.
 
 ## Where it is
 
@@ -230,6 +230,10 @@ points, shared by screen and PDF), `Store`,
 
 ## Next
 
+- **Real time with Claude (decisions 2026-12-04, option B chosen, nothing built):** our own
+  small server and claude.ai connector, so the cloud button and the 20 s uploads go. First step:
+  prove a custom connector works in cloud sessions and returns an image Claude sees; then plan
+  mode with designs. Phase 7's `drive.readonly` problem goes away with it.
 - **Phase 6 slice 2, the backup: built, all 3 PRs merged (v58). Phase 6 is built**; it is
   done when he passes its test on the tablet (criterion in `docs/plan.md`).
   Designs `fase6b-*.png` (`BackupDesignTest`); the real card and restore panel

@@ -3,6 +3,26 @@
 Newest first. "origen" says who decided: Juanma, or Claude (a suggestion until he confirms).
 The plan (`plan.md`) is corrected here when reality contradicts it.
 
+## 2026-12-04
+
+- **Real time with Claude through Cuaderno's own connector, not by polling the Drive** (origen:
+  Juanma chose it, "me parece bien la B"; the design is Claude's, unbuilt). He wants the cloud
+  button gone and both ways live. The Drive cannot tell the tablet that something changed without
+  a server, so the options were: A, keep the Drive and poll faster (page up ~2 s after the pen
+  lifts, a Drive changes check every 5-10 s: near real time, uploads nobody reads, polling with the
+  pen still); B, a small server of ours (e.g. Cloudflare Workers, free) that keeps a connection
+  with the tablet while a notebook is open and is also a custom connector (MCP) in claude.ai, with
+  tools like `ver_pagina` (the tablet draws the page at that moment and answers in ~1 s: Claude
+  always sees the latest) and `escribir` (reaches the tablet at once, in purple). B removes the
+  button, `ahora.png` and the 20 s uploads, and spends less battery than today: the tablet sends
+  only when Claude asks. The Drive stays as the notebooks' backup. Discarded: Firebase (Claude
+  would still need the same server), Enlace (home network only). Limit, with any option: Claude
+  acts when spoken to, it does not watch the tablet on its own.
+  Before building: a first proof that a custom connector works in Claude Code cloud sessions and
+  the Claude app, and that Claude sees an image a tool returns; if not, fall back to A. Needs a
+  free Cloudflare account and a sign-in for the connector (they are his notes). Starts in plan
+  mode with designs, like every phase.
+
 ## 2026-12-03
 
 - **Last polish; the look is closed for a good while** (origen: Juanma, "que quede lo más estético
