@@ -32,6 +32,34 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
   fails at once ("la tablet no está conectada"), never a wait. No Claude watching on a loop.
   Measured in the first proof against the Drive way and a pasted screenshot.
 
+- **The connector, designed and its server built** (origen: Juanma, "exprimirle el jugo lo más
+  posible", "proponé cosas que no se me hayan ocurrido"; the design is Claude's, his OK pending on
+  the app's screens). Whole design: `docs/conector.md`; screens `docs/design/conector-*.png`.
+  - **A fixed key, not OAuth:** claude.ai's custom connectors take an API key sent in a header
+    (Pro plan included). One secret he makes once; no sign-in server to build or to get wrong.
+  - **The tablet links with a 6-digit code Claude gives** («vinculá mi tablet»): the key never
+    goes to the tablet, and typing six numbers beats pasting a long key on the tablet.
+  - **The page is drawn when Claude asks, not uploaded in case:** once the app part is out,
+    `ahora.png` and its 20 s uploads go (the card's "Subir la página" with them); the Drive keeps
+    the backup. Less battery than today, never stale.
+  - **Cheaper reads:** `ver_pagina` takes `zona: ultimo` (only what was written last, for "¿cómo
+    hice este paso?") and `pagina` (the page before, instead of downloading `paginas/NNN.png`).
+  - **Nothing gets lost while the tablet is away:** what Claude marks waits on the server and
+    arrives when Cuaderno opens.
+  - **He sees when Claude looks:** the cloud glows purple for 2 s with "Claude miró la pág. 4"
+    (a switch turns it off). A green dot on the cloud says connected.
+  - **Statements stay on the Drive for now:** a picture through a tool call means Claude writing
+    it out in base64, which costs more than the Drive's upload.
+  - **His claude.ai preferences shrink:** the Cuaderno paragraph (read on every chat) becomes one
+    line, since the tools carry the rules; and `LEEME-claude.md` is no longer read to write.
+  - Server: Cloudflare Workers, one Durable Object with a hibernating socket (free plan). Plain
+    JS, no MCP library: the protocol needed is small (`server/src/mcp.js`). Tested with
+    `node:test` and end to end in the real runtime with a stand-in tablet (`npm run e2e`);
+    "Check" runs both, "Connector" publishes from main once the Cloudflare secrets exist.
+  - Left for later, not designed: asking Claude from the tablet itself (needs a paid API key, an
+    expense to decide with him); push through Google's FCM instead of the socket, only if the
+    battery measurement asks for it.
+
 ## 2026-12-03
 
 - **Last polish; the look is closed for a good while** (origen: Juanma, "que quede lo más estético

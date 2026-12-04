@@ -286,6 +286,24 @@ confirmar):
 - Lo que escriba Claude tiene que distinguirse de lo que escribió Juanma, y deshacerse.
 - Nunca se pierde una nota: lo de Claude no pisa lo suyo.
 
+### Conector: Claude en vivo (decisión 2026-12-04)
+
+Elegido por Juanma (opción B): sin botón y en los dos sentidos. Un servidor chico propio
+(Cloudflare, gratis) que es a la vez un conector de claude.ai y la conexión con la tablet
+mientras un cuaderno está abierto. Claude pide la página y la tablet la dibuja en ese momento;
+lo que Claude marca llega al instante. El Drive queda para el respaldo. Diseño completo:
+`docs/conector.md`; pantallas: `docs/design/conector-*.png`.
+
+1. **Servidor** (hecho, sin publicar): `server/`, con sus pruebas.
+2. **Ponerlo en marcha** (Juanma, una vez): Cloudflare, tres secretos en GitHub, el conector
+   en claude.ai (`docs/conector.md`, «Putting it in place»). Primera prueba: medir tokens y
+   tiempo contra el Drive y una captura pegada.
+3. **La app** (espera su OK a las pantallas): la conexión, vincular con el código, `ver_pagina`
+   y `escribir`; se va `ahora.png`.
+4. **Sus preferencias de claude.ai**, más cortas: una línea para Cuaderno.
+
+Regla: no puede costar más tokens ni más tiempo que pegar una foto en el chat.
+
 ### Ideas anotadas, sin diseñar ni ubicar en una fase
 
 Quedan escritas para no perderlas. No están pensadas: antes de construir cualquiera hay

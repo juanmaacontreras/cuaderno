@@ -1,0 +1,125 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<!-- Designs for the connector (docs/conector.md), proposal A's floating look. Render:
+     tools in docs/conector.md; #mirando, #tarjeta, #vincular pick the screen. -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Caveat:wght@500;600&family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@24,300..600,0..1,0&display=block" rel="stylesheet">
+<style>
+:root{--n0:#2E3440;--n1:#3B4252;--n2:#434C5E;--n3:#4C566A;--dim:#8792A8;--text:#D8DEE9;--bright:#ECEFF4;
+  --acc:#88C0D0;--green:#A3BE8C;--yellow:#EBCB8B;--purple:#B48EAD;--red:#BF616A}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1280px;height:800px;overflow:hidden}
+body{font-family:Inter,sans-serif;color:var(--text);-webkit-font-smoothing:antialiased;background:var(--n0)}
+.ms{font-family:'Material Symbols Rounded';font-size:22px;line-height:1;font-variation-settings:'FILL' 0,'wght' 400;display:inline-block}
+.screen{position:absolute;inset:0;display:none;background:var(--n0)}
+.screen:target,.screen.default{display:block}
+.screen:target ~ .default{display:none}
+.desk{position:absolute;inset:0;background-image:radial-gradient(circle,#4C566A 1px,transparent 1.2px);background-size:22px 22px;opacity:.55}
+.sheet{position:absolute;left:200px;top:84px;width:880px;height:1245px;background:#FBFBF8;border-radius:4px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.sheet .dots{position:absolute;inset:0;background-image:radial-gradient(circle,#c9ced8 1.1px,transparent 1.3px);background-size:26px 26px;background-position:13px 13px}
+.ink{position:absolute;font-family:Caveat,cursive;color:#2b3140;font-weight:500;white-space:nowrap}
+.claude{position:absolute;font-family:Inter;color:var(--purple);font-size:15px;font-weight:600}
+.glass{background:rgba(59,66,82,.86);backdrop-filter:blur(18px);border:1px solid rgba(236,239,244,.07);box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.rail{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:60px;border-radius:24px;padding:8px;display:flex;flex-direction:column;align-items:center;gap:4px}
+.t{width:44px;height:44px;border-radius:14px;display:grid;place-items:center}
+.t.on{background:var(--acc);color:var(--n0)}
+.sep{width:28px;height:1px;background:rgba(236,239,244,.1);margin:6px 0}
+.dot{width:22px;height:22px;border-radius:50%;margin:5px 0}
+.chip{position:absolute;top:16px;height:44px;border-radius:22px;display:flex;align-items:center;gap:6px;padding:0 8px;font-size:14px}
+.ib{width:36px;height:36px;border-radius:18px;display:grid;place-items:center;position:relative}
+.crumb{left:18px;padding:0 16px 0 10px}.crumb b{color:var(--bright)}.crumb span{color:var(--dim)}
+.pg{left:50%;transform:translateX(-50%);padding:0 16px;font-weight:600;color:var(--bright)}.pg span{color:var(--dim);font-weight:500}
+.acts{right:18px}
+/* the cloud's states */
+.live::after{content:"";position:absolute;right:6px;bottom:7px;width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 2px #3B4252}
+.looking{color:var(--purple);background:rgba(180,142,173,.16);box-shadow:0 0 18px rgba(180,142,173,.55)}
+.pill{position:absolute;top:72px;right:18px;height:40px;border-radius:20px;padding:0 16px 0 12px;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--bright)}
+.pill .ms{color:var(--purple);font-size:20px}
+/* card */
+.scrim{position:absolute;inset:0;background:rgba(46,52,64,.7)}
+.card{position:absolute;right:18px;top:72px;width:440px;border-radius:24px;padding:22px 24px;background:#3B4252;border:1px solid rgba(236,239,244,.07);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.card h2{font-size:18px;font-weight:700;color:var(--bright);display:flex;align-items:center;gap:10px}
+.card h2 .ms{color:var(--purple)}
+.card p{font-size:14px;line-height:1.5;color:var(--text);margin-top:10px}
+.card .muted{color:var(--dim);font-size:13px}
+.state{margin-top:16px;border-radius:16px;background:rgba(46,52,64,.6);padding:12px 14px;display:flex;align-items:center;gap:12px;font-size:14px}
+.state .led{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 10px rgba(163,190,140,.7)}
+.state b{color:var(--bright);font-weight:600}
+.row{display:flex;justify-content:space-between;align-items:center;margin-top:14px;font-size:14px}
+.btn{height:40px;border-radius:20px;padding:0 18px;display:inline-flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.btn.pri{background:var(--acc);color:var(--n0)}
+.btn.ghost{color:var(--text);background:rgba(236,239,244,.06)}
+.div{height:1px;background:rgba(236,239,244,.08);margin:18px 0 14px}
+.switch{width:44px;height:26px;border-radius:13px;background:var(--n3);position:relative}
+.switch::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:var(--dim)}
+.switch.on{background:var(--acc)}.switch.on::after{left:21px;background:var(--n0)}
+.code{display:flex;gap:10px;margin-top:16px}
+.code div{width:52px;height:62px;border-radius:14px;background:rgba(46,52,64,.7);border:1px solid rgba(236,239,244,.1);display:grid;place-items:center;font-size:28px;font-weight:600;color:var(--bright);font-variant-numeric:tabular-nums}
+.code div.cur{border-color:var(--acc);box-shadow:0 0 0 3px rgba(136,192,208,.2)}
+.say{font-family:Inter;font-size:13px;color:var(--dim);margin-top:12px}
+.note{position:absolute;left:24px;bottom:20px;font-size:13px;color:var(--dim);max-width:1230px}
+</style></head><body>
+
+<!-- 1: writing, Claude just looked: the cloud glows purple for 2 s and a pill says so -->
+<div class="screen" id="mirando">
+  <div class="desk"></div>
+  <div class="sheet"><div class="dots"></div>
+    <div class="ink" style="left:64px;top:46px;font-size:40px;font-weight:600">Ej. 4 — Sallen-Key</div>
+    <div class="ink" style="left:64px;top:120px;font-size:30px">R₁ = R₂ = 10 kΩ ,  C₁ = 22 nF ,  C₂ = 10 nF</div>
+    <div class="ink" style="left:64px;top:180px;font-size:30px">ω₀ = 1/√(R₁R₂C₁C₂) = 1/√(10⁸ · 2,2·10⁻¹⁶)</div>
+    <div class="ink" style="left:64px;top:240px;font-size:30px">ω₀ = 1/(1,48·10⁻⁴) = 6,74 · 10³ rad/s</div>
+    <div class="ink" style="left:64px;top:300px;font-size:30px">Q = √(C₁/C₂) / 2 = 0,74</div>
+    <div style="position:absolute;left:52px;top:292px;width:330px;height:56px;border:2.5px solid var(--purple);border-radius:50%"></div>
+    <div class="claude" style="left:420px;top:306px">revisá la fórmula de Q</div>
+  </div>
+  <div class="glass rail">
+    <div class="t"><span class="ms">grid_view</span></div><div class="t"><span class="ms">menu_book</span></div><div class="sep"></div>
+    <div class="t on"><span class="ms" style="font-variation-settings:'FILL' 1">edit</span></div><div class="t"><span class="ms">ink_highlighter</span></div><div class="t"><span class="ms">ink_eraser</span></div><div class="t"><span class="ms">gesture_select</span></div>
+    <div class="sep"></div><div class="dot" style="background:#2E3440;box-shadow:0 0 0 3px #3B4252,0 0 0 5px var(--acc)"></div><div class="dot" style="background:#5E81AC"></div><div class="dot" style="background:#BF616A"></div><div class="dot" style="background:#A3BE8C"></div><div class="dot" style="background:#D08770"></div>
+    <div class="sep"></div><div class="t"><span class="ms">undo</span></div><div class="t"><span class="ms">redo</span></div>
+  </div>
+  <div class="glass chip crumb"><span class="ms">chevron_left</span><b>Práctica 3</b><span>· Circuitos II</span></div>
+  <div class="glass chip pg">4 <span>/ 6</span></div>
+  <div class="glass chip acts"><div class="ib looking"><span class="ms">cloud</span></div><div class="ib"><span class="ms">star</span></div><div class="ib"><span class="ms">ios_share</span></div><div class="ib"><span class="ms">more_horiz</span></div></div>
+  <div class="glass pill"><span class="ms">visibility</span>Claude miró la pág. 4</div>
+  <div class="note">Claude pidió la página: la nube brilla en violeta y la pastilla avisa (2 s, sin sonido). Ya no hay que tocar nada para que vea lo último. Su marca llega en violeta, como hoy.</div>
+</div>
+
+<!-- 2: the cloud's card, connected -->
+<div class="screen" id="tarjeta">
+  <div class="desk"></div>
+  <div class="sheet"><div class="dots"></div>
+    <div class="ink" style="left:64px;top:46px;font-size:40px;font-weight:600">Ej. 4 — Sallen-Key</div>
+    <div class="ink" style="left:64px;top:120px;font-size:30px">R₁ = R₂ = 10 kΩ ,  C₁ = 22 nF ,  C₂ = 10 nF</div>
+  </div>
+  <div class="scrim"></div>
+  <div class="glass chip acts"><div class="ib live"><span class="ms">cloud</span></div><div class="ib"><span class="ms">star</span></div><div class="ib"><span class="ms">ios_share</span></div><div class="ib"><span class="ms">more_horiz</span></div></div>
+  <div class="card">
+    <h2><span class="ms">auto_awesome</span>Claude, en vivo</h2>
+    <div class="state"><div class="led"></div><div><b>Conectado</b><div class="muted">Claude ve la página cuando se lo pedís, tal como está</div></div></div>
+    <p class="muted" style="margin-top:12px">Desde cualquier charla: «mirá mi nota», «corregime este paso». Lo que marca aparece al instante, en violeta.</p>
+    <div class="row"><span>Mostrar cuando Claude mira</span><div class="switch on"></div></div>
+    <div class="row"><span class="muted">Vinculada hoy 10:12</span><span class="btn ghost">Desvincular</span></div>
+    <div class="div"></div>
+    <h2 style="font-size:16px"><span class="ms" style="color:var(--acc)">cloud_upload</span>Respaldo en el Drive</h2>
+    <div class="row"><span>Guardar los cuadernos en el Drive</span><div class="switch on"></div></div>
+    <div class="row muted"><span>Último: hace 3 min · Circuitos II</span><span class="btn ghost">Recuperar</span></div>
+  </div>
+  <div class="note">La tarjeta de la nube (mantenerla apretada). Arriba, Claude en vivo: el punto verde también está en la nube. Abajo, el respaldo de siempre. Se va «Subir la página» (ahora.png): con el conector no hace falta.</div>
+</div>
+
+<!-- 3: linking, once -->
+<div class="screen default" id="vincular">
+  <div class="desk"></div>
+  <div class="sheet"><div class="dots"></div></div>
+  <div class="scrim"></div>
+  <div class="glass chip acts"><div class="ib"><span class="ms" style="color:var(--dim)">cloud_off</span></div><div class="ib"><span class="ms">star</span></div><div class="ib"><span class="ms">ios_share</span></div><div class="ib"><span class="ms">more_horiz</span></div></div>
+  <div class="card">
+    <h2><span class="ms">auto_awesome</span>Conectar con Claude</h2>
+    <p>En cualquier charla con Claude decí <b style="color:var(--bright)">«vinculá mi tablet»</b>. Te da un código de 6 números: escribilo acá.</p>
+    <div class="code"><div>4</div><div>8</div><div>1</div><div class="cur"></div><div></div><div></div></div>
+    <div class="say">Vale 10 minutos. Se hace una sola vez.</div>
+    <div class="row" style="margin-top:18px"><span class="muted">Antes: el conector «Cuaderno» agregado en claude.ai</span><span class="btn pri">Conectar</span></div>
+  </div>
+  <div class="note">Vincular la tablet, una vez. Con el lápiz o el teclado de números. Sin vincular, la nube se ve tachada y todo lo demás sigue como hoy.</div>
+</div>
+</body></html>

@@ -230,10 +230,15 @@ points, shared by screen and PDF), `Store`,
 
 ## Next
 
-- **Real time with Claude (decisions 2026-12-04, option B chosen, nothing built):** our own
-  small server and claude.ai connector, so the cloud button and the 20 s uploads go. First step:
-  prove a custom connector works in cloud sessions and returns an image Claude sees; then plan
-  mode with designs. Phase 7's `drive.readonly` problem goes away with it.
+- **The connector (decisions 2026-12-04, `docs/conector.md`): server built and tested, not
+  published; app part designed, waiting for his OK** (`docs/design/conector-*.png`: Claude
+  looked, the card connected, linking). `server/`: `npm test` (tools, deliveries, linking) and
+  `npm run e2e` (workerd with a stand-in tablet: link, page, queued delivery handed over on
+  connecting, ping) pass, both in "Check". Next: his once-only setup (Cloudflare, three repo
+  secrets, the connector in claude.ai) and the first real proof (that the connector shows up in
+  cloud sessions and the Claude app, and the picture reaches Claude; tokens and seconds against
+  the Drive way); then the app part (socket while a notebook is open, linking, `ver`,
+  `escribir`, `ahora.png` gone). Phase 7's `drive.readonly` problem goes away with it.
 - **Phase 6 slice 2, the backup: built, all 3 PRs merged (v58). Phase 6 is built**; it is
   done when he passes its test on the tablet (criterion in `docs/plan.md`).
   Designs `fase6b-*.png` (`BackupDesignTest`); the real card and restore panel

@@ -1,0 +1,43 @@
+name: Connector
+
+# Publishes the connector (server/) to Cloudflare Workers when it changes on main, after its
+# tests. Needs three repository secrets (docs/conector.md, "Ponerlo en marcha"):
+# CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID and CONECTOR_KEY (the key claude.ai sends).
+# Without them it only tests, so nothing fails before they exist.
+on:
+  push:
+    branches: [main]
+    paths: [server/**, .github/workflows/conector.yml]
+  workflow_dispatch:
+
+concurrency:
+  group: connector
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CONECTOR_KEY: ${{ secrets.CONECTOR_KEY }}
+      WRANGLER_SEND_METRICS: 'false'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - name: Publish
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' && env.CONECTOR_KEY != ''
+        run: |
+          npx wrangler deploy
+          printf '%s' "$CONECTOR_KEY" | npx wrangler secret put CONECTOR_KEY
+      - name: Not published
+        if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == '' || env.CONECTOR_KEY == ''
+        run: |
+          echo "::notice::Connector tested, not published: the Cloudflare secrets are not set yet (docs/conector.md)."

@@ -1,0 +1,13 @@
+# Cuaderno's connector: Claude <-> the tablet, live (docs/conector.md).
+name = "cuaderno-conector"
+main = "src/index.js"
+compatibility_date = "2026-04-07"
+workers_dev = true
+
+[[durable_objects.bindings]]
+name = "MESA"
+class_name = "Mesa"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Mesa"]
