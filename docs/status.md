@@ -1,6 +1,6 @@
 # Status
 
-Updated: 2026-12-04 (v62). Read with `CLAUDE.md` at the start of a session; update at the end.
+Updated: 2026-12-04 (v80). Read with `CLAUDE.md` at the start of a session; update at the end.
 
 ## Where it is
 
@@ -230,17 +230,20 @@ points, shared by screen and PDF), `Store`,
 
 ## Next
 
-- **The connector (decisions 2026-12-04, `docs/conector.md`): server and app built and
-  tested, not published. Merged (#74); the app's release is not cut:** the Release workflow
-  stops at "the signing secrets are not set" (its three runs so far, the last 2026-12-04), so
-  the release is cut with `tools/release.sh` on the PC, or after adding `CUADERNO_KEYSTORE` and
-  `CUADERNO_SIGNING_PROPERTIES` to the repository's secrets. Server: `npm test`, `npm run e2e` (workerd, stand-in tablet). App:
+- **The connector (decisions 2026-12-04, `docs/conector.md`): published 2026-12-04.** The app
+  with it is v80 (cut with `tools/release.sh` on the PC). The server is on Cloudflare Workers
+  ("Connector" workflow, Publish ran): checked from the PC, the root answers
+  "Cuaderno · conector", `/mcp` without the key gives 401 and with it 200 listing the three
+  tools. All five repository secrets are set (`CUADERNO_KEYSTORE`, `CUADERNO_SIGNING_PROPERTIES`,
+  `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CONECTOR_KEY`); the key is kept in his password
+  manager and the address goes in his claude.ai connector (neither here: the repo is public). The Release
+  workflow has the signing secrets now but has not run since: its first run is the next real
+  release. Server: `npm test`, `npm run e2e` (workerd, stand-in tablet). App:
   `LiveTest`, `ClaudeLiveTest` (the screen against a stand-in server: link, page, marks, other
   notebook kept, 401 forgets), `LiveScreenTest` (real screens `docs/design/conector-real-*.png`),
   and `tools/live-check.sh` (the app against the real server: ~180 ms a page, 25 KB). Not on the
-  tablet; not against Cloudflare. Next: his once-only setup (Cloudflare, three repo secrets, the
-  connector in claude.ai; `docs/conector.md`, "Putting it in place"), then on the tablet «vinculá
-  mi tablet», and the first real proof (the connector in cloud sessions and the Claude app, the
+  tablet yet. Next: the connector in claude.ai (`docs/conector.md`, "Putting it in place",
+  step 4), then on the tablet «vinculá mi tablet», and the first real proof (the connector in cloud sessions and the Claude app, the
   picture reaching Claude, tokens and seconds against the Drive way); then his preferences line
   and, once it works everywhere, removing `ahora.png`. Phase 7's `drive.readonly` problem goes
   away with it.

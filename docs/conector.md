@@ -65,8 +65,9 @@ JSON text frames.
 
 ## Linking and keys
 
-- `CONECTOR_KEY`: made by Juanma (a password manager's long random password), kept as a
-  repository secret (the workflow puts it in the Worker) and in claude.ai. Never in git or Drive.
+- `CONECTOR_KEY`: a long random key (`openssl rand`, made on the PC without showing it), kept as a
+  repository secret (the workflow puts it in the Worker) and in claude.ai. Never in git or Drive. GitHub cannot show a secret again: a lost key is replaced by a new one and
+  a new run of "Connector".
 - The tablet never sees that key. Claude's `vincular_tablet` gives a link with a 6-digit code
   (10 min, 5 wrong tries kill it); tapped on the tablet, the app trades it once for a 256-bit
   token it keeps; the server keeps only its SHA-256. A 401 on connecting forgets the token.
