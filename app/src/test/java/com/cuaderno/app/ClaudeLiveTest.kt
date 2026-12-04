@@ -164,7 +164,7 @@ class ClaudeLiveTest {
         // Leaving the notebook closes the socket.
         screen.live.stop()
         until("closed") { closed }
-        assertFalse(screen.cloud.paused())
+        assertTrue("still linked: still no ahora.png", screen.cloud.paused())
     }
 
     @Test fun aLinkTheServerNoLongerKnowsIsForgotten() {
@@ -174,6 +174,7 @@ class ClaudeLiveTest {
         until("refused") { !screen.live.linked }
         assertEquals(ClaudeLive.State.UNLINKED, screen.live.state)
         assertNull(prefs.getString(ClaudeLive.TOKEN, null))
+        assertFalse("unlinked: ahora.png as before", screen.cloud.paused())
     }
 
     @Test fun withoutALinkNothingConnects() {

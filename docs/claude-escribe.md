@@ -4,6 +4,14 @@ Cuaderno (la app de notas a mano de Juanma, en su tablet) trae sola lo que Claud
 Drive y lo muestra en el cuaderno, en violeta, sobre su tinta, sin tocarla. Este archivo dice
 cómo. Copia en el Drive: `Cuaderno/LEEME-claude.md`.
 
+## Primero: el conector de Cuaderno
+
+Si el conector **Cuaderno** está (herramientas `ver_pagina`, `escribir`), mirar y marcar van por
+ahí: `ver_pagina` (con `zona: "ultimo"` para un paso) y `escribir` con las mismas marcas de abajo
+y el `imagen` que dio `ver_pagina`. Llega al instante y la tablet lo confirma. No hace falta
+leer más de este archivo salvo para **enunciados**, que siguen yendo por el Drive. Sin el
+conector, o si dice que la tablet no está, lo de abajo.
+
 ## Cuándo
 
 Solo cuando él lo pide: «corregime la página», «marcame dónde está el error», «pasame el

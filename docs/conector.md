@@ -26,8 +26,9 @@ claude.ai / Claude app / Claude Code ──MCP──▶ Worker ──WebSocket�
   `Live.retryAfter`), `LinkActivity` (the link), `WriteActivity.answerClaude`: `ver` drawn
   behind the pen (`NowImage.shot`, the same picture as `ahora.png`; `zona: ultimo` from
   `Reading.recent`), `escribir` through `Document.receive`, only into the notebook it names.
-  The messages are `core`'s `Live`. While live, `ahora.png` is not uploaded (`CloudNow.paused`);
-  when the socket is down it is, as before. Screens: `docs/design/conector-real-*.png`
+  The messages are `core`'s `Live`. While linked, `ahora.png` is not uploaded (`CloudNow.paused`)
+  and the card leaves out its section: Claude asks the tablet, or is told it is away; unlinking
+  brings it back. Screens: `docs/design/conector-real-*.png`
   (`LiveScreenTest`); the mock-ups before them, `conector-{mirando,tarjeta,vincular}.png`.
 
 ## Tools (what Claude sees)

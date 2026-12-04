@@ -77,6 +77,16 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
     expense to decide with him); push through Google's FCM instead of the socket, only if the
     battery measurement asks for it.
 
+- **Linked means no `ahora.png`** (origen: Claude, after his test "lo miró y escribió sin
+  problemas"; he asked to finish everything). Before, the upload stopped only while the socket
+  was open, so every resume (a second of "connecting") and every dropped line went back to
+  uploading a page nobody would read: Claude asks the connector first, and if the tablet is away
+  it says so. Now, while the tablet is linked, nothing goes to `ahora.png`, the card leaves out
+  "Mostrarle tu página a Claude", and the top cloud shows the connector's state (green live,
+  yellow without a line, grey connecting); a tap opens the card. Unlinking brings the old way
+  back. Statements still go through the Drive (`docs/claude-escribe.md`), marks through
+  `escribir`.
+
 ## 2026-12-03
 
 - **Last polish; the look is closed for a good while** (origen: Juanma, "que quede lo más estético

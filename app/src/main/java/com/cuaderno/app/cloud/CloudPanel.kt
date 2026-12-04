@@ -52,11 +52,11 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
 
     /** The top bar's button for the state now. */
     fun button(): View = View(activity).apply {
-        val liveNow = live?.state == ClaudeLive.State.LIVE
+        val linked = live?.linked == true
         val glowing = looking()
         val (glyph, color) = when {
             glowing -> "cloud" to com.cuaderno.app.page.Render.CLAUDE
-            liveNow -> "cloud-done" to Ui.GREEN
+            linked -> look(live!!.state)
             else -> look(cloud.state)
         }
         val inset = dp(11f)
@@ -74,8 +74,8 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
         setOnClickListener {
             when {
                 open -> close()
-                // Live, Claude sees the page as it is: nothing to send, the tap shows the card.
-                liveNow -> show(this)
+                // Linked, Claude sees the page as it is: nothing to send, the tap shows the card.
+                linked -> show(this)
                 current().let { cloud.sendNow(it?.first, it?.second ?: CloudNow.Label(null, "")) } -> onSent()
                 else -> show(this)
             }
@@ -117,21 +117,21 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
             line(Ui.text(activity, Strings.CLOUD_WHICH, 12f, Ui.DIM), 8f)
             return
         }
-        card.addView(Ui.row(activity).apply {
-            addView(Ui.text(activity, Strings.CLOUD_TITLE, 16f, Ui.BRIGHT, bold = true), LinearLayout.LayoutParams(0, -2, 1f))
-            addView(switch(cloud.on, Strings.CLOUD_SWITCH).apply { setOnClickListener { cloud.setOn(!cloud.on) } })
-        })
-        val (glyph, color) = look(cloud.state)
-        line(Ui.row(activity).apply {
-            addView(View(activity).apply { background = Icons.drawable(glyph, color) }, LinearLayout.LayoutParams(dp(18f), dp(18f)))
-            addView(Ui.text(activity, status(), 14f, Ui.TEXT).apply { setPadding(dp(8f), 0, 0, 0) })
-        }, 14f)
-        // Live, Claude sees the page itself: where it goes up and the tap no longer matter.
+        // Linked, Claude sees the page itself: ahora.png and its switch no longer matter.
         if (!cloud.paused()) {
+            card.addView(Ui.row(activity).apply {
+                addView(Ui.text(activity, Strings.CLOUD_TITLE, 16f, Ui.BRIGHT, bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+                addView(switch(cloud.on, Strings.CLOUD_SWITCH).apply { setOnClickListener { cloud.setOn(!cloud.on) } })
+            })
+            val (glyph, color) = look(cloud.state)
+            line(Ui.row(activity).apply {
+                addView(View(activity).apply { background = Icons.drawable(glyph, color) }, LinearLayout.LayoutParams(dp(18f), dp(18f)))
+                addView(Ui.text(activity, status(), 14f, Ui.TEXT).apply { setPadding(dp(8f), 0, 0, 0) })
+            }, 14f)
             line(Ui.text(activity, Strings.CLOUD_WHERE, 13f, Ui.DIM), 6f)
             line(Ui.text(activity, Strings.CLOUD_TAP, 13f, Ui.DIM), 6f)
+            rule()
         }
-        rule()
         backup?.let { b ->
             line(Ui.row(activity).apply {
                 addView(Ui.text(activity, Strings.BACKUP_TITLE, 16f, Ui.BRIGHT, bold = true), LinearLayout.LayoutParams(0, -2, 1f))
@@ -229,7 +229,7 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
         CloudNow.State.UPLOADING -> Strings.CLOUD_UPLOADING
         CloudNow.State.OFFLINE -> Strings.CLOUD_OFFLINE
         CloudNow.State.WAITING -> Strings.CLOUD_WAITING
-        CloudNow.State.DONE -> if (cloud.paused()) Strings.LIVE_DRIVE_PAUSED else if (cloud.sentAt == 0L) Strings.CLOUD_NONE_YET
+        CloudNow.State.DONE -> if (cloud.sentAt == 0L) Strings.CLOUD_NONE_YET
             else Strings.cloudSent((System.currentTimeMillis() - cloud.sentAt) / 1000, cloud.sentPage + 1)
     }
 
@@ -267,6 +267,13 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
             CloudBackup.State.RUNNING -> "cloud-up" to Ui.ACCENT
             CloudBackup.State.DONE -> "cloud-done" to Ui.GREEN
             CloudBackup.State.OFFLINE -> "cloud-off" to Ui.YELLOW
+        }
+
+        /** The connector's states: green live, yellow without a line, grey while connecting. */
+        fun look(state: ClaudeLive.State): Pair<String, Int> = when (state) {
+            ClaudeLive.State.LIVE -> "cloud-done" to Ui.GREEN
+            ClaudeLive.State.OFFLINE -> "cloud-off" to Ui.YELLOW
+            else -> "cloud" to Ui.DIM
         }
 
         /** Icon and colour of each state, as in the approved design (fase6-3-estados). */
