@@ -202,7 +202,6 @@ object Strings {
         else -> "hace ${seconds / 86_400} días"
     }
     fun liveLooked(page: Int) = "Claude miró la pág. $page"
-    const val LIVE_DRIVE_PAUSED = "En vivo: no hace falta subirla"
     const val LIVE_LINKING = "Vinculando con Claude…"
     const val LIVE_LINKED = "Listo: Claude ve tu tablet en vivo"
     const val LIVE_LINK_FAILED = "No se pudo vincular"
