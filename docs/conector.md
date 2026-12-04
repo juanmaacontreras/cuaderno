@@ -42,6 +42,11 @@ for all three; `mcp.test.js` fails if the list grows past 3,200 characters).
 | `escribir` | `pagina`, `marcas` (the marks of a delivery, `docs/format.md`), `imagen` (`{width, top}` when `ver_pagina` gave one) | the tablet's words ("Marcado en la pág. 7") |
 | `vincular_tablet` | a link for the tablet (a 6-digit code inside) | the link |
 
+**Changing a tool's name or parameters** changes what his other Claudes were told: in the same
+change, the `mirar-nota` skill (his dotfiles), the study repo's `/clase` and
+`docs/claude-escribe.md` (with its Drive copy, `Cuaderno/LEEME-claude.md`). All three point at
+the connector first since 2026-12-04.
+
 Statements (a new page with a picture) still go through the Drive (`docs/claude-escribe.md`):
 sending a picture through a tool call would make Claude write it out in base64, which costs
 more than the Drive's upload.
