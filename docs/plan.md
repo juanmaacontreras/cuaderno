@@ -286,6 +286,24 @@ confirmar):
 - Lo que escriba Claude tiene que distinguirse de lo que escribió Juanma, y deshacerse.
 - Nunca se pierde una nota: lo de Claude no pisa lo suyo.
 
+### Conector: Claude en vivo (decisión 2026-12-04)
+
+Elegido por Juanma (opción B): sin botón y en los dos sentidos. Un servidor chico propio
+(Cloudflare, gratis) que es a la vez un conector de claude.ai y la conexión con la tablet
+mientras un cuaderno está abierto. Claude pide la página y la tablet la dibuja en ese momento;
+lo que Claude marca llega al instante. El Drive queda para el respaldo. Diseño completo:
+`docs/conector.md`; pantallas: `docs/design/conector-*.png`.
+
+1. **Servidor** (hecho, sin publicar): `server/`, con sus pruebas.
+2. **Ponerlo en marcha** (Juanma, una vez): Cloudflare, tres secretos en GitHub, el conector
+   en claude.ai (`docs/conector.md`, «Putting it in place»). Primera prueba: medir tokens y
+   tiempo contra el Drive y una captura pegada.
+3. **La app** (espera su OK a las pantallas): la conexión, vincular con el código, `ver_pagina`
+   y `escribir`; se va `ahora.png`.
+4. **Sus preferencias de claude.ai**, más cortas: una línea para Cuaderno.
+
+Regla: no puede costar más tokens ni más tiempo que pegar una foto en el chat.
+
 ### Ideas anotadas, sin diseñar ni ubicar en una fase
 
 Quedan escritas para no perderlas. No están pensadas: antes de construir cualquiera hay
@@ -299,6 +317,16 @@ que definirla con Juanma.
   **que use su letra**. "Lo vamos a ir charlando": nada decidido. Lo que ya existe y podría
   servir (origen: Claude, a confirmar): las grabaciones de su lápiz (`core/Recording.kt`) son
   muestras reales de su trazo.
+- **Un ayudante de clase** (origen: Juanma, 2026-12-04, "no para hacer ahora pero sí para pensar
+  en la viabilidad"): durante la clase el micrófono escucha al profe, él saca fotos al pizarrón y
+  anota; sirve para armar el resumen después y para que Claude lo ayude durante la clase. Lo que
+  ve Claude (a confirmar): es el mismo sistema, no otra herramienta. Cuaderno junta lo de la clase
+  con la hora de cada cosa (audio, la fase 8 "audio sincronizado"; fotos como imágenes de la
+  página; la tinta), el conector propio de la decisión 2026-12-04 se lo muestra a Claude, y el
+  resumen lo arma el `/clase` del repo de estudio. Lo nuevo es pasar el audio a texto: en la
+  tablet o con un servicio aparte (Claude no recibe audio). Grabar no puede tocar el trazo ni
+  gastar de más; transcribir en vivo cuesta batería, después de la clase casi nada. Preguntar
+  al profe antes de grabar.
 
 ## 7. Cuándo frenar
 

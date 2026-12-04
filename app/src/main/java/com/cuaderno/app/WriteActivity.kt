@@ -19,6 +19,10 @@ import com.cuaderno.app.cloud.CloudBackup
 import com.cuaderno.app.cloud.CloudPanel
 import com.cuaderno.app.cloud.RestorePanel
 import com.cuaderno.app.cloud.GoogleAccess
+import com.cuaderno.app.cloud.ClaudeLive
+import com.cuaderno.app.cloud.NowImage
+import cuaderno.core.Live
+import cuaderno.core.Reading
 import com.juanma.kit.Ui
 import com.juanma.kit.Updater
 import cuaderno.core.Document
@@ -107,6 +111,14 @@ class WriteActivity : Activity() {
     lateinit var backup: CloudBackup
     lateinit var restorePanel: RestorePanel
         private set
+    /** Claude, live (the connector): the socket while this notebook is in front. */
+    lateinit var live: ClaudeLive
+        private set
+    /** Until when the cloud glows purple: Claude just looked. */
+    private var lookingUntil = 0L
+    private val endLook = Runnable { renderActions() }
+    /** Draws the pages Claude asks for, behind the pen. */
+    private val liveWorker = java.util.concurrent.Executors.newSingleThreadExecutor { Thread(it, "cuaderno-live").apply { priority = Thread.MIN_PRIORITY } }
     /** Between onResume and onPause: only then can the installer open. */
     private var resumed = false
 
@@ -159,6 +171,13 @@ class WriteActivity : Activity() {
         inbox.onState = { cloudPanel.refresh() }
         cloudPanel.inbox = inbox
         backup.onState = { cloudPanel.refresh() }
+        live = claudeLive ?: ClaudeLive(prefs)
+        live.onState = { renderActions(); cloudPanel.refresh() }
+        live.onRequest = { request, reply -> answerClaude(request, reply) }
+        cloudPanel.live = live
+        cloudPanel.looking = { android.os.SystemClock.uptimeMillis() < lookingUntil }
+        // Claude sees the page live: nothing to upload just in case.
+        cloud.paused = { live.state == ClaudeLive.State.LIVE }
         cloud.onConnected = { backup.soon() }
         cloud.onState = { renderActions(); cloudPanel.refresh() }
         cloud.onConnectFailed = { toast(Strings.CLOUD_CONNECT_FAILED) }
@@ -299,8 +318,54 @@ class WriteActivity : Activity() {
         updater.check(this) { offer(it) }
         // Claude may have written while the app was away.
         lookForClaude(now = true)
+        live.start()
         page.removeCallbacks(lookTick)
         page.postDelayed(lookTick, com.cuaderno.app.cloud.ClaudeInbox.EVERY)
+    }
+
+    /**
+     * Claude asked through the connector (docs/conector.md): a page drawn as it is now, or
+     * marks into this notebook. Main thread; the drawing goes behind the pen.
+     */
+    private fun answerClaude(request: Live.Request, reply: (String) -> Unit) {
+        when (request) {
+            is Live.Request.Bad -> reply(Live.refuse(request.id, request.why))
+            is Live.Request.Look -> {
+                val all = document.pages
+                val at = request.page?.minus(1) ?: page.currentPage.coerceIn(0, (all.size - 1).coerceAtLeast(0))
+                val sheet = all.getOrNull(at)
+                if (sheet == null) { reply(Live.refuse(request.id, Strings.LIVE_NO_PAGE)); return }
+                val caption = NowImage.caption(subject, document.title.ifBlank { Strings.UNTITLED }, at, all.size, java.util.Date())
+                val from = if (request.recent) Reading.recent(sheet) else 0f
+                val notebook = document.id
+                looked(at)
+                liveWorker.execute {
+                    val shot = NowImage.shot(sheet, caption, from)
+                    var text = if (Reading.cut(sheet)) "$caption · ${NowImage.BLANK}" else caption
+                    if (from > 0f) text += "\n" + Strings.liveCrop(shot.top)
+                    reply(Live.answer(request.id, text, shot.png, notebook))
+                }
+            }
+            is Live.Request.Write -> {
+                if (request.notebook != null && request.notebook != document.id) { reply(Live.later(request.id, Strings.LIVE_OTHER_NOTEBOOK)); return }
+                val target = request.delivery.page
+                if (target != null && target !in 1..document.pages.size) { reply(Live.refuse(request.id, Strings.LIVE_NO_PAGE)); return }
+                val got = document.receive(request.delivery, null)
+                if (got == null) { reply(Live.answer(request.id, Strings.LIVE_ALREADY)); return }
+                received(got)
+                reply(Live.answer(request.id, got.marked?.let { Strings.liveMarked(it + 1, got.marks) } ?: Strings.LIVE_ALREADY))
+            }
+        }
+    }
+
+    /** Claude just looked at page [at]: the cloud glows for a moment and says which page. */
+    private fun looked(at: Int) {
+        if (!live.showLooks) return
+        lookingUntil = android.os.SystemClock.uptimeMillis() + LOOK_GLOW
+        renderActions()
+        page.removeCallbacks(endLook)
+        page.postDelayed(endLook, LOOK_GLOW + 50)
+        toast(Strings.liveLooked(at + 1))
     }
 
     /** Asks the Drive whether Claude left something for this notebook. */
@@ -332,6 +397,7 @@ class WriteActivity : Activity() {
         super.onPause()
         resumed = false
         page.removeCallbacks(lookTick)
+        live.stop()
         store.saveNow(document)
         showProblem(store.problem?.let { Strings.SAVE_FAILED + it })
         cloud.leaving()
@@ -713,6 +779,10 @@ class WriteActivity : Activity() {
         private const val PICK_PICTURE = 7
         /** The tests turn this off: the front buffer needs a real screen. */
         var lowLatency = true
+        /** How long the cloud glows when Claude looks (ms). */
+        private const val LOOK_GLOW = 2_000L
+        /** Tests set their own, on a stand-in server. */
+        var claudeLive: ClaudeLive? = null
         /** Tests set their own, on a stand-in Drive. */
         var claudeInbox: com.cuaderno.app.cloud.ClaudeInbox? = null
     }

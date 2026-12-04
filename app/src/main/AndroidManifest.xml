@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Only to look for a newer release on GitHub and download it (kit/Updater.kt). -->
+    <!-- To look for a newer release on GitHub (kit/Updater.kt), the Drive (cloud/) and Claude's connector (cloud/ClaudeLive.kt). -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
@@ -20,6 +20,21 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Claude's linking link (cuaderno://vincular?servidor=…&codigo=…, docs/conector.md). -->
+        <activity
+            android:name=".LinkActivity"
+            android:exported="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="com.cuaderno.app.link"
+            android:excludeFromRecents="true">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="cuaderno" android:host="vincular" />
             </intent-filter>
         </activity>
 

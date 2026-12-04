@@ -3,6 +3,80 @@
 Newest first. "origen" says who decided: Juanma, or Claude (a suggestion until he confirms).
 The plan (`plan.md`) is corrected here when reality contradicts it.
 
+## 2026-12-04
+
+- **Real time with Claude through Cuaderno's own connector, not by polling the Drive** (origen:
+  Juanma chose it, "me parece bien la B"; the design is Claude's, unbuilt). He wants the cloud
+  button gone and both ways live. The Drive cannot tell the tablet that something changed without
+  a server, so the options were: A, keep the Drive and poll faster (page up ~2 s after the pen
+  lifts, a Drive changes check every 5-10 s: near real time, uploads nobody reads, polling with the
+  pen still); B, a small server of ours (e.g. Cloudflare Workers, free) that keeps a connection
+  with the tablet while a notebook is open and is also a custom connector (MCP) in claude.ai, with
+  tools like `ver_pagina` (the tablet draws the page at that moment and answers in ~1 s: Claude
+  always sees the latest) and `escribir` (reaches the tablet at once, in purple). B removes the
+  button, `ahora.png` and the 20 s uploads, and spends less battery than today: the tablet sends
+  only when Claude asks. The Drive stays as the notebooks' backup. Discarded: Firebase (Claude
+  would still need the same server), Enlace (home network only). Limit, with any option: Claude
+  acts when spoken to, it does not watch the tablet on its own.
+  Before building: a first proof that a custom connector works in Claude Code cloud sessions and
+  the Claude app, and that Claude sees an image a tool returns; if not, fall back to A. Needs a
+  free Cloudflare account and a sign-in for the connector (they are his notes). Starts in plan
+  mode with designs, like every phase.
+- **B must cost no more than pasting a picture in the chat** (origen: Juanma, "quiero que gaste
+  muy pocos tokens", no 5 minutes where 5 seconds would do). How (origen: Claude): one call
+  answers "mirá mi nota" (the picture and its one-line header, ~1-2 s), instead of today's
+  search, metadata and download through the Drive; few tools with short descriptions; writing
+  carries its rules in the tool, not in a `LEEME-claude.md` read every time (~1,000 tokens);
+  the picture stays at today's size or smaller (1000 px wide, cut below the ink, ~1,900 tokens
+  for a full A4) and can be only the part written last; a tablet that does not answer in ~5 s
+  fails at once ("la tablet no está conectada"), never a wait. No Claude watching on a loop.
+  Measured in the first proof against the Drive way and a pasted screenshot.
+
+- **The app part of the connector, built** (origen: Juanma, "te doy el ok de todo, tenés riendas
+  libres"; the details are Claude's). Changes from the designs, found building it:
+  - **Linking is a link, not six boxes:** typing a code would still leave the tablet without the
+    server's address (his own `workers.dev` name, not something for the public repo or the APK).
+    Claude's `vincular_tablet` gives a link; tapped on the tablet it opens a page with "Abrir en
+    Cuaderno", and the app links by itself. Nothing to type. The page spends nothing: a link
+    preview cannot use the code up.
+  - **Marks never land in the wrong notebook:** the page's answer names its notebook; a later
+    delivery carries it, and one for a notebook not open waits on the server until it opens.
+  - **The Drive's `ahora.png` stays as the fallback:** not uploaded while live; uploaded as
+    before when the socket is down (the app away, no internet, not linked). Removing it waits
+    for the connector working everywhere he uses Claude (the PC's `mirar-nota` reads the file).
+  - "Claude miró la pág. N" is the app's own message pill at the bottom, the cloud purple for 2 s.
+  - OkHttp for the socket (reconnecting and pinging right is not worth hand-writing).
+  - `tools/live-check.sh`: the real app (Robolectric) against the real server (`wrangler dev`):
+    link, page, marks. Seen failing when the answer's picture key is broken.
+
+- **The connector, designed and its server built** (origen: Juanma, "exprimirle el jugo lo más
+  posible", "proponé cosas que no se me hayan ocurrido"; the design is Claude's, his OK pending on
+  the app's screens). Whole design: `docs/conector.md`; screens `docs/design/conector-*.png`.
+  - **A fixed key, not OAuth:** claude.ai's custom connectors take an API key sent in a header
+    (Pro plan included). One secret he makes once; no sign-in server to build or to get wrong.
+  - **The tablet links with a 6-digit code Claude gives** («vinculá mi tablet»): the key never
+    goes to the tablet, and typing six numbers beats pasting a long key on the tablet.
+  - **The page is drawn when Claude asks, not uploaded in case:** once the app part is out,
+    `ahora.png` and its 20 s uploads go (the card's "Subir la página" with them); the Drive keeps
+    the backup. Less battery than today, never stale.
+  - **Cheaper reads:** `ver_pagina` takes `zona: ultimo` (only what was written last, for "¿cómo
+    hice este paso?") and `pagina` (the page before, instead of downloading `paginas/NNN.png`).
+  - **Nothing gets lost while the tablet is away:** what Claude marks waits on the server and
+    arrives when Cuaderno opens.
+  - **He sees when Claude looks:** the cloud glows purple for 2 s with "Claude miró la pág. 4"
+    (a switch turns it off). A green dot on the cloud says connected.
+  - **Statements stay on the Drive for now:** a picture through a tool call means Claude writing
+    it out in base64, which costs more than the Drive's upload.
+  - **His claude.ai preferences shrink:** the Cuaderno paragraph (read on every chat) becomes one
+    line, since the tools carry the rules; and `LEEME-claude.md` is no longer read to write.
+  - Server: Cloudflare Workers, one Durable Object with a hibernating socket (free plan). Plain
+    JS, no MCP library: the protocol needed is small (`server/src/mcp.js`). Tested with
+    `node:test` and end to end in the real runtime with a stand-in tablet (`npm run e2e`);
+    "Check" runs both, "Connector" publishes from main once the Cloudflare secrets exist.
+  - Left for later, not designed: asking Claude from the tablet itself (needs a paid API key, an
+    expense to decide with him); push through Google's FCM instead of the socket, only if the
+    battery measurement asks for it.
+
 ## 2026-12-03
 
 - **Last polish; the look is closed for a good while** (origen: Juanma, "que quede lo más estético

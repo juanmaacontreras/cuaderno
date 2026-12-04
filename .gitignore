@@ -11,3 +11,8 @@ local.properties
 *.jks
 *.pem
 *.key
+
+# The connector (server/)
+node_modules/
+.wrangler/
+.dev.vars

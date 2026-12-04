@@ -6,5 +6,5 @@ cd "$(dirname "$0")/.."
 
 CUADERNO_SCREENS=$(realpath -m "${1:-build/screens}")
 export CUADERNO_SCREENS
-gradle --no-daemon -q :app:testDebugUnitTest --tests 'com.cuaderno.app.ScreensTest' --tests 'com.cuaderno.app.NotebooksDesignTest' --tests 'com.cuaderno.app.LassoDesignTest' --tests 'com.cuaderno.app.PdfDesignTest' --tests 'com.cuaderno.app.CloudDesignTest' --tests 'com.cuaderno.app.BackupDesignTest' --tests 'com.cuaderno.app.BackupScreenTest' --tests 'com.cuaderno.app.ClaudeDesignTest'
+gradle --no-daemon -q :app:testDebugUnitTest --tests 'com.cuaderno.app.ScreensTest' --tests 'com.cuaderno.app.NotebooksDesignTest' --tests 'com.cuaderno.app.LassoDesignTest' --tests 'com.cuaderno.app.PdfDesignTest' --tests 'com.cuaderno.app.CloudDesignTest' --tests 'com.cuaderno.app.BackupDesignTest' --tests 'com.cuaderno.app.BackupScreenTest' --tests 'com.cuaderno.app.ClaudeDesignTest' --tests 'com.cuaderno.app.LiveScreenTest'
 ls "$CUADERNO_SCREENS"

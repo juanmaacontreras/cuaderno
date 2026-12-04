@@ -1,6 +1,6 @@
 # Status
 
-Updated: 2026-12-03 (v62). Read with `CLAUDE.md` at the start of a session; update at the end.
+Updated: 2026-12-04 (v62). Read with `CLAUDE.md` at the start of a session; update at the end.
 
 ## Where it is
 
@@ -230,6 +230,17 @@ points, shared by screen and PDF), `Store`,
 
 ## Next
 
+- **The connector (decisions 2026-12-04, `docs/conector.md`): server and app built and
+  tested, not published.** Server: `npm test`, `npm run e2e` (workerd, stand-in tablet). App:
+  `LiveTest`, `ClaudeLiveTest` (the screen against a stand-in server: link, page, marks, other
+  notebook kept, 401 forgets), `LiveScreenTest` (real screens `docs/design/conector-real-*.png`),
+  and `tools/live-check.sh` (the app against the real server: ~180 ms a page, 25 KB). Not on the
+  tablet; not against Cloudflare. Next: his once-only setup (Cloudflare, three repo secrets, the
+  connector in claude.ai; `docs/conector.md`, "Putting it in place"), then on the tablet «vinculá
+  mi tablet», and the first real proof (the connector in cloud sessions and the Claude app, the
+  picture reaching Claude, tokens and seconds against the Drive way); then his preferences line
+  and, once it works everywhere, removing `ahora.png`. Phase 7's `drive.readonly` problem goes
+  away with it.
 - **Phase 6 slice 2, the backup: built, all 3 PRs merged (v58). Phase 6 is built**; it is
   done when he passes its test on the tablet (criterion in `docs/plan.md`).
   Designs `fase6b-*.png` (`BackupDesignTest`); the real card and restore panel
