@@ -231,7 +231,10 @@ points, shared by screen and PDF), `Store`,
 ## Next
 
 - **The connector (decisions 2026-12-04, `docs/conector.md`): server and app built and
-  tested, not published.** Server: `npm test`, `npm run e2e` (workerd, stand-in tablet). App:
+  tested, not published. Merged (#74); the app's release is not cut:** the Release workflow
+  stops at "the signing secrets are not set" (its three runs so far, the last 2026-12-04), so
+  the release is cut with `tools/release.sh` on the PC, or after adding `CUADERNO_KEYSTORE` and
+  `CUADERNO_SIGNING_PROPERTIES` to the repository's secrets. Server: `npm test`, `npm run e2e` (workerd, stand-in tablet). App:
   `LiveTest`, `ClaudeLiveTest` (the screen against a stand-in server: link, page, marks, other
   notebook kept, 401 forgets), `LiveScreenTest` (real screens `docs/design/conector-real-*.png`),
   and `tools/live-check.sh` (the app against the real server: ~180 ms a page, 25 KB). Not on the
