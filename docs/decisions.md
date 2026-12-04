@@ -85,7 +85,8 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
   "Mostrarle tu página a Claude", and the top cloud shows the connector's state (green live,
   yellow without a line, grey connecting); a tap opens the card. Unlinking brings the old way
   back. Statements still go through the Drive (`docs/claude-escribe.md`), marks through
-  `escribir`.
+  `escribir`. `ahora.png`'s code is kept, not removed: linked it costs nothing, and it is what
+  Claude reads if the tablet is ever unlinked (a reinstall, a new tablet).
 
 ## 2026-12-03
 
