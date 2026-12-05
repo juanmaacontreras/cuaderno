@@ -1160,6 +1160,8 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
     private fun copySelection() {
         Clipboard.clip = Clip.of(taken(), takenPictures())
         Clipboard.systemStamp = com.cuaderno.app.Pasted.stamp(context)
+        // Done: the actions go away; the selection stays (2026-12-05).
+        offered = false
         marks.update()
     }
 

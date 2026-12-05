@@ -453,6 +453,8 @@ class LassoViewTest {
         tap(view, item(view, 0))                        // "Copiar"
         assertEquals(View.VISIBLE, view.pasteChip.visibility)
         assertEquals("copying leaves it", 2, strokes(view).size)
+        assertEquals("the actions go once used", View.GONE, view.actions.visibility)
+        assertEquals("still taken", listOf(0), view.selection)
         view.document!!.addPage()
         view.document = view.document
         view.showPage(1)
@@ -472,6 +474,7 @@ class LassoViewTest {
         loop(view, 80f, 80f, 340f, 140f)
         tap(view, item(view, 1))                        // "Cortar"
         assertEquals(1, strokes(view).size)
+        assertEquals(View.GONE, view.actions.visibility)
         assertEquals(View.VISIBLE, view.pasteChip.visibility)
         view.lassoing = false
         assertEquals("only with the lasso in hand", View.GONE, view.pasteChip.visibility)
