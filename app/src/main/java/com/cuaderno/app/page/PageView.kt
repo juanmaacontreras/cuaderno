@@ -135,6 +135,7 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
     @Volatile private var picked: Picked? = null
         set(value) {
             field = value
+            offered = false
             // The taken strokes carry a halo, drawn with the notebook.
             display.redraw()
         }
@@ -143,6 +144,24 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
     /** The indices of the pictures the lasso took on [selectedPage], for the tests. */
     val selectedPictures: List<Int> get() = picked?.which?.pictures ?: emptyList()
     val selectedPage: Int get() = picked?.page ?: -1
+
+    /**
+     * Copiar, Cortar and Borrar show only once the pen or a finger is held still on what was
+     * taken for [PRESS_MS], not as soon as something is taken (2026-12-05). Moving it puts them away.
+     */
+    private var offered = false
+    private var offerX = 0f
+    private var offerY = 0f
+    private val offer = Runnable { offerActions() }
+
+    /** Held still on the selection: it stays where it is and its actions show over it. */
+    internal fun offerActions() {
+        timer.removeCallbacks(offer)
+        if (picked == null) return
+        cancelDrag()
+        offered = true
+        marks.update()
+    }
 
     /** The loop being drawn: page points of [strokePage], and the same on screen. */
     private var loop = FloatArray(256)
@@ -661,6 +680,7 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
     override fun onDetachedFromWindow() {
         super.onDetachedFromWindow()
         timer.removeCallbacks(hold)
+        timer.removeCallbacks(offer)
         holdPull(false)
         stopEdge()
         cancelPress()
@@ -997,12 +1017,17 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
         lift = Lift(p.page, top, taken(), takenPictures(), without,
             minOf(0f, -c[0]), maxOf(0f, page.width - c[2]), minOf(0f, -top - c[1]), maxOf(0f, Render.height(pages) - top - c[3]),
             corner, ax, ay, cx, cy, minK, maxK, tops, pages.map { it.width to it.height }, c)
+        offered = false
+        offerX = x; offerY = y
+        timer.removeCallbacks(offer)
+        timer.postDelayed(offer, PRESS_MS)
         actions.visibility = GONE
         redraw()
     }
 
     private fun dragTo(x: Float, y: Float) {
         val l = lift ?: return
+        if (hypot(x - offerX, y - offerY) > ViewConfiguration.get(context).scaledTouchSlop) timer.removeCallbacks(offer)
         watchEdge(x, y)
         val dx = (x - dragFromX) / scale
         val dy = (y - dragFromY) / scale
@@ -1052,6 +1077,7 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
     /** Leaves the dragged strokes where they are now: one undo step. */
     private fun drop() {
         stopEdge()
+        timer.removeCallbacks(offer)
         val l = lift ?: return
         val p = picked
         val dx = liftX; val dy = liftY; val k = liftK
@@ -1072,10 +1098,16 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
 
     /**
      * A finger's short tap: takes the picture under it (the top one), to move and size with
-     * the finger or the pen. A tap on nothing lets go of a picture taken this way. A finger
+     * the finger or the pen. A tap away from what is taken lets go of it. A finger
      * resting longer, like a palm, takes nothing (2026-12-01).
      */
     private fun tapPicture(x: Float, y: Float) {
+        // Something taken and the tap away from it: let go, as the pen does (2026-12-05).
+        if (picked != null && handleAt(x, y) < 0 && !onSelection(x, y)) {
+            deselect()
+            if (tappedFrom) { lassoing = false; onSelect?.invoke() }
+            return
+        }
         val pages = document?.pages ?: return
         if (scale == 0f) return
         val n = Render.pageAt(pages, (y - offsetY) / scale)
@@ -1159,6 +1191,7 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
     /** The drag was the palm: everything back where it was. */
     private fun cancelDrag() {
         stopEdge()
+        timer.removeCallbacks(offer)
         if (lift == null) return
         lift = null
         redraw()
@@ -1592,7 +1625,7 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
         }
 
         private fun place() {
-            val visible = picked != null && lift == null && !looping && screenBox(r)
+            val visible = offered && picked != null && lift == null && !looping && screenBox(r)
             if (!visible) {
                 if (actions.visibility != GONE) actions.visibility = GONE
                 return
