@@ -235,23 +235,26 @@ points, shared by screen and PDF), `Store`,
 
 ## Next
 
-- **The connector (decisions 2026-12-04, `docs/conector.md`): published 2026-12-04.** The app
-  with it is v80 (cut with `tools/release.sh` on the PC). The server is on Cloudflare Workers
-  ("Connector" workflow, Publish ran): checked from the PC, the root answers
-  "Cuaderno · conector", `/mcp` without the key gives 401 and with it 200 listing the three
-  tools. All five repository secrets are set (`CUADERNO_KEYSTORE`, `CUADERNO_SIGNING_PROPERTIES`,
-  `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CONECTOR_KEY`); the key is kept in his password
-  manager and the address goes in his claude.ai connector (neither here: the repo is public). The Release
-  workflow has the signing secrets now but has not run since: its first run is the next real
-  release. Server: `npm test`, `npm run e2e` (workerd, stand-in tablet). App:
-  `LiveTest`, `ClaudeLiveTest` (the screen against a stand-in server: link, page, marks, other
-  notebook kept, 401 forgets), `LiveScreenTest` (real screens `docs/design/conector-real-*.png`),
-  and `tools/live-check.sh` (the app against the real server: ~180 ms a page, 25 KB). Not on the
-  tablet yet. Next: the connector in claude.ai (`docs/conector.md`, "Putting it in place",
-  step 4), then on the tablet «vinculá mi tablet», and the first real proof (the connector in cloud sessions and the Claude app, the
-  picture reaching Claude, tokens and seconds against the Drive way); then his preferences line
-  and, once it works everywhere, removing `ahora.png`. Phase 7's `drive.readonly` problem goes
-  away with it.
+- **The connector works end to end (2026-12-04, v80):** his tablet linked through Claude's
+  link; Claude saw his open page through the connector from the Claude app (his report, "lo
+  ve") and from a Claude Code cloud session (`ver_pagina`, `zona: ultimo`: "Sistemas de
+  Comunicaciones · Fase 3 · pág. 1 de 1 · vie 4/12 18:05", a statement picture, ~1000x680 px,
+  ~900 tokens; a page with no strokes comes whole). `escribir` too: on his tablet Claude looked
+  and marked "sin problemas" (his report, 2026-12-04). His claude.ai preferences now send «mirá
+  mi nota» to the connector, the Drive as the fallback. Not yet seen: the purple glow, `zona:
+  ultimo` on handwriting, a delivery queued while the app is closed, battery after a class: all
+  seen in normal use, nothing to set up (he closed the topic, 2026-12-04). His PC's `mirar-nota`
+  and the study repo's `/clase` use the connector first (his PC session, 2026-12-04).
+  `ahora.png` stays: the fallback when the tablet is not linked, idle while it is.
+- **The connector (decisions 2026-12-04, `docs/conector.md`): published 2026-12-04.** Server on
+  Cloudflare Workers ("Connector" workflow); all five repository secrets set (`CUADERNO_KEYSTORE`,
+  `CUADERNO_SIGNING_PROPERTIES`, `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `CONECTOR_KEY`);
+  key and address only in his claude.ai connector (the repo is public). Checks: `npm test`,
+  `npm run e2e`, `LiveTest`, `ClaudeLiveTest`, `LiveScreenTest`, `tools/live-check.sh` (~180 ms a
+  page, 25 KB). Polished after his test (decisions 2026-12-04, last entry): linked, the tablet
+  stops uploading `ahora.png` and the card drops "Mostrarle tu página"; the cloud shows the
+  connector's state (green, yellow without a line, grey connecting): v84, the first release cut by the
+  GitHub "Release" workflow since its secrets were set.
 - **Phase 6 slice 2, the backup: built, all 3 PRs merged (v58). Phase 6 is built**; it is
   done when he passes its test on the tablet (criterion in `docs/plan.md`).
   Designs `fase6b-*.png` (`BackupDesignTest`); the real card and restore panel

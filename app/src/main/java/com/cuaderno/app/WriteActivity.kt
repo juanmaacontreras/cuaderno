@@ -176,8 +176,8 @@ class WriteActivity : Activity() {
         live.onRequest = { request, reply -> answerClaude(request, reply) }
         cloudPanel.live = live
         cloudPanel.looking = { android.os.SystemClock.uptimeMillis() < lookingUntil }
-        // Claude sees the page live: nothing to upload just in case.
-        cloud.paused = { live.state == ClaudeLive.State.LIVE }
+        // Linked, Claude sees the page itself (or is told the tablet is away): no ahora.png.
+        cloud.paused = { live.linked }
         cloud.onConnected = { backup.soon() }
         cloud.onState = { renderActions(); cloudPanel.refresh() }
         cloud.onConnectFailed = { toast(Strings.CLOUD_CONNECT_FAILED) }

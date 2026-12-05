@@ -26,8 +26,9 @@ claude.ai / Claude app / Claude Code ──MCP──▶ Worker ──WebSocket�
   `Live.retryAfter`), `LinkActivity` (the link), `WriteActivity.answerClaude`: `ver` drawn
   behind the pen (`NowImage.shot`, the same picture as `ahora.png`; `zona: ultimo` from
   `Reading.recent`), `escribir` through `Document.receive`, only into the notebook it names.
-  The messages are `core`'s `Live`. While live, `ahora.png` is not uploaded (`CloudNow.paused`);
-  when the socket is down it is, as before. Screens: `docs/design/conector-real-*.png`
+  The messages are `core`'s `Live`. While linked, `ahora.png` is not uploaded (`CloudNow.paused`)
+  and the card leaves out its section: Claude asks the tablet, or is told it is away; unlinking
+  brings it back. Screens: `docs/design/conector-real-*.png`
   (`LiveScreenTest`); the mock-ups before them, `conector-{mirando,tarjeta,vincular}.png`.
 
 ## Tools (what Claude sees)
@@ -40,6 +41,11 @@ for all three; `mcp.test.js` fails if the list grows past 3,200 characters).
 | `ver_pagina` | `pagina` (another of the open notebook; default the open one), `zona` (`pagina` or `ultimo`: only what was written last) | the caption and the PNG, one call |
 | `escribir` | `pagina`, `marcas` (the marks of a delivery, `docs/format.md`), `imagen` (`{width, top}` when `ver_pagina` gave one) | the tablet's words ("Marcado en la pág. 7") |
 | `vincular_tablet` | a link for the tablet (a 6-digit code inside) | the link |
+
+**Changing a tool's name or parameters** changes what his other Claudes were told: in the same
+change, the `mirar-nota` skill (his dotfiles), the study repo's `/clase` and
+`docs/claude-escribe.md` (with its Drive copy, `Cuaderno/LEEME-claude.md`). All three point at
+the connector first since 2026-12-04.
 
 Statements (a new page with a picture) still go through the Drive (`docs/claude-escribe.md`):
 sending a picture through a tool call would make Claude write it out in base64, which costs
