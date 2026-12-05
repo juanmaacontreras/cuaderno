@@ -1,6 +1,6 @@
 # Status
 
-Updated: 2026-12-04 (v80). Read with `CLAUDE.md` at the start of a session; update at the end.
+Updated: 2026-12-05. Read with `CLAUDE.md` at the start of a session; update at the end.
 
 ## Where it is
 
@@ -35,6 +35,11 @@ points, shared by screen and PDF), `Store`,
 `PdfExport`, `WriteActivity`, `LibraryActivity`, `PagesPanel`.
 
 ## Verified, and not
+
+- Selection actions only on hold, finger tap away lets go (decisions 2026-12-05): tested
+  (`LassoViewTest`: not shown after a loop, a pasted or an inserted picture; the pen held 0.5 s
+  shows them and nothing moves; a drag hides them; a finger held shows them; a finger tap on it
+  keeps it, away from it lets go with the lasso still in hand). Not on the emulator nor the tablet.
 
 - The page being viewed in the Drive (phase 6 slice 1): tested (core `ShowRuleTest`: 20 s
   after writing, 5 s after turning, leafing uploads nothing, back to the page Claude has

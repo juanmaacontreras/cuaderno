@@ -3,6 +3,17 @@
 Newest first. "origen" says who decided: Juanma, or Claude (a suggestion until he confirms).
 The plan (`plan.md`) is corrected here when reality contradicts it.
 
+## 2026-12-05
+
+- **The selection's actions (Copiar, Cortar, Borrar) show only when held** (origen: Juanma,
+  "tiene que aparecer nada más si yo, una vez seleccionado, lo mantengo"). Taking something
+  shows its box and nothing else; the pen or a finger held still on it for 0.5 s (the same time
+  as "Pegar") shows the actions, and the selection does not move. Moving it puts them away until
+  the next hold. Pasted and inserted pictures follow the same rule.
+- **A finger tap away from the selection lets go of it** (origen: Juanma), as the pen already
+  did. The lasso stays in hand; if a finger's tap had taken a picture with the pen in hand, the
+  pen comes back. A tap on another picture only lets go; a second tap takes it (origen: Claude).
+
 ## 2026-12-04
 
 - **Real time with Claude through Cuaderno's own connector, not by polling the Drive** (origen:
