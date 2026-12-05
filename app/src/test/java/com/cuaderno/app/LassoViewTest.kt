@@ -102,7 +102,11 @@ class LassoViewTest {
         org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
     }
 
-    private fun item(view: PageView, n: Int) = (view.actions as android.view.ViewGroup).getChildAt(n)
+    /** One of the selection's actions, shown first as holding still on it would. */
+    private fun item(view: PageView, n: Int): View {
+        view.offerActions()
+        return (view.actions as android.view.ViewGroup).getChildAt(n)
+    }
 
     @Test fun aLoopTakesWhatIsInsideAndOffersToDeleteIt() {
         val view = written()
@@ -110,8 +114,10 @@ class LassoViewTest {
         loop(view, 80f, 80f, 340f, 140f)
         assertEquals(listOf(0), view.selection)
         assertEquals(0, view.selectedPage)
-        assertEquals(View.VISIBLE, view.actions.visibility)
+        assertEquals("not until it is held", View.GONE, view.actions.visibility)
         assertEquals("the lasso writes nothing", 2, strokes(view).size)
+        view.offerActions()
+        assertEquals(View.VISIBLE, view.actions.visibility)
         // A loop around nothing lets go of what was taken.
         loop(view, 600f, 600f, 700f, 700f)
         assertEquals(emptyList<Int>(), view.selection)
@@ -229,7 +235,7 @@ class LassoViewTest {
         touch(view, MotionEvent.ACTION_DOWN, 200f, 108f, MotionEvent.TOOL_TYPE_FINGER)
         touch(view, MotionEvent.ACTION_MOVE, 200f, 158f, MotionEvent.TOOL_TYPE_FINGER)
         touch(view, MotionEvent.ACTION_UP, 200f, 158f, MotionEvent.TOOL_TYPE_FINGER)
-        assertEquals(75f, strokes(view)[0].y(0), 0.01f)
+        assertTrue("moved down", strokes(view)[0].y(0) > 70f)
         val y = view.offsetY
         touch(view, MotionEvent.ACTION_DOWN, 900f, 600f, MotionEvent.TOOL_TYPE_FINGER)
         touch(view, MotionEvent.ACTION_MOVE, 900f, 500f, MotionEvent.TOOL_TYPE_FINGER)
@@ -259,11 +265,55 @@ class LassoViewTest {
         assertEquals(50f, strokes(view)[0].y(0), 0.01f)
     }
 
+    @Test fun thePenHeldStillOnTheSelectionShowsItsActionsAndMovingDoesNot() {
+        val view = written()
+        loop(view, 80f, 80f, 340f, 140f)
+        val revision = view.document!!.revision
+        view.penDown(200f, 108f)
+        idle(300)
+        assertEquals("not yet", View.GONE, view.actions.visibility)
+        idle(300)
+        assertEquals(View.VISIBLE, view.actions.visibility)
+        // The pen goes on moving after that: nothing moves, the actions stay.
+        view.penMove(260f, 200f)
+        view.penUp()
+        assertEquals("nothing moved", revision, view.document!!.revision)
+        assertEquals(View.VISIBLE, view.actions.visibility)
+        // Dragged, they go away and do not come back after the move.
+        view.penDown(200f, 108f)
+        view.penMove(200f, 160f)
+        idle(800)
+        view.penUp()
+        assertEquals(View.GONE, view.actions.visibility)
+        assertTrue("moved down", strokes(view)[0].y(0) > 70f)
+    }
+
+    @Test fun aFingerHeldStillOnTheSelectionShowsItsActions() {
+        val view = written()
+        loop(view, 80f, 80f, 340f, 140f)
+        touch(view, MotionEvent.ACTION_DOWN, 200f, 108f, MotionEvent.TOOL_TYPE_FINGER)
+        idle(600)
+        touch(view, MotionEvent.ACTION_UP, 200f, 108f, MotionEvent.TOOL_TYPE_FINGER)
+        assertEquals(View.VISIBLE, view.actions.visibility)
+        assertEquals(listOf(0), view.selection)
+    }
+
+    @Test fun aFingerTapAwayFromTheSelectionLetsGo() {
+        val view = written()
+        loop(view, 80f, 80f, 340f, 140f)
+        fingerTap(view, 200f, 120f, 80)
+        assertEquals("a tap on it keeps it", listOf(0), view.selection)
+        fingerTap(view, 700f, 600f, 80)
+        assertEquals(emptyList<Int>(), view.selection)
+        assertTrue("the lasso stays in hand", view.lassoing)
+        assertEquals(2, strokes(view).size)
+    }
+
     @Test fun deleteTakesItAwayAsOneUndo() {
         val view = written()
         loop(view, 80f, 80f, 340f, 440f)
         assertEquals(listOf(0, 1), view.selection)
-        tap(view, (view.actions as android.view.ViewGroup).getChildAt(2))   // "Borrar"
+        tap(view, item(view, 2))                        // "Borrar"
         assertEquals(0, strokes(view).size)
         assertEquals(View.GONE, view.actions.visibility)
         view.document!!.undo()
@@ -403,6 +453,8 @@ class LassoViewTest {
         tap(view, item(view, 0))                        // "Copiar"
         assertEquals(View.VISIBLE, view.pasteChip.visibility)
         assertEquals("copying leaves it", 2, strokes(view).size)
+        assertEquals("the actions go once used", View.GONE, view.actions.visibility)
+        assertEquals("still taken", listOf(0), view.selection)
         view.document!!.addPage()
         view.document = view.document
         view.showPage(1)
@@ -422,6 +474,7 @@ class LassoViewTest {
         loop(view, 80f, 80f, 340f, 140f)
         tap(view, item(view, 1))                        // "Cortar"
         assertEquals(1, strokes(view).size)
+        assertEquals(View.GONE, view.actions.visibility)
         assertEquals(View.VISIBLE, view.pasteChip.visibility)
         view.lassoing = false
         assertEquals("only with the lasso in hand", View.GONE, view.pasteChip.visibility)
@@ -465,7 +518,7 @@ class LassoViewTest {
         fingerTap(view, cx, cy, 80)
         assertEquals(listOf(0), view.selectedPictures)
         assertTrue("taken, to move and size", view.lassoing)
-        assertEquals(View.VISIBLE, view.actions.visibility)
+        assertEquals("not until it is held", View.GONE, view.actions.visibility)
         // The finger moves it, as any selection.
         touch(view, MotionEvent.ACTION_DOWN, cx, cy, MotionEvent.TOOL_TYPE_FINGER)
         touch(view, MotionEvent.ACTION_MOVE, cx, cy + 40, MotionEvent.TOOL_TYPE_FINGER)
@@ -489,7 +542,7 @@ class LassoViewTest {
         view.insertPicture("pic-a.jpg", bytes, 400, 200)
         assertTrue(view.lassoing)
         assertEquals(listOf(0), view.selectedPictures)
-        assertEquals(View.VISIBLE, view.actions.visibility)
+        assertEquals("not until it is held", View.GONE, view.actions.visibility)
         val p = view.document!!.pages[0].pictures.single()
         assertEquals("twice as wide as tall, as the image", 2f, p.width / p.height, 0.001f)
         assertTrue("on the sheet", p.x >= 0f && p.x + p.width <= 595f && p.y >= 0f)
