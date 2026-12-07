@@ -327,6 +327,22 @@ que definirla con Juanma.
   tablet o con un servicio aparte (Claude no recibe audio). Grabar no puede tocar el trazo ni
   gastar de más; transcribir en vivo cuesta batería, después de la clase casi nada. Preguntar
   al profe antes de grabar.
+- **Charla del 2026-12-07 (nada decidido, nada construido).** Claude propuso ideas de estudio
+  asistido (corregir y marcar sin resolver, pistas en tres niveles, repaso espaciado, mapa de la
+  materia): **a Juanma no le atrajeron, quedan descartadas por ahora.** Lo que sí le interesó:
+  - **Página nueva más rápida** (origen: Juanma): hoy hay que mantener el tirón 1,5 s
+    (`PULL_HOLD_MS` en `PageView.kt`); pidió la mitad. Propuesta de Claude (a confirmar en la
+    tablet): 0,75 s, y subir a 1 s si crea páginas sin querer. Es el único número a tocar.
+  - **Retomar donde dejaste** (origen: Claude, "me copa" de Juanma): al abrir un cuaderno caer en
+    la última página tocada, con el mismo zoom y posición. A revisar qué guarda hoy la app.
+  - **Botón del S Pen y gestos** (origen: Juanma): botón apretado + doble toque abre una nota nueva
+    de Samsung Notes; es un ajuste del sistema (Ajustes, Funciones avanzadas, S Pen: Crear nota y
+    Acciones aéreas), la app no puede bloquearlo. Ideas de Claude para Cuaderno: botón + doble
+    toque = deshacer, botón + toque = alternar pluma y resaltador, botón + lazo abre el lazo. El
+    botón hoy sirve de goma temporal. Regla: nunca mirar el botón mientras se escribe.
+  - Otras ideas de Claude sobre escribir, sin respuesta todavía: página que sigue hacia abajo sin
+    cortar el desarrollo, vista de favoritas de una materia lado a lado, PDF y hoja en blanco
+    partidos con zoom propio.
 
 ## 7. Cuándo frenar
 
