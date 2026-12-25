@@ -3,6 +3,17 @@
 Newest first. "origen" says who decided: Juanma, or Claude (a suggestion until he confirms).
 The plan (`plan.md`) is corrected here when reality contradicts it.
 
+## 2026-12-24
+
+- **The look of all his apps, here too** (origen: Juanma, "quiero todas las apps con nord bonito y todo" and,
+  of eleven Nord tones, "el 7 me gusta, quiero todo así, apps e iconos"). It lives in `~/projects/estilo`.
+  What changes here: the interface's accent is Nord's light blue #81A1C1 (`Ui.ACTION`), no longer celeste;
+  quiet text is #9AA4B6 (`Ui.QUIET`), easier to read; Lucide's line icons instead of Material Symbols
+  Rounded (`Glyphs.kt`, written by `estilo sync`); buttons are full pills; the app icon is the graphite
+  tile with the line drawing in light blue. The design stays the floating one of 2026-12-03.
+- **Saved ink does not move** (origen: Claude): `ACCENT` and `DIM` keep their old values because pens, paper and
+  the subjects' colours are stored with them (`NordTest`); only the interface moved to the two new names.
+
 ## 2026-12-05
 
 - **The selection's actions (Copiar, Cortar, Borrar) show only when held** (origen: Juanma,

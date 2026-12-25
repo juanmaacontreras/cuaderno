@@ -111,7 +111,7 @@ class RestorePanel(
             addView(Ui.text(activity, Strings.RESTORE_TITLE, 19f, Ui.BRIGHT, bold = true), LinearLayout.LayoutParams(0, -2, 1f))
             if (missing.isNotEmpty() && !busy) addView(Ui.button(activity, Strings.restoreAll(missing.size), filled = true) { restore(missing) })
         })
-        line(Ui.text(activity, Strings.RESTORE_WHAT, 13f, Ui.DIM), 8f)
+        line(Ui.text(activity, Strings.RESTORE_WHAT, 13f, Ui.QUIET), 8f)
         when {
             problem != null -> line(Ui.text(activity, problem!!, 14f, Ui.YELLOW), 18f)
             busy -> line(Ui.text(activity, Strings.RESTORING, 14f, Ui.TEXT), 18f)
@@ -121,7 +121,7 @@ class RestorePanel(
         if (list == null || busy) return
         for ((group, items) in list.groupBy { if (it.retired) Strings.RESTORE_TRASH else it.subject ?: Strings.RESTORE_NO_SUBJECT }) {
             val trash = items.first().retired
-            line(Ui.text(activity, group, 14f, if (trash) Ui.DIM else Ui.ACCENT, bold = true), 18f)
+            line(Ui.text(activity, group, 14f, if (trash) Ui.QUIET else Ui.ACTION, bold = true), 18f)
             for (f in items) line(Ui.row(activity).apply {
                 background = Ui.rounded(Ui.RAISED, 12f, activity)
                 setPadding(dp(16f), dp(10f), dp(12f), dp(10f))
@@ -129,7 +129,7 @@ class RestorePanel(
                 addView(Ui.text(activity, f.title, 15f, Ui.BRIGHT), LinearLayout.LayoutParams(0, -2, 1f))
                 if (f.id in here && !f.retired) addView(Ui.row(activity).apply {
                     addView(View(activity).apply { background = Icons.drawable("cloud-done", Ui.GREEN) }, LinearLayout.LayoutParams(dp(16f), dp(16f)))
-                    addView(Ui.text(activity, Strings.RESTORE_HERE, 13f, Ui.DIM).apply { setPadding(dp(6f), 0, dp(8f), 0) })
+                    addView(Ui.text(activity, Strings.RESTORE_HERE, 13f, Ui.QUIET).apply { setPadding(dp(6f), 0, dp(8f), 0) })
                 }) else addView(Ui.button(activity, Strings.RESTORE_ONE, filled = false) { restore(listOf(f)) })
             }, 8f)
         }

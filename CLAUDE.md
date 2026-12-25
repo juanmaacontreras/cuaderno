@@ -28,7 +28,8 @@ https://claude.ai/artifact/PHQmVerxfbkkCipzxGaF2d
   on the emulator (`tools/emulator.sh start`; stylus through `adb shell input stylus`) before releasing.
 - Never lose a note: atomic autosave, our own documented file format with a version number,
   always exportable to PDF. Read `docs/format.md` before touching `core`'s file code.
-- Code, comments and commits in English. UI text in Rioplatense Spanish. Look: Nord.
+- Code, comments and commits in English. UI text in Rioplatense Spanish. Look: the one of all his
+  apps, `~/projects/estilo` (its `docs/look.md`; `estilo sync cuaderno` writes `Glyphs.kt` and the app icon).
 - The starting point and the bar for stroke feel is Enlace's board:
   `~/projects/enlace/app/src/main/java/com/enlace/app/modules/board/BoardView.kt`.
 - Session tools (JDK 17, Gradle 8.9, Android SDK 35) go in the scratchpad:
