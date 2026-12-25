@@ -132,7 +132,7 @@ class LibraryActivity : Activity() {
         val head = Ui.row(this)
         val names = Ui.column(this)
         names.addView(Ui.text(this, when (shown) { null -> Strings.ALL; Library.NO_SUBJECT -> Strings.NO_SUBJECT; else -> shown!! }, 28f, Ui.BRIGHT, bold = true))
-        names.addView(Ui.text(this, Strings.notebooks(entries.size), 15f, Ui.DIM))
+        names.addView(Ui.text(this, Strings.notebooks(entries.size), 15f, Ui.QUIET))
         head.addView(names, LinearLayout.LayoutParams(0, -2, 1f))
         head.addView(Ui.pill(this, Strings.IMPORT_PDF, filled = false) { pickPdf() },
             LinearLayout.LayoutParams(-2, -2).apply { rightMargin = dp(12f) })
@@ -158,13 +158,13 @@ class LibraryActivity : Activity() {
             setOnClickListener { onClick() }
         }
         when {
-            glyph != null -> row.addView(View(this).apply { background = Icons.drawable(glyph, Ui.DIM) }, LinearLayout.LayoutParams(dp(20f), dp(20f)))
+            glyph != null -> row.addView(View(this).apply { background = Icons.drawable(glyph, Ui.QUIET) }, LinearLayout.LayoutParams(dp(20f), dp(20f)))
             color != null -> row.addView(dot(color))
             else -> row.addView(View(this), LinearLayout.LayoutParams(dp(12f), 1))
         }
         row.addView(Ui.text(this, name, 16f, if (on) Ui.BRIGHT else Ui.TEXT, bold = on).apply { maxLines = 1 },
             LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(12f) })
-        if (count > 0) row.addView(Ui.text(this, "$count", 14f, Ui.DIM))
+        if (count > 0) row.addView(Ui.text(this, "$count", 14f, Ui.QUIET))
         return row
     }
 
@@ -178,7 +178,7 @@ class LibraryActivity : Activity() {
 
     private fun grid(cards: List<View>, empty: String): View {
         val grid = Ui.column(this).apply { setPadding(0, 0, 0, dp(28f)) }
-        if (cards.isEmpty()) grid.addView(Ui.text(this, empty, 16f, Ui.DIM).apply { setPadding(0, dp(32f), 0, 0) })
+        if (cards.isEmpty()) grid.addView(Ui.text(this, empty, 16f, Ui.QUIET).apply { setPadding(0, dp(32f), 0, 0) })
         var row = Ui.row(this)
         for ((n, card) in cards.withIndex()) {
             if (n % columns == 0) {
@@ -196,7 +196,7 @@ class LibraryActivity : Activity() {
         val head = Ui.row(this)
         val names = Ui.column(this)
         names.addView(Ui.text(this, Strings.TRASH, 28f, Ui.BRIGHT, bold = true))
-        names.addView(Ui.text(this, Strings.TRASH_NOTE, 15f, Ui.DIM))
+        names.addView(Ui.text(this, Strings.TRASH_NOTE, 15f, Ui.QUIET))
         head.addView(names, LinearLayout.LayoutParams(0, -2, 1f))
         if (items.isNotEmpty()) head.addView(Ui.pill(this, Strings.EMPTY_TRASH, filled = false) { emptyTrash() })
         main.addView(head, LinearLayout.LayoutParams(-1, -2))
@@ -207,7 +207,7 @@ class LibraryActivity : Activity() {
             card.addView(sheet(page, null, pdf = false).apply { alpha = 0.75f })
             val name = if (item.kind == Trash.Kind.PAGE) Strings.pageOf(item.page + 1, item.title) else item.title
             card.addView(Ui.text(this, name, 15f, Ui.BRIGHT, bold = true).apply { setPadding(0, dp(10f), 0, 0); maxLines = 2 })
-            card.addView(Ui.text(this, Strings.daysLeft(trash.daysLeft(item, now)), 13f, Ui.DIM))
+            card.addView(Ui.text(this, Strings.daysLeft(trash.daysLeft(item, now)), 13f, Ui.QUIET))
             card
         }
         main.addView(grid(cards, Strings.TRASH_EMPTY), LinearLayout.LayoutParams(-1, 0, 1f))
@@ -253,7 +253,7 @@ class LibraryActivity : Activity() {
         setPadding(dp(30f), dp(26f), dp(30f), dp(26f))
         isClickable = true
         addView(Ui.text(this@LibraryActivity, title, 22f, Ui.BRIGHT, bold = true))
-        addView(Ui.text(this@LibraryActivity, note, 15f, Ui.DIM).apply { setPadding(0, dp(6f), 0, 0) })
+        addView(Ui.text(this@LibraryActivity, note, 15f, Ui.QUIET).apply { setPadding(0, dp(6f), 0, 0) })
     }
 
     /** A row of buttons at the bottom right of a card. */
@@ -282,7 +282,7 @@ class LibraryActivity : Activity() {
         card.addView(Ui.text(this, entry.title, 15f, Ui.BRIGHT, bold = true).apply { setPadding(0, dp(12f), 0, 0); maxLines = 2 })
         val about = if (entry.problem != null) Strings.UNREADABLE_SHORT else
             (if (entry.cover?.pdf != null) Strings.PDF + " · " else "") + Strings.pages(entry.pages) + " · " + day(entry.modified)
-        card.addView(Ui.text(this, about, 13f, if (entry.problem != null) Ui.YELLOW else Ui.DIM))
+        card.addView(Ui.text(this, about, 13f, if (entry.problem != null) Ui.YELLOW else Ui.QUIET))
         return card
     }
 
@@ -377,7 +377,7 @@ class LibraryActivity : Activity() {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
             imeOptions = EditorInfo.IME_ACTION_DONE
             setPadding(dp(16f), dp(13f), dp(16f), dp(13f))
-            background = GradientDrawable().apply { cornerRadius = dp(12f).toFloat(); setColor(Ui.BG); setStroke(dp(2f), Ui.ACCENT) }
+            background = GradientDrawable().apply { cornerRadius = dp(12f).toFloat(); setColor(Ui.BG); setStroke(dp(2f), Ui.ACTION) }
         }
         var paper = Paper.GRID
         private val chips = Ui.row(this@LibraryActivity)
@@ -429,7 +429,7 @@ class LibraryActivity : Activity() {
                 val on = option == subject
                 chips.addView(Ui.text(this@LibraryActivity, option ?: Strings.NO_SUBJECT, 15f, if (on) Ui.BG else Ui.TEXT, bold = on).apply {
                     setPadding(dp(16f), dp(9f), dp(16f), dp(9f))
-                    background = Ui.rounded(if (on) Ui.ACCENT else Ui.RAISED, 20f, this@LibraryActivity)
+                    background = Ui.rounded(if (on) Ui.ACTION else Ui.RAISED, 20f, this@LibraryActivity)
                     setOnClickListener { subject = option; renderChips() }
                 }, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8f) })
             }
@@ -449,14 +449,14 @@ class LibraryActivity : Activity() {
                     // Light whatever the setting: this shows the pattern, which dark paper keeps faint.
                     setImageBitmap(thumbnail(Page("x", Page.A4_WIDTH, Page.A4_HEIGHT, option, emptyList()), 96f, part = 0.3f, dark = false))
                     setPadding(edge, edge, edge, edge)
-                    if (on) background = GradientDrawable().apply { cornerRadius = dp(9f).toFloat(); setColor(Ui.ACCENT) }
+                    if (on) background = GradientDrawable().apply { cornerRadius = dp(9f).toFloat(); setColor(Ui.ACTION) }
                 })
                 item.addView(Ui.text(this@LibraryActivity, label, 14f, if (on) Ui.BRIGHT else Ui.TEXT, bold = on).apply { setPadding(0, dp(8f), 0, 0) })
                 papers.addView(item, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(22f) })
             }
         }
 
-        private fun label(text: String) = Ui.text(this@LibraryActivity, text, 14f, Ui.DIM).apply { setPadding(0, dp(20f), 0, dp(8f)) }
+        private fun label(text: String) = Ui.text(this@LibraryActivity, text, 14f, Ui.QUIET).apply { setPadding(0, dp(20f), 0, dp(8f)) }
     }
 
     private fun present(card: View, widthDp: Float) {
@@ -535,7 +535,7 @@ class LibraryActivity : Activity() {
             isSingleLine = true
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_WORDS
             setPadding(dp(16f), dp(13f), dp(16f), dp(13f))
-            background = GradientDrawable().apply { cornerRadius = dp(12f).toFloat(); setColor(Ui.BG); setStroke(dp(2f), Ui.ACCENT) }
+            background = GradientDrawable().apply { cornerRadius = dp(12f).toFloat(); setColor(Ui.BG); setStroke(dp(2f), Ui.ACTION) }
         }
         val problem = Ui.text(this, "", 14f, Ui.YELLOW).apply { visibility = View.GONE; setPadding(0, dp(10f), 0, 0) }
         fun create() {

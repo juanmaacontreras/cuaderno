@@ -112,9 +112,9 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
         if (!cloud.connected) {
             card.addView(Ui.text(activity, Strings.CLOUD_TITLE, 17f, Ui.BRIGHT, bold = true))
             line(Ui.text(activity, Strings.CLOUD_WHAT, 14f, Ui.TEXT))
-            line(Ui.text(activity, Strings.CLOUD_WHEN, 13f, Ui.DIM))
+            line(Ui.text(activity, Strings.CLOUD_WHEN, 13f, Ui.QUIET))
             line(Ui.button(activity, Strings.CLOUD_CONNECT, filled = true) { close(); cloud.connect(activity) }, 16f)
-            line(Ui.text(activity, Strings.CLOUD_WHICH, 12f, Ui.DIM), 8f)
+            line(Ui.text(activity, Strings.CLOUD_WHICH, 12f, Ui.QUIET), 8f)
             return
         }
         // Linked, Claude sees the page itself: ahora.png and its switch no longer matter.
@@ -128,8 +128,8 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
                 addView(View(activity).apply { background = Icons.drawable(glyph, color) }, LinearLayout.LayoutParams(dp(18f), dp(18f)))
                 addView(Ui.text(activity, status(), 14f, Ui.TEXT).apply { setPadding(dp(8f), 0, 0, 0) })
             }, 14f)
-            line(Ui.text(activity, Strings.CLOUD_WHERE, 13f, Ui.DIM), 6f)
-            line(Ui.text(activity, Strings.CLOUD_TAP, 13f, Ui.DIM), 6f)
+            line(Ui.text(activity, Strings.CLOUD_WHERE, 13f, Ui.QUIET), 6f)
+            line(Ui.text(activity, Strings.CLOUD_TAP, 13f, Ui.QUIET), 6f)
             rule()
         }
         backup?.let { b ->
@@ -142,9 +142,9 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
                 addView(View(activity).apply { background = Icons.drawable(glyph, color) }, LinearLayout.LayoutParams(dp(18f), dp(18f)))
                 addView(Ui.text(activity, backupStatus(b), 14f, Ui.TEXT).apply { setPadding(dp(8f), 0, 0, 0) })
             }, 12f)
-            line(Ui.text(activity, Strings.BACKUP_WHAT, 13f, Ui.DIM), 6f)
+            line(Ui.text(activity, Strings.BACKUP_WHAT, 13f, Ui.QUIET), 6f)
             onRestore?.let { open ->
-                line(Ui.text(activity, Strings.BACKUP_RESTORE, 14f, Ui.ACCENT).apply {
+                line(Ui.text(activity, Strings.BACKUP_RESTORE, 14f, Ui.ACTION).apply {
                     setPadding(0, dp(6f), 0, dp(2f))
                     setOnClickListener { close(); open() }
                 }, 10f)
@@ -163,15 +163,15 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
                 line(Ui.text(activity, Strings.CLAUDE_ON, 14f, Ui.TEXT), 10f)
             } else {
                 line(Ui.text(activity, Strings.CLAUDE_WHY, 14f, Ui.TEXT), 10f)
-                line(Ui.text(activity, Strings.CLAUDE_GOOGLE, 13f, Ui.DIM), 6f)
+                line(Ui.text(activity, Strings.CLAUDE_GOOGLE, 13f, Ui.QUIET), 6f)
                 line(Ui.button(activity, Strings.CLAUDE_ALLOW, filled = true) { close(); box.allow(activity) }, 12f)
             }
-            line(Ui.text(activity, Strings.CLAUDE_WHEN, 12f, Ui.DIM), 8f)
+            line(Ui.text(activity, Strings.CLAUDE_WHEN, 12f, Ui.QUIET), 8f)
             rule()
         }
         line(Ui.row(activity).apply {
-            addView(Ui.text(activity, cloud.account ?: Strings.CLOUD_ACCOUNT, 13f, Ui.DIM), LinearLayout.LayoutParams(0, -2, 1f))
-            addView(Ui.text(activity, Strings.CLOUD_DISCONNECT, 13f, Ui.ACCENT).apply {
+            addView(Ui.text(activity, cloud.account ?: Strings.CLOUD_ACCOUNT, 13f, Ui.QUIET), LinearLayout.LayoutParams(0, -2, 1f))
+            addView(Ui.text(activity, Strings.CLOUD_DISCONNECT, 13f, Ui.ACTION).apply {
                 setPadding(dp(8f), dp(6f), 0, dp(6f))
                 setOnClickListener { cloud.disconnect(); backup?.forget(); inbox?.forget(); fill() }
             })
@@ -189,13 +189,13 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
         card.addView(head)
         if (!l.linked) {
             line(Ui.text(activity, Strings.LIVE_HOW, 14f, Ui.TEXT))
-            line(Ui.text(activity, Strings.LIVE_BEFORE, 13f, Ui.DIM), 6f)
+            line(Ui.text(activity, Strings.LIVE_BEFORE, 13f, Ui.QUIET), 6f)
             return
         }
         val (word, color) = when (l.state) {
             ClaudeLive.State.LIVE -> Strings.LIVE_ON to Ui.GREEN
             ClaudeLive.State.OFFLINE -> Strings.LIVE_OFFLINE to Ui.YELLOW
-            else -> Strings.LIVE_CONNECTING to Ui.DIM
+            else -> Strings.LIVE_CONNECTING to Ui.QUIET
         }
         line(Ui.row(activity).apply {
             gravity = Gravity.CENTER_VERTICAL
@@ -205,10 +205,10 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
             addView(Ui.column(activity).apply {
                 setPadding(dp(12f), 0, 0, 0)
                 addView(Ui.text(activity, word, 14f, Ui.BRIGHT, bold = true))
-                if (l.state == ClaudeLive.State.LIVE) addView(Ui.text(activity, Strings.LIVE_ON_ABOUT, 13f, Ui.DIM))
+                if (l.state == ClaudeLive.State.LIVE) addView(Ui.text(activity, Strings.LIVE_ON_ABOUT, 13f, Ui.QUIET))
             })
         }, 14f)
-        line(Ui.text(activity, Strings.LIVE_USE, 13f, Ui.DIM))
+        line(Ui.text(activity, Strings.LIVE_USE, 13f, Ui.QUIET))
         line(Ui.row(activity).apply {
             gravity = Gravity.CENTER_VERTICAL
             addView(Ui.text(activity, Strings.LIVE_SHOW_LOOKS, 14f, Ui.TEXT), LinearLayout.LayoutParams(0, -2, 1f))
@@ -216,8 +216,8 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
         }, 12f)
         line(Ui.row(activity).apply {
             gravity = Gravity.CENTER_VERTICAL
-            addView(Ui.text(activity, Strings.liveLinkedAt((System.currentTimeMillis() - l.linkedAt) / 1000), 13f, Ui.DIM), LinearLayout.LayoutParams(0, -2, 1f))
-            addView(Ui.text(activity, Strings.LIVE_UNLINK, 13f, Ui.ACCENT).apply {
+            addView(Ui.text(activity, Strings.liveLinkedAt((System.currentTimeMillis() - l.linkedAt) / 1000), 13f, Ui.QUIET), LinearLayout.LayoutParams(0, -2, 1f))
+            addView(Ui.text(activity, Strings.LIVE_UNLINK, 13f, Ui.ACTION).apply {
                 setPadding(dp(8f), dp(6f), 0, dp(6f))
                 setOnClickListener { l.unlink(); fill() }
             })
@@ -248,8 +248,8 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
         card.addView(view, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(top) })
 
     private fun switch(on: Boolean, name: String): View = FrameLayout(activity).apply {
-        background = Ui.rounded(if (on) Ui.ACCENT else Ui.MUTED, 14f, activity)
-        addView(View(activity).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(if (on) Ui.BG else Ui.DIM) } },
+        background = Ui.rounded(if (on) Ui.ACTION else Ui.MUTED, 14f, activity)
+        addView(View(activity).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(if (on) Ui.BG else Ui.QUIET) } },
             FrameLayout.LayoutParams(dp(20f), dp(20f), Gravity.CENTER_VERTICAL or if (on) Gravity.END else Gravity.START).apply {
                 leftMargin = dp(4f); rightMargin = dp(4f)
             })
@@ -262,9 +262,9 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
     companion object {
         /** The backup's line, as in the approved design (fase6b-2-estados). */
         fun look(state: CloudBackup.State): Pair<String, Int> = when (state) {
-            CloudBackup.State.OFF -> "cloud-off" to Ui.DIM
-            CloudBackup.State.PENDING -> "cloud" to Ui.DIM
-            CloudBackup.State.RUNNING -> "cloud-up" to Ui.ACCENT
+            CloudBackup.State.OFF -> "cloud-off" to Ui.QUIET
+            CloudBackup.State.PENDING -> "cloud" to Ui.QUIET
+            CloudBackup.State.RUNNING -> "cloud-up" to Ui.ACTION
             CloudBackup.State.DONE -> "cloud-done" to Ui.GREEN
             CloudBackup.State.OFFLINE -> "cloud-off" to Ui.YELLOW
         }
@@ -273,14 +273,14 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
         fun look(state: ClaudeLive.State): Pair<String, Int> = when (state) {
             ClaudeLive.State.LIVE -> "cloud-done" to Ui.GREEN
             ClaudeLive.State.OFFLINE -> "cloud-off" to Ui.YELLOW
-            else -> "cloud" to Ui.DIM
+            else -> "cloud" to Ui.QUIET
         }
 
         /** Icon and colour of each state, as in the approved design (fase6-3-estados). */
         fun look(state: CloudNow.State): Pair<String, Int> = when (state) {
-            CloudNow.State.OFF -> "cloud-off" to Ui.DIM
-            CloudNow.State.WAITING -> "cloud" to Ui.DIM
-            CloudNow.State.UPLOADING -> "cloud-up" to Ui.ACCENT
+            CloudNow.State.OFF -> "cloud-off" to Ui.QUIET
+            CloudNow.State.WAITING -> "cloud" to Ui.QUIET
+            CloudNow.State.UPLOADING -> "cloud-up" to Ui.ACTION
             CloudNow.State.DONE -> "cloud-done" to Ui.GREEN
             CloudNow.State.OFFLINE -> "cloud-off" to Ui.YELLOW
         }

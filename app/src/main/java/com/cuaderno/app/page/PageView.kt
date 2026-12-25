@@ -421,7 +421,7 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
     /** "Pegar", over the page while there is something copied and the lasso is in hand. */
     val pasteChip: View = Ui.row(context).apply {
         val d = resources.displayMetrics.density
-        background = Ui.rounded(Ui.ACCENT, 22f, context)
+        background = Ui.rounded(Ui.ACTION, 22f, context)
         setPadding((18 * d).toInt(), (10 * d).toInt(), (22 * d).toInt(), (10 * d).toInt())
         elevation = 8 * d
         gravity = Gravity.CENTER_VERTICAL
@@ -446,7 +446,7 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
 
     val pasteHere: View = Ui.row(context).apply {
         val d = resources.displayMetrics.density
-        background = Ui.rounded(Ui.ACCENT, 22f, context)
+        background = Ui.rounded(Ui.ACTION, 22f, context)
         setPadding((18 * d).toInt(), (10 * d).toInt(), (22 * d).toInt(), (10 * d).toInt())
         elevation = 8 * d
         gravity = Gravity.CENTER_VERTICAL
@@ -1446,7 +1446,7 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
         val more = brush.tiles.draw(canvas, lifted?.pages ?: pages, dark, x, y, s, width, height, patient)
         if (dark) edges(canvas, pages, x, y, s, height)
         val taken = picked
-        val halo = if (taken?.touch == true) (if (dark) Ui.GREEN else Ui.GREEN_DEEP) else if (dark) Ui.ACCENT else Ui.ACCENT_DEEP
+        val halo = if (taken?.touch == true) (if (dark) Ui.GREEN else Ui.GREEN_DEEP) else if (dark) Ui.ACTION else Ui.ACCENT_DEEP
         val haloPt = HALO * resources.displayMetrics.density / s
         if (lifted == null && taken != null) pages.getOrNull(taken.page)?.let { page ->
             // What was taken, ringed: its halo over the tiles and the strokes again on top.
@@ -1484,8 +1484,8 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
             canvas.restore()
         }
         if (lifted != null) {
-            landingSheet(canvas, lifted, if (dark) Ui.ACCENT else Ui.ACCENT_DEEP)
-            box(canvas, if (dark) Ui.ACCENT else Ui.ACCENT_DEEP, resources.displayMetrics.density, sceneBox)
+            landingSheet(canvas, lifted, if (dark) Ui.ACTION else Ui.ACCENT_DEEP)
+            box(canvas, if (dark) Ui.ACTION else Ui.ACCENT_DEEP, resources.displayMetrics.density, sceneBox)
         }
         held?.let {
             canvas.save()
@@ -1520,19 +1520,19 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
         ring.strokeCap = Paint.Cap.ROUND
         if (ready) {
             ring.style = Paint.Style.FILL
-            ring.color = Ui.ACCENT
+            ring.color = Ui.ACTION
             ring.alpha = alpha
             canvas.drawCircle(cx, cy, r, ring)
         } else {
             ring.style = Paint.Style.STROKE
             ring.strokeWidth = 2f * d
-            ring.color = Ui.DIM
+            ring.color = Ui.QUIET
             ring.alpha = alpha
             canvas.drawCircle(cx, cy, r, ring)
             if (far && done > 0f) {
                 // The hold so far, clockwise from the top.
                 ring.strokeWidth = 4f * d
-                ring.color = Ui.ACCENT
+                ring.color = Ui.ACTION
                 ring.alpha = alpha
                 canvas.drawArc(cx - r, cy - r, cx + r, cy + r, -90f, 360f * done, false, ring)
             }
@@ -1545,7 +1545,7 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
         canvas.drawLine(cx, cy - 9f * d, cx, cy + 9f * d, ring)
         val text = brush.pullText
         text.textSize = 15f * d
-        text.color = if (ready) Ui.TEXT else Ui.DIM
+        text.color = if (ready) Ui.TEXT else Ui.QUIET
         text.alpha = alpha
         val say = when {
             ready -> Strings.PULL_LET_GO
@@ -1606,7 +1606,7 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
             strokeWidth = 2f * d
-            color = Ui.ACCENT
+            color = Ui.ACTION
             pathEffect = DashPathEffect(floatArrayOf(8f * d, 6f * d), 0f)
         }
         private val r = RectF()
@@ -1646,7 +1646,7 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
 
         override fun onDraw(canvas: Canvas) {
             // The light blue is lost on light paper: the deep one there.
-            paint.color = if (darkPaper) Ui.ACCENT else Ui.ACCENT_DEEP
+            paint.color = if (darkPaper) Ui.ACTION else Ui.ACCENT_DEEP
             if (looping && rectangle) {
                 val l = minOf(rectX0, rectX1); val t = minOf(rectY0, rectY1)
                 val r = maxOf(rectX0, rectX1); val b = maxOf(rectY0, rectY1)

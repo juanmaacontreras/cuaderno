@@ -1,15 +1,45 @@
-/* Nord, light and dark following the system. */
-:root { --bg:#eceff4; --card:#dfe4ec; --text:#2e3440; --dim:#4c566a; --accent:#5e81ac; }
-@media (prefers-color-scheme: dark) {
-  :root { --bg:#2e3440; --card:#3b4252; --text:#eceff4; --dim:#d8dee9; --accent:#88c0d0; }
+/* Nord, light and dark with the system: the same block in all of Juanma's apps, written by
+   `estilo sync` (~/projects/estilo), never edited here.
+   estilo:tokens */
+:root {
+  --paper:#ECEFF4; --card:#FAFBFC; --surface2:#E5E9F0; --raised:#FAFBFC; --ink:#2E3440;
+  --inkSoft:#4C566A; --muted:#7A869B; --line:#D8DEE9; --indigo:#5E81AC; --live:#3F86B0;
+  --paused:#C2784F; --danger:#BF616A; --up:#5F8A4E; --orange:#B4694F; --purple:#8A6585;
+  --onAccent:#FFFFFF; --shadow:0 1px 2px rgba(46,52,64,.05), 0 2px 8px rgba(46,52,64,.06);
+  --shadowUp:0 8px 30px rgba(46,52,64,.2); --scrim:rgba(46,52,64,.4);
+  color-scheme:light;
 }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper:#2E3440; --card:#3B4252; --surface2:#434C5E; --raised:#4C566A; --ink:#ECEFF4;
+    --inkSoft:#D8DEE9; --muted:#9AA4B6; --line:#434C5E; --indigo:#81A1C1; --live:#88C0D0;
+    --paused:#EBCB8B; --danger:#BF616A; --up:#A3BE8C; --orange:#D08770; --purple:#B48EAD;
+    --onAccent:#2E3440; --shadow:none; --shadowUp:0 8px 30px rgba(0,0,0,.35); --scrim:rgba(20,24,31,.6);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper:#2E3440; --card:#3B4252; --surface2:#434C5E; --raised:#4C566A; --ink:#ECEFF4;
+  --inkSoft:#D8DEE9; --muted:#9AA4B6; --line:#434C5E; --indigo:#81A1C1; --live:#88C0D0;
+  --paused:#EBCB8B; --danger:#BF616A; --up:#A3BE8C; --orange:#D08770; --purple:#B48EAD;
+  --onAccent:#2E3440; --shadow:none; --shadowUp:0 8px 30px rgba(0,0,0,.35); --scrim:rgba(20,24,31,.6);
+  color-scheme:dark;
+}
+:root {
+  --accentSoft:color-mix(in srgb, var(--indigo) 13%, var(--card));
+  --liveSoft:color-mix(in srgb, var(--live) 12%, var(--card));
+  --pausedSoft:color-mix(in srgb, var(--paused) 13%, var(--card));
+  --dangerSoft:color-mix(in srgb, var(--danger) 12%, var(--card));
+  --upSoft:color-mix(in srgb, var(--up) 13%, var(--card)); --r-lg:22px; --r-md:16px; --r-sm:12px;
+  --r-dialog:28px; --font:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+}
+/* estilo:end */
 * { box-sizing: border-box; }
-body { margin:0; background:var(--bg); color:var(--text);
-  font:17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.6 var(--font); -webkit-font-smoothing:antialiased; }
 main { max-width: 42rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
-h1 { font-size: 2rem; margin: 0 0 .25rem; }
-h2 { font-size: 1.2rem; margin: 2rem 0 .5rem; }
-p, li { color: var(--dim); }
-a { color: var(--accent); }
-.card { background: var(--card); border-radius: 12px; padding: 1rem 1.25rem; margin: 1.5rem 0; }
+h1 { font-size: 1.9rem; font-weight: 800; letter-spacing: -.6px; margin: 0 0 .25rem; }
+h2 { font-size: 1.15rem; font-weight: 700; margin: 2rem 0 .5rem; }
+p, li { color: var(--inkSoft); }
+a { color: var(--indigo); }
+.card { background: var(--card); border-radius: var(--r-lg); box-shadow: var(--shadow); padding: 1.1rem 1.3rem; margin: 1.5rem 0; }
 .card p { margin: 0; }

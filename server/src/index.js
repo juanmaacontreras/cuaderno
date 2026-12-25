@@ -42,8 +42,8 @@ function linkPage(origin, code) {
 <title>Vincular Cuaderno</title><style>
 body{margin:0;min-height:100vh;display:grid;place-items:center;background:#2E3440;color:#D8DEE9;font:16px/1.5 system-ui,sans-serif}
 main{max-width:420px;padding:32px;text-align:center}h1{color:#ECEFF4;font-size:22px;margin:0 0 8px}
-a.go{display:inline-block;margin:24px 0 12px;padding:14px 28px;border-radius:24px;background:#88C0D0;color:#2E3440;font-weight:700;text-decoration:none}
-p.small{color:#8792A8;font-size:14px}a{color:#88C0D0}</style></head><body><main>
+a.go{display:inline-block;margin:24px 0 12px;padding:14px 28px;border-radius:24px;background:#81A1C1;color:#2E3440;font-weight:700;text-decoration:none}
+p.small{color:#9AA4B6;font-size:14px}a{color:#81A1C1}</style></head><body><main>
 <h1>Conectar Cuaderno con Claude</h1><p>Desde la tablet, tocá el botón: Cuaderno se vincula solo.</p>
 <a class="go" href="${intent}">Abrir en Cuaderno</a>
 <p class="small">¿No abre? <a href="cuaderno://vincular?${query}">Probá este enlace</a>. El código vale 10 minutos.</p>

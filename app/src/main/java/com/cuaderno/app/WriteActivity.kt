@@ -227,7 +227,7 @@ class WriteActivity : Activity() {
         }
         updateButton = Ui.pill(this, Strings.UPDATE, true) { installUpdate() }.apply { visibility = View.GONE }
         claudeText = Ui.text(this, "", 15f, Ui.BRIGHT).apply { setPadding(Ui.dp(this@WriteActivity, 10f), 0, Ui.dp(this@WriteActivity, 18f), 0) }
-        claudeAction = Ui.text(this, "", 15f, Ui.ACCENT, bold = true)
+        claudeAction = Ui.text(this, "", 15f, Ui.ACTION, bold = true)
         claudeNotice = Ui.row(this).apply {
             Ui.float(this, 22f)
             setPadding(Ui.dp(this@WriteActivity, 16f), Ui.dp(this@WriteActivity, 12f), Ui.dp(this@WriteActivity, 16f), Ui.dp(this@WriteActivity, 12f))

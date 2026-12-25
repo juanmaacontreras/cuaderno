@@ -89,7 +89,7 @@ class PagesPanel(
         gravity = Gravity.CENTER_VERTICAL
         setPadding(dp(10f), 0, dp(10f), dp(12f))
     }
-    private val empty = Ui.text(activity, Strings.NO_FAVOURITES, 14f, Ui.DIM).apply {
+    private val empty = Ui.text(activity, Strings.NO_FAVOURITES, 14f, Ui.QUIET).apply {
         setPadding(dp(18f), dp(12f), dp(18f), 0)
     }
 
@@ -177,17 +177,17 @@ class PagesPanel(
         indexMarked = at
     }
 
-    private fun note(text: String) = Ui.text(activity, text, 14f, Ui.DIM).apply {
+    private fun note(text: String) = Ui.text(activity, text, 14f, Ui.QUIET).apply {
         setPadding(dp(4f), dp(12f), dp(4f), 0)
     }
 
     private fun indexLine(entry: PdfIndex.Entry): View = Ui.row(activity).apply {
         gravity = Gravity.CENTER_VERTICAL
         setPadding(dp(8f) + dp(12f) * entry.depth, dp(10f), dp(8f), dp(10f))
-        addView(Ui.text(activity, entry.title, if (entry.depth == 0) 14f else 13f, if (entry.depth == 0) Ui.TEXT else Ui.DIM,
+        addView(Ui.text(activity, entry.title, if (entry.depth == 0) 14f else 13f, if (entry.depth == 0) Ui.TEXT else Ui.QUIET,
             bold = entry.depth == 0).apply { maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END },
             LinearLayout.LayoutParams(0, -2, 1f))
-        addView(Ui.text(activity, "${entry.page + 1}", 13f, Ui.DIM).apply { setPadding(dp(8f), 0, 0, 0) })
+        addView(Ui.text(activity, "${entry.page + 1}", 13f, Ui.QUIET).apply { setPadding(dp(8f), 0, 0, 0) })
         setOnClickListener { page.showPage(entry.page) }
     }
 
@@ -197,7 +197,7 @@ class PagesPanel(
             gravity = Gravity.CENTER
             // Narrow enough for three pills in the panel's width (the third is the index's).
             setPadding(dp(10f), dp(6f), dp(10f), dp(6f))
-            background = if (chosen) Ui.rounded(Ui.ACCENT, 14f, activity) else null
+            background = if (chosen) Ui.rounded(Ui.ACTION, 14f, activity) else null
             setOnClickListener { onClick() }
             contentDescription = label.ifEmpty { Strings.STAR }
         }
@@ -236,7 +236,7 @@ class PagesPanel(
         val number = Ui.row(activity).apply {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(0, dp(5f), 0, dp(14f))
-            addView(Ui.text(activity, "${index + 1}", 13f, Ui.DIM))
+            addView(Ui.text(activity, "${index + 1}", 13f, Ui.QUIET))
             if (sheet.favourite) addView(View(activity).apply { background = Icons.drawable("star", Ui.YELLOW) },
                 LinearLayout.LayoutParams(dp(14f), dp(14f)).apply { leftMargin = dp(6f) })
         }
@@ -273,9 +273,9 @@ class PagesPanel(
 
     private fun ringOn(item: View, on: Boolean) {
         val group = item as LinearLayout
-        group.getChildAt(0).background = if (on) GradientDrawable().apply { cornerRadius = dp(9f).toFloat(); setColor(Ui.ACCENT) } else null
+        group.getChildAt(0).background = if (on) GradientDrawable().apply { cornerRadius = dp(9f).toFloat(); setColor(Ui.ACTION) } else null
         ((group.getChildAt(1) as ViewGroup).getChildAt(0) as android.widget.TextView).apply {
-            setTextColor(if (on) Ui.BRIGHT else Ui.DIM)
+            setTextColor(if (on) Ui.BRIGHT else Ui.QUIET)
             typeface = if (on) android.graphics.Typeface.DEFAULT_BOLD else android.graphics.Typeface.DEFAULT
         }
     }
