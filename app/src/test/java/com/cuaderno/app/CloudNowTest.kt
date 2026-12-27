@@ -33,6 +33,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.Duration
+import com.cuaderno.app.page.Render
 
 /** The page being viewed goes to the Drive when the rule says, and the top bar's cloud says how it went. */
 @RunWith(RobolectricTestRunner::class)
@@ -59,7 +60,7 @@ class CloudNowTest {
 
     private val label = CloudNow.Label("Circuitos", "Teoría")
     private fun page(lines: Int) = Page("p", 595f, 842f, Paper.GRID, (0 until lines).map { i ->
-        StrokeBuilder(Tool.PEN, Ui.BG, 1.1f).apply { add(100f, 100f + 20f * i, 0.5f, 0f); add(300f, 100f + 20f * i, 0.5f, 10f) }.build()
+        StrokeBuilder(Tool.PEN, Render.INK_ON_LIGHT, 1.1f).apply { add(100f, 100f + 20f * i, 0.5f, 0f); add(300f, 100f + 20f * i, 0.5f, 10f) }.build()
     })
     private fun at(p: Page, index: Int = 0) = ShowRule.Shown("nb", index, 3, p)
 

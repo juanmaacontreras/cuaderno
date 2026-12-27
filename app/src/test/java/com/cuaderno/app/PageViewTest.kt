@@ -79,8 +79,8 @@ class PageViewTest {
         assertEquals(200f, stroke.x(stroke.size - 1), 0.01f)
         assertEquals(1.1f, stroke.width)
         val image = view.snapshot()
-        assertEquals(Ui.BG, image.getPixel(300, 208))
-        assertEquals(Ui.BRIGHT, image.getPixel(300, 240))
+        assertEquals(Render.INK_ON_LIGHT, image.getPixel(300, 208))
+        assertEquals(Render.PAPER_LIGHT, image.getPixel(300, 240))
     }
 
     @Test fun theLineIsAsWideAtAnyPressure() {
@@ -89,7 +89,7 @@ class PageViewTest {
         view.penDown(208f, 208f, false, 0, pressure = 0.05f); view.penMove(608f, 208f, 10, pressure = 0.05f); view.penUp()
         view.penDown(208f, 408f, false, 0, pressure = 1f); view.penMove(608f, 408f, 10, pressure = 1f); view.penUp()
         val image = view.snapshot()
-        fun thickness(y: Int) = (y - 10..y + 10).count { image.getPixel(400, it) == Ui.BG }
+        fun thickness(y: Int) = (y - 10..y + 10).count { image.getPixel(400, it) == Render.INK_ON_LIGHT }
         assertTrue(thickness(208) > 0)
         assertEquals(thickness(208), thickness(408))
         // What the pen reported is still kept, for a brush that wants it later.
@@ -99,13 +99,13 @@ class PageViewTest {
     @Test fun thePaperCanBeLightOrDarkAndPlainInkFollowsIt() {
         val view = page()
         line(view, 208f, 208f, 408f, 208f)
-        assertEquals(Ui.BG, view.snapshot().getPixel(300, 208))      // dark ink on light paper
+        assertEquals(Render.INK_ON_LIGHT, view.snapshot().getPixel(300, 208))  // dark ink on light paper
         view.darkPaper = true
         val dark = view.snapshot()
-        assertEquals(Ui.BRIGHT, dark.getPixel(300, 208))             // the same stroke, light on dark
-        assertEquals(Ui.BG, dark.getPixel(300, 240))
-        // The file keeps what was written, whatever paper shows it.
-        assertEquals(Ui.BG, view.document!!.pages[0].strokes[0].color)
+        assertEquals(Render.INK_ON_DARK, dark.getPixel(300, 208))    // the same stroke, light on dark
+        assertEquals(Render.PAPER_DARK, dark.getPixel(300, 240))
+        // The file keeps what was written, whatever paper shows it. Written out: every note of his has it.
+        assertEquals(0xFF2E3440.toInt(), view.document!!.pages[0].strokes[0].color)  // estilo:keep
         view.color = Ui.RED
         line(view, 208f, 308f, 408f, 308f)
         assertEquals(Ui.RED, view.snapshot().getPixel(300, 308))
@@ -139,7 +139,7 @@ class PageViewTest {
         fun near(a: Int, b: Int) = (0..2).all { kotlin.math.abs((a shr (it * 8) and 255) - (b shr (it * 8) and 255)) <= 3 }
         for (y in 160..250) if (y !in 200..216) assertTrue("y $y", near(after.getPixel(305, y), live.getPixel(305, y)))
         assertTrue(near(blend, after.getPixel(308, 180)))
-        assertEquals(Ui.BG, after.getPixel(308, 208))                 // the ink crossing it stays sharp, on top
+        assertEquals(Render.INK_ON_LIGHT, after.getPixel(308, 208))   // the ink crossing it stays sharp, on top
     }
 
     @Test fun aFingerMovesThePageAndNeverWrites() {
@@ -277,7 +277,7 @@ class PageViewTest {
         view.penUp()
         val circle = view.document!!.pages[0].strokes[3]
         assertEquals(73, circle.size)
-        assertEquals(Ui.BG, image.getPixel(600, 200))            // the top of the round circle
+        assertEquals(Render.INK_ON_LIGHT, image.getPixel(600, 200))  // the top of the round circle
         view.document!!.undo()
         assertEquals(3, view.document!!.pages[0].strokes.size)   // one undo takes the shape away
     }

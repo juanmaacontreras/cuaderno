@@ -30,7 +30,7 @@ class RestorePanel(
 ) {
     /** Dims the screen; a tap outside the panel closes it. */
     val layer: FrameLayout = FrameLayout(activity).apply {
-        setBackgroundColor(0xB32E3440.toInt())  // Nord's background, 70 %
+        setBackgroundColor(0xB319191B.toInt())  // the background, 70 %
         visibility = View.GONE
         setOnClickListener { close() }
     }

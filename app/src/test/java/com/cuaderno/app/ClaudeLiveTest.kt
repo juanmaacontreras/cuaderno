@@ -33,6 +33,7 @@ import org.robolectric.annotation.GraphicsMode
 import java.io.File
 import java.util.Base64
 import java.util.concurrent.CopyOnWriteArrayList
+import com.cuaderno.app.page.Render
 
 /**
  * Claude, live (docs/conector.md): the real screen against a stand-in connector. Linking, the
@@ -86,7 +87,7 @@ class ClaudeLiveTest {
         val doc = Document(Notebook("nb", "Fase 2", "2026-12-02T10:00:00-03:00", "2026-12-02T10:00:00-03:00", emptyList()))
         for (i in 0..1) {
             if (i > 0) doc.addPage()
-            doc.add(i, StrokeBuilder(Tool.PEN, Ui.BG, 1.1f).apply { add(100f, 100f, 0.5f, 0f); add(300f, 100f, 0.5f, 10f) }.build())
+            doc.add(i, StrokeBuilder(Tool.PEN, Render.INK_ON_LIGHT, 1.1f).apply { add(100f, 100f, 0.5f, 0f); add(300f, 100f, 0.5f, 10f) }.build())
         }
         NotebookFile.write(file, doc.notebook("2026-12-02T10:00:00-03:00"))
         val intent = Intent(context, WriteActivity::class.java).putExtra(WriteActivity.NOTEBOOK, file.path)

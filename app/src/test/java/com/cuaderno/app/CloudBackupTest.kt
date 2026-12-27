@@ -35,6 +35,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import com.cuaderno.app.page.Render
 
 /**
  * The notebooks backed up in a stand-in Drive through the app's own code (the run, the requests,
@@ -68,7 +69,7 @@ class CloudBackupTest {
 
     @After fun stop() { CloudBackup.shared = null; drive.close() }
 
-    private fun stroke(y: Float) = StrokeBuilder(Tool.PEN, Ui.BG, 1.1f).apply {
+    private fun stroke(y: Float) = StrokeBuilder(Tool.PEN, Render.INK_ON_LIGHT, 1.1f).apply {
         for (i in 0..10) add(100f + i * 8f, y + i, 0.5f, i * 4f)
     }.build()
 

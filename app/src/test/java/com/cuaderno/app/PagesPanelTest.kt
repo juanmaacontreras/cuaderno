@@ -30,6 +30,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import com.cuaderno.app.page.Render
 
 /** The pages panel: see the notebook's pages, go to one, add, copy, re-paper and reorder them, and it is all saved. */
 @RunWith(RobolectricTestRunner::class)
@@ -46,7 +47,7 @@ class PagesPanelTest {
         val doc = Document(Notebook("nb", "Cuaderno", "2026-11-17T10:00:00-03:00", "2026-11-17T10:00:00-03:00", emptyList()))
         for ((i, y) in listOf(100f, 200f, 300f).withIndex()) {
             if (i > 0) doc.addPage()
-            doc.add(i, StrokeBuilder(Tool.PEN, Ui.BG, 1.1f).apply { add(100f, y, 0.5f, 0f); add(300f, y, 0.5f, 10f) }.build())
+            doc.add(i, StrokeBuilder(Tool.PEN, Render.INK_ON_LIGHT, 1.1f).apply { add(100f, y, 0.5f, 0f); add(300f, y, 0.5f, 10f) }.build())
         }
         NotebookFile.write(file, doc.notebook("2026-11-17T10:00:00-03:00"))
         val intent = Intent(RuntimeEnvironment.getApplication(), WriteActivity::class.java).putExtra(WriteActivity.NOTEBOOK, file.path)

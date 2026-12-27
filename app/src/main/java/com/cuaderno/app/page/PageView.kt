@@ -1446,7 +1446,7 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
         val more = brush.tiles.draw(canvas, lifted?.pages ?: pages, dark, x, y, s, width, height, patient)
         if (dark) edges(canvas, pages, x, y, s, height)
         val taken = picked
-        val halo = if (taken?.touch == true) (if (dark) Ui.GREEN else Ui.GREEN_DEEP) else if (dark) Ui.ACTION else Ui.ACCENT_DEEP
+        val halo = if (taken?.touch == true) (if (dark) Ui.GREEN else Ui.GREEN_DEEP) else if (dark) Ui.ACTION else Ui.ACTION_DEEP
         val haloPt = HALO * resources.displayMetrics.density / s
         if (lifted == null && taken != null) pages.getOrNull(taken.page)?.let { page ->
             // What was taken, ringed: its halo over the tiles and the strokes again on top.
@@ -1484,8 +1484,8 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
             canvas.restore()
         }
         if (lifted != null) {
-            landingSheet(canvas, lifted, if (dark) Ui.ACTION else Ui.ACCENT_DEEP)
-            box(canvas, if (dark) Ui.ACTION else Ui.ACCENT_DEEP, resources.displayMetrics.density, sceneBox)
+            landingSheet(canvas, lifted, if (dark) Ui.ACTION else Ui.ACTION_DEEP)
+            box(canvas, if (dark) Ui.ACTION else Ui.ACTION_DEEP, resources.displayMetrics.density, sceneBox)
         }
         held?.let {
             canvas.save()
@@ -1576,7 +1576,7 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             style = Paint.Style.STROKE
             strokeWidth = 1.5f * resources.displayMetrics.density
-            color = 0xFF8792A8.toInt()  // reads on light and dark paper
+            color = 0xFF8B8C8E.toInt()  // reads on light and dark paper
         }
 
         fun show(x: Float, y: Float) {
@@ -1645,8 +1645,8 @@ class PageView(context: Context, lowLatency: Boolean) : FrameLayout(context) {
         }
 
         override fun onDraw(canvas: Canvas) {
-            // The light blue is lost on light paper: the deep one there.
-            paint.color = if (darkPaper) Ui.ACTION else Ui.ACCENT_DEEP
+            // The accent is lost on light paper: the deep one there.
+            paint.color = if (darkPaper) Ui.ACTION else Ui.ACTION_DEEP
             if (looping && rectangle) {
                 val l = minOf(rectX0, rectX1); val t = minOf(rectY0, rectY1)
                 val r = maxOf(rectX0, rectX1); val b = maxOf(rectY0, rectY1)

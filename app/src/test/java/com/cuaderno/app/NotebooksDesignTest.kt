@@ -111,13 +111,13 @@ class NotebooksDesignTest {
             if (on) background = Ui.rounded(Ui.RAISED, 12f, context)
         }
         when {
-            glyph != null -> row.addView(icon(glyph, Ui.DIM, 20f))
+            glyph != null -> row.addView(icon(glyph, Ui.QUIET, 20f))
             color != null -> row.addView(dot(color))
             else -> row.addView(View(context), LinearLayout.LayoutParams(dp(12f), 1))
         }
         row.addView(Ui.text(context, name, 16f, if (on) Ui.BRIGHT else Ui.TEXT, bold = on),
             LinearLayout.LayoutParams(0, -2, 1f).apply { marginStart = dp(12f) })
-        if (count > 0) row.addView(Ui.text(context, "$count", 14f, Ui.DIM))
+        if (count > 0) row.addView(Ui.text(context, "$count", 14f, Ui.QUIET))
         return row
     }
 
@@ -151,7 +151,7 @@ class NotebooksDesignTest {
         val head = Ui.row(context)
         val names = Ui.column(context)
         names.addView(Ui.text(context, "Circuitos", 28f, Ui.BRIGHT, bold = true))
-        names.addView(Ui.text(context, "5 cuadernos", 15f, Ui.DIM))
+        names.addView(Ui.text(context, "5 cuadernos", 15f, Ui.QUIET))
         head.addView(names)
         head.addView(stretch())
         head.addView(Ui.button(context, "+  Cuaderno nuevo", filled = true) {})
@@ -166,7 +166,7 @@ class NotebooksDesignTest {
             val card = Ui.column(context)
             card.addView(picture(thumbnail(cover.page, 168f)))
             card.addView(Ui.text(context, cover.title, 15f, Ui.BRIGHT, bold = true).apply { setPadding(0, dp(10f), 0, 0) })
-            card.addView(Ui.text(context, cover.about, 13f, Ui.DIM))
+            card.addView(Ui.text(context, cover.about, 13f, Ui.QUIET))
             row.addView(card, LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(30f) })
         }
 
@@ -188,18 +188,18 @@ class NotebooksDesignTest {
             setPadding(dp(30f), dp(26f), dp(30f), dp(26f))
         }
         card.addView(Ui.text(context, "Cuaderno nuevo", 22f, Ui.BRIGHT, bold = true))
-        card.addView(Ui.text(context, "Nombre", 14f, Ui.DIM).apply { setPadding(0, dp(20f), 0, dp(8f)) })
+        card.addView(Ui.text(context, "Nombre", 14f, Ui.QUIET).apply { setPadding(0, dp(20f), 0, dp(8f)) })
         card.addView(Ui.text(context, "Guía 3 · filtros", 17f, Ui.BRIGHT).apply {
             setPadding(dp(16f), dp(13f), dp(16f), dp(13f))
             background = GradientDrawable().apply { cornerRadius = dp(12f).toFloat(); setColor(Ui.BG); setStroke(dp(2f), Ui.ACCENT) }
         }, LinearLayout.LayoutParams(-1, -2))
-        card.addView(Ui.text(context, "Materia", 14f, Ui.DIM).apply { setPadding(0, dp(20f), 0, dp(8f)) })
+        card.addView(Ui.text(context, "Materia", 14f, Ui.QUIET).apply { setPadding(0, dp(20f), 0, dp(8f)) })
         val subjects = Ui.row(context)
         for ((i, name) in listOf("Circuitos", "Física II", "Análisis II", "Electrónica", "+").withIndex()) {
             subjects.addView(pill(name, i == 0), LinearLayout.LayoutParams(-2, -2).apply { marginEnd = dp(8f) })
         }
         card.addView(subjects)
-        card.addView(Ui.text(context, "Papel", 14f, Ui.DIM).apply { setPadding(0, dp(20f), 0, dp(8f)) })
+        card.addView(Ui.text(context, "Papel", 14f, Ui.QUIET).apply { setPadding(0, dp(20f), 0, dp(8f)) })
         val papers = Ui.row(context).apply { gravity = Gravity.TOP }
         for ((paper, name) in listOf(Paper.GRID to "Cuadriculado", Paper.RULED to "Rayado", Paper.DOTTED to "Punteado", Paper.BLANK to "Liso")) {
             val on = paper == Paper.GRID
@@ -241,7 +241,7 @@ class NotebooksDesignTest {
         for ((n, sheet) in sheets.withIndex()) {
             val item = Ui.column(activity).apply { gravity = Gravity.CENTER_HORIZONTAL }
             item.addView(picture(thumbnail(sheet, 132f), ring = n == 0))
-            item.addView(Ui.text(activity, "${n + 1}", 13f, if (n == 0) Ui.BRIGHT else Ui.DIM, bold = n == 0).apply { setPadding(0, dp(5f), 0, dp(14f)) })
+            item.addView(Ui.text(activity, "${n + 1}", 13f, if (n == 0) Ui.BRIGHT else Ui.QUIET, bold = n == 0).apply { setPadding(0, dp(5f), 0, dp(14f)) })
             panel.addView(item)
         }
         // Over the page, not beside it: opening it does not shrink the sheet or move the writing.

@@ -19,7 +19,7 @@ https://claude.ai/artifact/PHQmVerxfbkkCipzxGaF2d
 - One session, one change, one PR. Every decision goes in `docs/decisions.md`, the state in
   `docs/status.md`. What stays only in the chat is lost.
 - Modules: `core` (plain Kotlin: model, file format, pen recordings; most logic belongs here),
-  `kit` (Nord `Ui` and `Updater`, shared with his other apps; never style a view by hand),
+  `kit` (`Ui`, the look, and `Updater`, shared with his other apps; never style a view by hand),
   `app` (Android; text in `Strings.kt`; the page is `page/PageView.kt` and `page/Render.kt`),
   `server/` (the connector to Claude, Cloudflare; `docs/conector.md`).
 - His way of writing: tools on the left edge, A4 sheets, a fixed-width line (no pressure),

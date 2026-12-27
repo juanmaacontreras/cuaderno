@@ -3,6 +3,15 @@
 Newest first. "origen" says who decided: Juanma, or Claude (a suggestion until he confirms).
 The plan (`plan.md`) is corrected here when reality contradicts it.
 
+## 2026-12-27
+
+- **Carbón, greys, instead of Nord's blue** (origen: Juanma, "armemos carbón", for every app and the desktop, and with a
+  way back: "que no sea un quilombo"). `estilo` repaints `Ui.kt` and the rest, either way.
+- **What is saved in a note is no longer tied to the look** (origen: Claude). The inks and highlighters keep their values
+  and say `estilo:keep`: `Render.INK_ON_LIGHT` and `INK_ON_DARK`, `Ui.ACCENT`, `ACCENT_DEEP`, `GREEN_DEEP`, `ORANGE`. The
+  interface over light paper has its own accent, `Ui.ACTION_DEEP`, and `Ui.DIM` is gone. Paper and rules do follow the
+  look: a file only says light or dark. The picture Claude reads (`NowImage`) keeps its caption's ink.
+
 ## 2026-12-24
 
 - **The look of all his apps, here too** (origen: Juanma, "quiero todas las apps con nord bonito y todo" and,

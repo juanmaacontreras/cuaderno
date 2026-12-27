@@ -70,7 +70,7 @@ class PdfExportTest {
         return out.toByteArray()
     }
 
-    private fun line(x0: Float, y0: Float, x1: Float, y1: Float, color: Int = Ui.BG, tool: Tool = Tool.PEN, width: Float = 4f): Stroke =
+    private fun line(x0: Float, y0: Float, x1: Float, y1: Float, color: Int = Render.INK_ON_LIGHT, tool: Tool = Tool.PEN, width: Float = 4f): Stroke =
         StrokeBuilder(tool, color, width).apply {
             for (i in 0..10) add(x0 + (x1 - x0) * i / 10, y0 + (y1 - y0) * i / 10, 0.5f, i * 10f)
         }.build()

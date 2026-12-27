@@ -270,7 +270,7 @@ class Render {
         private const val MAX_IMAGES = 12
         /** 5 mm squares; 8 mm lines. */
         const val GRID = 14.17f
-        /** Claude's colour: Nord's purple, apart from the pen's colours (phase 7). */
+        /** Claude's colour: purple, apart from the pen's colours (phase 7). */
         const val CLAUDE = 0xFFB48EAD.toInt()
         /** Claude's line, in points: a little over his pen's, so a mark reads as a correction. */
         const val CLAUDE_WIDTH = 1.6f
@@ -278,10 +278,10 @@ class Render {
         const val PAPER_DARK = Ui.BG
         const val RULE_DARK = Ui.SURFACE
         const val PAPER_LIGHT = Ui.BRIGHT
-        const val RULE_LIGHT = 0xFFD3D9E4.toInt()
-        /** The plain ink of each paper: near-black on light, near-white on dark. */
-        const val INK_ON_LIGHT = Ui.BG
-        const val INK_ON_DARK = Ui.BRIGHT
+        const val RULE_LIGHT = 0xFFD5D6D8.toInt()
+        /** The plain ink of each paper: near-black on light, near-white on dark. Strokes have it saved: it never moves. */
+        const val INK_ON_LIGHT = 0xFF2E3440.toInt()  // estilo:keep
+        const val INK_ON_DARK = 0xFFECEFF4.toInt()  // estilo:keep
 
         fun ink(dark: Boolean) = if (dark) INK_ON_DARK else INK_ON_LIGHT
 
@@ -297,7 +297,7 @@ class Render {
         }
         /**
          * Highlighter colours, written opaque in the file and shown see-through:
-         * Nord's yellow, green, frost, purple and orange.
+         * yellow, green, light blue, purple and orange.
          */
         val HIGHLIGHTS = listOf(Ui.YELLOW, Ui.GREEN, Ui.ACCENT, 0xFFB48EAD.toInt(), Ui.ORANGE)
 
