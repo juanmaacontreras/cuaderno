@@ -40,8 +40,8 @@ function linkPage(origin, code) {
   const intent = `intent://vincular?${query}#Intent;scheme=cuaderno;package=com.cuaderno.app;end`;
   const html = `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vincular Cuaderno</title><style>
-body{margin:0;min-height:100vh;display:grid;place-items:center;background:#19191B;color:#DADBDD;font:16px/1.5 system-ui,sans-serif}
-main{max-width:420px;padding:32px;text-align:center}h1{color:#F0F1F3;font-size:22px;margin:0 0 8px}
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#19191B;color:#C4C5C7;font:16px/1.5 system-ui,sans-serif}
+main{max-width:420px;padding:32px;text-align:center}h1{color:#CDCED0;font-size:22px;margin:0 0 8px}
 a.go{display:inline-block;margin:24px 0 12px;padding:14px 28px;border-radius:24px;background:#BDBEC0;color:#19191B;font-weight:700;text-decoration:none}
 p.small{color:#9D9EA0;font-size:14px}a{color:#BDBEC0}</style></head><body><main>
 <h1>Conectar Cuaderno con Claude</h1><p>Desde la tablet, tocá el botón: Cuaderno se vincula solo.</p>
