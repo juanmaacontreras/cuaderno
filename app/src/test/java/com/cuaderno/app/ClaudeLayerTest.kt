@@ -46,7 +46,7 @@ class ClaudeLayerTest {
         val doc = Document(Notebook("nb", "Cuaderno", "2026-12-02T10:00:00-03:00", "2026-12-02T10:00:00-03:00", emptyList()))
         for (i in 0..2) {
             if (i > 0) doc.addPage()
-            doc.add(i, StrokeBuilder(Tool.PEN, Ui.BG, 1.1f).apply { add(100f, 100f, 0.5f, 0f); add(300f, 100f, 0.5f, 10f) }.build())
+            doc.add(i, StrokeBuilder(Tool.PEN, Render.INK_ON_LIGHT, 1.1f).apply { add(100f, 100f, 0.5f, 0f); add(300f, 100f, 0.5f, 10f) }.build())
         }
         NotebookFile.write(file, doc.notebook("2026-12-02T10:00:00-03:00"))
         val intent = Intent(RuntimeEnvironment.getApplication(), WriteActivity::class.java).putExtra(WriteActivity.NOTEBOOK, file.path)
@@ -116,7 +116,7 @@ class ClaudeLayerTest {
         val screen = open()
         screen.received(screen.document.receive(Delivery.parse("e.json", """{"statement": {"image": "e.png"}}"""), png(800, 400))!!)
         // He writes on the new page before tapping it.
-        screen.document.add(3, StrokeBuilder(Tool.PEN, Ui.BG, 1.1f).apply { add(10f, 10f, 0.5f, 0f); add(50f, 10f, 0.5f, 10f) }.build())
+        screen.document.add(3, StrokeBuilder(Tool.PEN, Render.INK_ON_LIGHT, 1.1f).apply { add(10f, 10f, 0.5f, 0f); add(50f, 10f, 0.5f, 10f) }.build())
         find(screen.claudeNotice, Strings.CLAUDE_UNDO)!!.performClick()
         assertEquals("the page and his stroke stay", 1, screen.document.pages[3].strokes.size)
         assertEquals(View.GONE, screen.claudeNotice.visibility)

@@ -20,40 +20,40 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.PathParser
 
 /**
- * The look, in one place: Nord, the palette the desktop and the other apps
- * use. Screens are built in code from these pieces; use them instead of
- * styling a view by hand.
+ * The look, in one place: the colours of the desktop and the other apps, which
+ * `estilo` writes here. Screens are built in code from these pieces; use them
+ * instead of styling a view by hand.
  */
 object Ui {
-    const val BG = 0xFF2E3440.toInt()
-    const val SURFACE = 0xFF3B4252.toInt()
-    const val RAISED = 0xFF434C5E.toInt()
-    const val MUTED = 0xFF4C566A.toInt()
-    const val DIM = 0xFF8792A8.toInt()
-    const val TEXT = 0xFFD8DEE9.toInt()
-    const val BRIGHT = 0xFFECEFF4.toInt()
-    const val ACCENT = 0xFF88C0D0.toInt()
+    const val BG = 0xFF19191B.toInt()
+    const val SURFACE = 0xFF27272A.toInt()
+    const val RAISED = 0xFF2F3133.toInt()
+    const val MUTED = 0xFF3E3E40.toInt()
+    const val TEXT = 0xFFDADBDD.toInt()
+    const val BRIGHT = 0xFFF0F1F3.toInt()
     const val RED = 0xFFBF616A.toInt()
     const val GREEN = 0xFFA3BE8C.toInt()
     const val YELLOW = 0xFFEBCB8B.toInt()
-    // Nord's deeper tones: they read on a light surface as well as a dark one.
-    const val ACCENT_DEEP = 0xFF5E81AC.toInt()
+    // What can be tapped or is chosen, and small text. The deep one reads on light paper.
+    const val ACTION = 0xFFBDBEC0.toInt()
+    const val ACTION_DEEP = 0xFF4C4D4F.toInt()
+    const val QUIET = 0xFF9D9EA0.toInt()
+
+    // Inks, highlighters and subjects, with RED, GREEN and YELLOW above: notes have them saved,
+    // so they stay the same whatever colours the look has.
+    const val ACCENT = 0xFF88C0D0.toInt()
+    const val ACCENT_DEEP = 0xFF5E81AC.toInt()  // estilo:keep
     const val GREEN_DEEP = 0xFF7FA05F.toInt()
     const val ORANGE = 0xFFD08770.toInt()
 
-    // The interface: what can be tapped or is chosen, and small text. The same in all of Juanma's
-    // apps (`estilo`). ACCENT and DIM above stay for what notes have saved.
-    const val ACTION = 0xFF81A1C1.toInt()
-    const val QUIET = 0xFF9AA4B6.toInt()
-
-    // The floating look (2026-12-03): the desk behind the sheet (Nord's own
-    // background, dotted), the translucent panels that float over it and their faint edge.
+    // The floating look (2026-12-03): the desk behind the sheet (the background, dotted),
+    // the translucent panels that float over it and their faint edge.
     const val DESK = BG
-    /** The desk's dots: Nord's muted grey, one every [DOT_STEP] dp. */
+    /** The desk's dots, one every [DOT_STEP] dp. */
     const val DOT = MUTED
     const val DOT_STEP = 22f
-    const val GLASS = 0xD93B4252.toInt()
-    const val HAIRLINE = 0x12ECEFF4
+    const val GLASS = 0xD927272A.toInt()
+    const val HAIRLINE = 0x12F0F1F3
 
     private var regular: Typeface? = null
     private var semibold: Typeface? = null
@@ -284,7 +284,7 @@ object Ui {
 
     /** A soft light under the finger on [view] while pressed, [radiusDp] round. */
     fun press(view: View, radiusDp: Float) {
-        view.foreground = RippleDrawable(ColorStateList.valueOf(0x26ECEFF4), null,
+        view.foreground = RippleDrawable(ColorStateList.valueOf(0x26F0F1F3), null,
             rounded(0xFFFFFFFF.toInt(), radiusDp, view.context))
     }
 
@@ -330,7 +330,7 @@ object Ui {
 
     /** A faint line between groups in a floating column. */
     fun divider(context: Context) = View(context).apply {
-        setBackgroundColor(0x1AECEFF4)
+        setBackgroundColor(0x1AF0F1F3)
         layoutParams = LinearLayout.LayoutParams(dp(context, 28f), dp(context, 1f).coerceAtLeast(1)).apply {
             topMargin = dp(context, 6f); bottomMargin = dp(context, 6f)
         }

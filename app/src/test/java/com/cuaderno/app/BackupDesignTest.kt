@@ -92,7 +92,7 @@ class BackupDesignTest {
         background = Ui.rounded(if (on) Ui.ACCENT else Ui.MUTED, 14f, context)
         addView(View(context).apply {
             background = android.graphics.drawable.GradientDrawable().apply {
-                shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(if (on) Ui.BG else Ui.DIM)
+                shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(if (on) Ui.BG else Ui.QUIET)
             }
         }, FrameLayout.LayoutParams(dp(20f), dp(20f), Gravity.CENTER_VERTICAL or if (on) Gravity.END else Gravity.START).apply {
             leftMargin = dp(4f); rightMargin = dp(4f)
@@ -131,16 +131,16 @@ class BackupDesignTest {
         popover(activity) {
             addView(head("Mostrarle tu página a Claude", true))
             line(status("cloud-done", Ui.GREEN, "Subida hace 12 s · pág. 4"), 12f)
-            line(Ui.text(context, "Drive › Cuaderno › ahora.png", 13f, Ui.DIM), 6f)
+            line(Ui.text(context, "Drive › Cuaderno › ahora.png", 13f, Ui.QUIET), 6f)
             rule(16f)
             line(head("Respaldo de los cuadernos", true), 16f)
             line(status("cloud-done", Ui.GREEN, "Respaldados los 14 · hace 3 min"), 12f)
             line(Ui.text(context, "Sube lo que cambió al salir de un cuaderno. Lo borrado acá queda en " +
-                "la Papelera del Drive.", 13f, Ui.DIM), 6f)
+                "la Papelera del Drive.", 13f, Ui.QUIET), 6f)
             line(Ui.text(context, "Recuperar desde el Drive", 14f, Ui.ACCENT).apply { setPadding(0, dp(6f), 0, dp(2f)) }, 10f)
             rule(14f)
             line(Ui.row(context).apply {
-                addView(Ui.text(context, "cuenta@gmail.com", 13f, Ui.DIM), LinearLayout.LayoutParams(0, -2, 1f))
+                addView(Ui.text(context, "cuenta@gmail.com", 13f, Ui.QUIET), LinearLayout.LayoutParams(0, -2, 1f))
                 addView(Ui.text(context, "Desconectar", 13f, Ui.ACCENT))
             }, 12f)
         }
@@ -156,10 +156,10 @@ class BackupDesignTest {
         strip.addView(Ui.text(context, "La línea del respaldo, según cómo esté", 20f, Ui.BRIGHT, bold = true))
         for ((glyph, color, what) in listOf(
             Triple("cloud-done", Ui.GREEN, "Respaldados los 14 · hace 3 min"),
-            Triple("cloud", Ui.DIM, "Faltan 2 · suben al salir del cuaderno"),
+            Triple("cloud", Ui.QUIET, "Faltan 2 · suben al salir del cuaderno"),
             Triple("cloud-up", Ui.ACCENT, "Respaldando «Teoría · Unidad 3»…"),
             Triple("cloud-off", Ui.YELLOW, "Sin conexión: faltan 2, suben la próxima vez"),
-            Triple("cloud-off", Ui.DIM, "Apagado: los cuadernos están solo en la tablet"),
+            Triple("cloud-off", Ui.QUIET, "Apagado: los cuadernos están solo en la tablet"),
         )) {
             strip.addView(Ui.row(context).apply {
                 setPadding(0, dp(18f), 0, 0)
@@ -190,7 +190,7 @@ class BackupDesignTest {
             addView(Ui.button(activity, "Recuperar los 2 que faltan", filled = true) {})
         })
         panel.line(Ui.text(activity, "Lo respaldado en Drive › Cuaderno. Lo que ya está en la tablet no se toca; " +
-            "si recuperás uno que ya está, entra como copia.", 13f, Ui.DIM), 8f)
+            "si recuperás uno que ya está, entra como copia.", 13f, Ui.QUIET), 8f)
         for ((subject, books) in listOf(
             "Circuitos" to listOf(Triple("Teoría · Unidad 3", "hoy 21:03 · 6 págs.", true),
                 Triple("Guía 2 · ejercicios", "ayer 18:40 · 11 págs.", true),
@@ -199,18 +199,18 @@ class BackupDesignTest {
                 Triple("Guía de cátedra (PDF)", "25/11 · 42 págs.", false)),
             "Papelera" to listOf(Triple("Borrador viejo", "borrado el 20/11 · 2 págs.", false)),
         )) {
-            panel.line(Ui.text(activity, subject, 14f, if (subject == "Papelera") Ui.DIM else Ui.ACCENT, bold = true), 18f)
+            panel.line(Ui.text(activity, subject, 14f, if (subject == "Papelera") Ui.QUIET else Ui.ACCENT, bold = true), 18f)
             for ((title, info, here) in books) {
                 panel.line(Ui.row(activity).apply {
                     background = Ui.rounded(Ui.RAISED, 12f, activity)
                     setPadding(dp(16f), dp(10f), dp(12f), dp(10f))
                     addView(Ui.column(activity).apply {
                         addView(Ui.text(activity, title, 15f, Ui.BRIGHT))
-                        addView(Ui.text(activity, info, 12f, Ui.DIM))
+                        addView(Ui.text(activity, info, 12f, Ui.QUIET))
                     }, LinearLayout.LayoutParams(0, -2, 1f))
                     if (here) addView(Ui.row(activity).apply {
                         addView(icon("cloud-done", Ui.GREEN, 16f))
-                        addView(Ui.text(activity, "ya está", 13f, Ui.DIM).apply { setPadding(dp(6f), 0, dp(8f), 0) })
+                        addView(Ui.text(activity, "ya está", 13f, Ui.QUIET).apply { setPadding(dp(6f), 0, dp(8f), 0) })
                     }) else addView(Ui.button(activity, "Recuperar", filled = false) {})
                 }, 8f)
             }
@@ -229,7 +229,7 @@ class BackupDesignTest {
         }
         column.addView(Ui.text(context, "Así queda en tu Drive (Mi unidad › Cuaderno)", 20f, Ui.BRIGHT, bold = true))
         column.line(Ui.text(context, "Lo mismo que hay adentro de cada cuaderno, desarmado en partes: al escribir en " +
-            "una página sube solo esa página. Un PDF sube una vez.", 14f, Ui.DIM), 8f)
+            "una página sube solo esa página. Un PDF sube una vez.", 14f, Ui.QUIET), 8f)
         for ((depth, glyph, name, note) in listOf(
             Row(0, "library", "Cuaderno", ""),
             Row(1, "image", "ahora.png", "la página que estás mirando (parte 1)"),
@@ -247,7 +247,7 @@ class BackupDesignTest {
                 addView(icon(glyph, if (glyph == "library") Ui.ACCENT else Ui.TEXT, 20f))
                 addView(Ui.text(context, name, 15f, Ui.BRIGHT).apply { setPadding(dp(10f), 0, 0, 0) },
                     LinearLayout.LayoutParams(dp(260f - 28f * depth), -2))
-                if (note.isNotEmpty()) addView(Ui.text(context, note, 13f, Ui.DIM))
+                if (note.isNotEmpty()) addView(Ui.text(context, note, 13f, Ui.QUIET))
             }, 12f)
         }
         return FrameLayout(context).apply {

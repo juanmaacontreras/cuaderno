@@ -132,7 +132,7 @@ class CloudDesignTest {
 
     private fun switch(on: Boolean): View = FrameLayout(context).apply {
         background = Ui.rounded(if (on) Ui.ACCENT else Ui.MUTED, 14f, context)
-        addView(View(context).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(if (on) Ui.BG else Ui.DIM) } },
+        addView(View(context).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(if (on) Ui.BG else Ui.QUIET) } },
             FrameLayout.LayoutParams(dp(20f), dp(20f), Gravity.CENTER_VERTICAL or if (on) Gravity.END else Gravity.START).apply {
                 leftMargin = dp(4f); rightMargin = dp(4f)
             })
@@ -143,15 +143,15 @@ class CloudDesignTest {
 
     private fun notConnected(): View {
         val activity = writing()
-        addToBar(activity, cloudTool(cloudOff, Ui.DIM, ring = true))
+        addToBar(activity, cloudTool(cloudOff, Ui.QUIET, ring = true))
         popover(activity) {
             addView(Ui.text(activity, "Mostrarle tu página a Claude", 17f, Ui.BRIGHT, bold = true))
             line(Ui.text(activity, "Cuaderno sube al Drive la página que estás mirando. En cualquier sesión " +
                 "de Claude (PC, tablet o celu) decís «mirá mi nota» y la ve.", 14f, Ui.TEXT))
             line(Ui.text(activity, "Sube solo si la página cambió: al pasar de página, o 20 s después de " +
-                "dejar de escribir. Con la app cerrada, nada.", 13f, Ui.DIM))
+                "dejar de escribir. Con la app cerrada, nada.", 13f, Ui.QUIET))
             line(Ui.button(activity, "Conectar con Google", filled = true) {}, 16f)
-            line(Ui.text(activity, "Elegí la cuenta del cerebro. Cuaderno solo ve la carpeta que crea él.", 12f, Ui.DIM), 8f)
+            line(Ui.text(activity, "Elegí la cuenta del cerebro. Cuaderno solo ve la carpeta que crea él.", 12f, Ui.QUIET), 8f)
         }
         return activity.window.decorView
     }
@@ -170,10 +170,10 @@ class CloudDesignTest {
                 addView(View(activity).apply { background = Glyph(cloudDone, Ui.GREEN) }, LinearLayout.LayoutParams(dp(18f), dp(18f)))
                 addView(Ui.text(activity, "Subida hace 12 s · pág. 4", 14f, Ui.TEXT).apply { setPadding(dp(8f), 0, 0, 0) })
             }, 14f)
-            line(Ui.text(activity, "Drive › Cuaderno › ahora.png", 13f, Ui.DIM), 6f)
+            line(Ui.text(activity, "Drive › Cuaderno › ahora.png", 13f, Ui.QUIET), 6f)
             addView(View(activity).apply { setBackgroundColor(Ui.MUTED) }, LinearLayout.LayoutParams(-1, dp(1f)).apply { topMargin = dp(14f) })
             line(Ui.row(activity).apply {
-                addView(Ui.text(activity, "cuenta@gmail.com", 13f, Ui.DIM), LinearLayout.LayoutParams(0, -2, 1f))
+                addView(Ui.text(activity, "cuenta@gmail.com", 13f, Ui.QUIET), LinearLayout.LayoutParams(0, -2, 1f))
                 addView(Ui.text(activity, "Desconectar", 13f, Ui.ACCENT))
             }, 12f)
         }
@@ -190,8 +190,8 @@ class CloudDesignTest {
         }
         strip.addView(Ui.text(activity, "El botón de la nube, en la barra de arriba", 20f, Ui.BRIGHT, bold = true))
         for ((glyph, color, what) in listOf(
-            Triple(cloudOff, Ui.DIM, "Apagado o sin conectar. No sube nada."),
-            Triple(cloud, Ui.DIM, "Cambió algo: sube cuando pasen 20 s sin escribir o cambies de página."),
+            Triple(cloudOff, Ui.QUIET, "Apagado o sin conectar. No sube nada."),
+            Triple(cloud, Ui.QUIET, "Cambió algo: sube cuando pasen 20 s sin escribir o cambies de página."),
             Triple(cloudUp, Ui.ACCENT, "Subiendo (un segundo, unos 100 KB)."),
             Triple(cloudDone, Ui.GREEN, "Claude ya ve esta página tal cual está."),
             Triple(cloudOff, Ui.YELLOW, "Sin internet: vuelve a probar en el próximo cambio, nunca solo."),

@@ -124,11 +124,8 @@ class LassoViewTest {
         assertEquals(View.GONE, view.actions.visibility)
     }
 
-    /** Bluer than it is red: the halo's colour on light paper, not the paper or the ink. */
-    private fun ringed(image: android.graphics.Bitmap, x: Int, y: Int): Boolean {
-        val c = image.getPixel(x, y)
-        return Color.blue(c) - Color.red(c) > 30
-    }
+    /** Between the ink and the paper: only the halo is, whatever the colours of the app. */
+    private fun ringed(image: android.graphics.Bitmap, x: Int, y: Int): Boolean = Color.red(image.getPixel(x, y)) in 120..200
 
     @Test fun whatWasTakenIsRingedAndOnlyThat() {
         val view = written()
@@ -377,8 +374,7 @@ class LassoViewTest {
         view.penDown(200f, secondTop - 100f)
         view.penMove(200f, secondTop + 100f)           // its middle 50 points into page 2
         val image = view.snapshot()
-        val edge = image.getPixel(900, secondTop.toInt())
-        assertTrue("page 2's top edge in the accent: ${Integer.toHexString(edge)}", Color.blue(edge) > 150 && Color.red(edge) < 150)
+        assertEquals("page 2's top edge in the accent", Ui.ACTION_DEEP, image.getPixel(900, secondTop.toInt()))
         view.penUp()
         assertEquals(1, view.document!!.pages[1].strokes.size)
     }

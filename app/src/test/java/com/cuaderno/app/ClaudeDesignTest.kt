@@ -204,7 +204,7 @@ class ClaudeDesignTest {
             addView(Ui.row(activity).apply {
                 setPadding(dp(14f), dp(8f), dp(18f), dp(4f))
                 addView(dot(violet, 10f))
-                addView(Ui.text(activity, "De Claude en esta página: 5 marcas", 13f, Ui.DIM).apply { setPadding(dp(10f), 0, 0, 0) })
+                addView(Ui.text(activity, "De Claude en esta página: 5 marcas", 13f, Ui.QUIET).apply { setPadding(dp(10f), 0, 0, 0) })
             })
             addView(menuItem(activity, "dot", "Ocultar lo de Claude", Ui.TEXT))
             addView(menuItem(activity, "delete", "Borrar lo de Claude", Ui.RED))
@@ -226,11 +226,11 @@ class ClaudeDesignTest {
             })
             addView(Ui.text(activity, "Para traer lo que escribe Claude, Cuaderno necesita leer tu Drive. Solo mira adentro de " +
                 "la carpeta Cuaderno y no puede cambiar nada fuera de ella.", 14f, Ui.TEXT), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10f) })
-            addView(Ui.text(activity, "Google va a mostrar \"app no verificada\" y la lista de permisos: es tu app.", 13f, Ui.DIM),
+            addView(Ui.text(activity, "Google va a mostrar \"app no verificada\" y la lista de permisos: es tu app.", 13f, Ui.QUIET),
                 LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(6f) })
             addView(Ui.button(activity, "Conectar de nuevo", filled = true) {}, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(14f) })
             addView(Ui.text(activity, "Mira si hay algo nuevo al abrir el cuaderno, al pasar de página, al tocar la nube y cada 30 s con el lápiz quieto.",
-                12f, Ui.DIM), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10f) })
+                12f, Ui.QUIET), LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10f) })
         }, FrameLayout.LayoutParams(dp(380f), -2, Gravity.TOP or Gravity.END).apply { topMargin = dp(52f); rightMargin = dp(250f) })
         return activity.window.decorView
     }

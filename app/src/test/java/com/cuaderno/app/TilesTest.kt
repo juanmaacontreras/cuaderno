@@ -29,7 +29,7 @@ class TilesTest {
     private val w = 1206
     private val h = 800
 
-    private fun stroke(x: Float, y: Float, length: Float, tool: Tool = Tool.PEN, color: Int = Ui.BG, width: Float = 1.1f): Stroke {
+    private fun stroke(x: Float, y: Float, length: Float, tool: Tool = Tool.PEN, color: Int = Render.INK_ON_LIGHT, width: Float = 1.1f): Stroke {
         val b = StrokeBuilder(tool, color, width)
         for (k in 0..20) b.add(x + length * k / 20, y + 6f * sin(k * 0.9f), 0.5f, k * 4f)
         return b.build()
@@ -73,14 +73,14 @@ class TilesTest {
 
     /**
      * Pixels that differ by more than rounding. Drawn in pieces, an edge's smoothing can come out a
-     * sixteenth of a pixel off (16 levels), at an odd zoom two, on a few loose pixels. A seam where
+     * sixteenth of a pixel off, at an odd zoom two (31 levels of black on white), on a few loose pixels. A seam where
      * strokes cross from one picture to the next shows on dozens, a missing or stale stroke on hundreds.
      */
     private fun differ(a: Bitmap, b: Bitmap): Int {
         var n = 0
         for (y in 0 until h) for (x in 0 until w) {
             val p = a.getPixel(x, y); val q = b.getPixel(x, y)
-            if ((0..2).any { kotlin.math.abs((p shr (it * 8) and 255) - (q shr (it * 8) and 255)) > 24 }) n++
+            if ((0..2).any { kotlin.math.abs((p shr (it * 8) and 255) - (q shr (it * 8) and 255)) > 31 }) n++
         }
         return n
     }

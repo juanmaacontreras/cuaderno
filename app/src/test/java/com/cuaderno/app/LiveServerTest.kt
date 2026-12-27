@@ -27,6 +27,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.util.Base64
 import kotlin.concurrent.thread
+import com.cuaderno.app.page.Render
 
 /**
  * The real screen against the real connector (`wrangler dev`, server/), as Claude uses it:
@@ -83,7 +84,7 @@ class LiveServerTest {
         val file = File(context.filesDir, "notebooks/Circuitos/nb.cuaderno").apply { parentFile!!.mkdirs() }
         val doc = Document(Notebook("nb", "Práctica 3", "2026-12-04T10:00:00-03:00", "2026-12-04T10:00:00-03:00", emptyList()))
         doc.addPage()
-        for (i in 0..1) doc.add(i, StrokeBuilder(Tool.PEN, Ui.BG, 1.1f).apply { add(100f, 100f, 0.5f, 0f); add(300f, 140f, 0.5f, 10f) }.build())
+        for (i in 0..1) doc.add(i, StrokeBuilder(Tool.PEN, Render.INK_ON_LIGHT, 1.1f).apply { add(100f, 100f, 0.5f, 0f); add(300f, 140f, 0.5f, 10f) }.build())
         NotebookFile.write(file, doc.notebook("2026-12-04T10:00:00-03:00"))
         val screen = Robolectric.buildActivity(WriteActivity::class.java,
             Intent(context, WriteActivity::class.java).putExtra(WriteActivity.NOTEBOOK, file.path)).setup().get()

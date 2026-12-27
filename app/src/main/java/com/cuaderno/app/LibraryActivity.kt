@@ -462,7 +462,7 @@ class LibraryActivity : Activity() {
     private fun present(card: View, widthDp: Float) {
         close()
         val layer = FrameLayout(this).apply {
-            setBackgroundColor(0xB32E3440.toInt())  // Nord's background, 70 %
+            setBackgroundColor(0xB319191B.toInt())  // the background, 70 %
             setOnClickListener { close() }
             addView(card, FrameLayout.LayoutParams(dp(widthDp), -2, Gravity.CENTER))
         }
@@ -585,7 +585,7 @@ class LibraryActivity : Activity() {
         private const val EDGE = 16f
         /** Cover width, dp. */
         private const val COVER = 168
-        /** Subject colours, in the order new ones take them: Nord frost, orange, green, yellow, purple, red, blue. */
+        /** Subject colours, in the order new ones take them: light blue, orange, green, yellow, purple, red, blue. */
         val PALETTE = listOf(Ui.ACCENT, Ui.ORANGE, Ui.GREEN, Ui.YELLOW, 0xFFB48EAD.toInt(), Ui.RED, Ui.ACCENT_DEEP)
 
         /** Where the notebooks live. */

@@ -51,7 +51,7 @@ object NowImage {
         val image = Bitmap.createBitmap(WIDTH, keep - start + HEAD, Bitmap.Config.ARGB_8888)
         val c = Canvas(image)
         c.drawColor(0xFFFFFFFF.toInt())
-        val label = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF2E3440.toInt(); textSize = 24f }
+        val label = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = 0xFF19191B.toInt(); textSize = 24f }
         c.drawText(if (cut) "$caption · $BLANK" else caption, 24f, 36f, label)
         c.drawBitmap(sheet, android.graphics.Rect(0, start, WIDTH, keep), android.graphics.Rect(0, HEAD, WIDTH, HEAD + keep - start), null)
         sheet.recycle()

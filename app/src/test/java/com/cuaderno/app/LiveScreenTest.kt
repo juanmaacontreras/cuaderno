@@ -31,6 +31,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import com.cuaderno.app.page.Render
 
 /**
  * The real screens of Claude, live (docs/design/conector-*.png): the card before linking, the
@@ -60,7 +61,7 @@ class LiveScreenTest {
     private fun open(): WriteActivity {
         val file = File(context.filesDir, "notebooks/Circuitos II/nb.cuaderno").apply { parentFile!!.mkdirs() }
         val doc = Document(Notebook("nb", "Práctica 3", "2026-12-04T10:00:00-03:00", "2026-12-04T10:00:00-03:00", emptyList()))
-        doc.add(0, StrokeBuilder(Tool.PEN, Ui.BG, 1.1f).apply { add(80f, 90f, 0.5f, 0f); add(320f, 110f, 0.5f, 10f) }.build())
+        doc.add(0, StrokeBuilder(Tool.PEN, Render.INK_ON_LIGHT, 1.1f).apply { add(80f, 90f, 0.5f, 0f); add(320f, 110f, 0.5f, 10f) }.build())
         NotebookFile.write(file, doc.notebook("2026-12-04T10:00:00-03:00"))
         WriteActivity.lowLatency = false
         return Robolectric.buildActivity(WriteActivity::class.java,

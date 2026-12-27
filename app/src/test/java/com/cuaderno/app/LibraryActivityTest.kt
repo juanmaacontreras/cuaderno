@@ -26,6 +26,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.io.File
+import com.cuaderno.app.page.Render
 
 /** Notebooks by subject on screen: the one he has keeps opening, and every notebook is one tap from the library. */
 @RunWith(RobolectricTestRunner::class)
@@ -41,7 +42,7 @@ class LibraryActivityTest {
     private fun written(file: File, title: String) {
         file.parentFile!!.mkdirs()
         val doc = Document(Notebook("nb-" + file.nameWithoutExtension, title, "2026-11-17T10:00:00-03:00", "2026-11-17T10:00:00-03:00", emptyList()))
-        doc.add(0, StrokeBuilder(Tool.PEN, Ui.BG, 1.1f).apply { add(100f, 100f, 0.5f, 0f); add(200f, 120f, 0.5f, 10f) }.build())
+        doc.add(0, StrokeBuilder(Tool.PEN, Render.INK_ON_LIGHT, 1.1f).apply { add(100f, 100f, 0.5f, 0f); add(200f, 120f, 0.5f, 10f) }.build())
         NotebookFile.write(file, doc.notebook("2026-11-17T10:00:00-03:00"))
     }
 

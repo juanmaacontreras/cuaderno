@@ -261,7 +261,7 @@ class PdfDesignTest {
                 setPadding(dp(8f), dp(10f), dp(8f), dp(10f))
                 if (n == 0) background = Ui.rounded(Ui.RAISED, 10f, activity)
                 addView(Ui.text(activity, "${n + 1}. ${e.first}", 13f, Ui.TEXT), LinearLayout.LayoutParams(0, -2, 1f))
-                addView(Ui.text(activity, "${n + 1}", 13f, Ui.DIM))
+                addView(Ui.text(activity, "${n + 1}", 13f, Ui.QUIET))
             })
         }
         view.addView(entries, 2, LinearLayout.LayoutParams(-1, -2))
