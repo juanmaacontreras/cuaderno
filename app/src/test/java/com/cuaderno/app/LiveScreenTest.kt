@@ -7,7 +7,6 @@ import android.graphics.Canvas
 import android.os.Looper
 import android.view.View
 import android.view.ViewGroup
-import android.widget.TextView
 import com.cuaderno.app.cloud.ClaudeLive
 import com.cuaderno.app.cloud.CloudNow
 import com.juanma.kit.Ui
@@ -34,7 +33,7 @@ import java.io.File
 import com.cuaderno.app.page.Render
 
 /**
- * The real screens of Claude, live (docs/design/conector-*.png): the card before linking, the
+ * The real screens of Claude, live (docs/conector.md): the card before linking, the
  * card connected, and the cloud glowing as Claude looks. Run by tools/screens.sh.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -51,11 +50,6 @@ class LiveScreenTest {
         return null
     }
 
-    private fun hideUpdate(view: View) {
-        if (view is TextView && view.text.startsWith(Strings.UPDATE)) view.visibility = View.GONE
-        if (view is ViewGroup) for (i in 0 until view.childCount) hideUpdate(view.getChildAt(i))
-    }
-
     private fun idle() = shadowOf(Looper.getMainLooper()).idle()
 
     private fun open(): WriteActivity {
@@ -70,7 +64,6 @@ class LiveScreenTest {
 
     private fun shoot(screen: WriteActivity, name: String, card: Boolean) {
         val view = screen.window.decorView
-        hideUpdate(view)
         repeat(2) {
             view.measure(View.MeasureSpec.makeMeasureSpec(2304, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(1440, View.MeasureSpec.EXACTLY))
             view.layout(0, 0, 2304, 1440)

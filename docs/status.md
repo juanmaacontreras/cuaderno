@@ -4,7 +4,7 @@ Updated: 2026-12-24. Read with `CLAUDE.md` at the start of a session; update at 
 
 ## Where it is
 
-**The look of all his apps (decisions 2026-12-24): light-blue accent, Lucide's line icons, pill buttons,
+**The look of all his apps (decisions 2026-12-24 and 2026-12-27): greys, Lucide's line icons, pill buttons,
 new app icon. Only colours, drawings and corners changed, nothing in how it writes. Not seen on the tablet yet.**
 
 **Visual refresh, proposal A "Flotante" (decisions 2026-12-03), in steps: 1 kit (Inter, icons, `Ui.float`/`floatingColumn`/`chip`/`divider`, glow on the tool in use) built; 2 the writing screen (floating capsule and chips) built, emulator-checked (v72); 3 the library and 4 panels

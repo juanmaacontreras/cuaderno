@@ -101,7 +101,6 @@ class CloudDesignTest {
         layout(activity.window.decorView)
         activity.page.color = Render.ink(false)
         Replay.into(activity.page, Replay.load("synthetic.csv"), scale = 0.62f, dx = 40f, dy = 150f)
-        hideUpdate(activity.window.decorView)
         return activity
     }
 
@@ -236,11 +235,6 @@ class CloudDesignTest {
         File(out, "fase6-4-lo-que-ve-claude.png").outputStream().use { whatClaudeSees(activity).compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    private fun hideUpdate(view: View) {
-        if (view is TextView && view.text.startsWith(Strings.UPDATE)) view.visibility = View.GONE
-        if (view is ViewGroup) for (i in 0 until view.childCount) hideUpdate(view.getChildAt(i))
-    }
-
     private fun find(view: View, text: String): View? {
         if (view is TextView && view.text.toString() == text) return view
         if (view is ViewGroup) for (i in 0 until view.childCount) find(view.getChildAt(i), text)?.let { return it }
@@ -260,7 +254,6 @@ class CloudDesignTest {
     }
 
     private fun save(view: View, name: String) {
-        hideUpdate(view)
         layout(view)
         val bitmap = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888)
         view.draw(Canvas(bitmap))

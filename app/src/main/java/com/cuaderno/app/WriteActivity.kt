@@ -186,7 +186,7 @@ class WriteActivity : Activity() {
         recorder = Recorder(this)
         recorder.addView(page, FrameLayout.LayoutParams(-1, -1))
 
-        // The floating look (2026-12-03, docs/design/refresco.html): the sheet fills the
+        // The floating look (2026-12-03, docs/decisions.md): the sheet fills the
         // screen, the tools float in a capsule on the left and three pills along the top.
         bar = Ui.floatingColumn(this)
         actions = Ui.row(this)

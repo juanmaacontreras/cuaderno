@@ -5,6 +5,11 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
 
 ## 2026-12-27
 
+- **The update notice is the one of all his apps** (origen: Juanma, "que siempre la forma de que aparezca el cartel y de
+  actualizar sea la misma"). `UpdateCard`, written by `estilo sync`, replaces the kit's `Updater` and the button among the
+  actions: a card at the bottom, closed with its cross for 12 hours. "Versión N · buscar actualización" stays in the menu.
+- **The design captures in the old colours are gone** (origen: Juanma asked for the old images to be found). They stay in
+  the git history; `tools/screens.sh` draws the screens as they are.
 - **Carbón, greys, instead of Nord's blue** (origen: Juanma, "armemos carbón", for every app and the desktop, and with a
   way back: "que no sea un quilombo"). `estilo` repaints `Ui.kt` and the rest, either way.
 - **What is saved in a note is no longer tied to the look** (origen: Claude). The inks and highlighters keep their values
@@ -83,7 +88,7 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
 
 - **The connector, designed and its server built** (origen: Juanma, "exprimirle el jugo lo más
   posible", "proponé cosas que no se me hayan ocurrido"; the design is Claude's, his OK pending on
-  the app's screens). Whole design: `docs/conector.md`; screens `docs/design/conector-*.png`.
+  the app's screens). Whole design: `docs/conector.md`.
   - **A fixed key, not OAuth:** claude.ai's custom connectors take an API key sent in a header
     (Pro plan included). One secret he makes once; no sign-in server to build or to get wrong.
   - **The tablet links with a 6-digit code Claude gives** («vinculá mi tablet»): the key never
@@ -173,8 +178,7 @@ The plan (`plan.md`) is corrected here when reality contradicts it.
   limits. `LassoPagesTest`, `LassoViewTest` (three new), render `fase3-6-entre-paginas.png`.
 
 - **Visual refresh: proposal A, "Flotante"** (origen: Juanma, "el A creo que me copa", from three
-  rendered proposals; `docs/design/refresco.html?v=A|B|C&s=write|lib`, A in
-  `docs/design/refresco-a-*.png`). The sheet fills the screen; the tools float in a capsule on the
+  rendered proposals, in the git history: `docs/design/`, until 2026-12-27). The sheet fills the screen; the tools float in a capsule on the
   left; three pills along the top (where, page, actions); Inter; Material Symbols Rounded; the
   library with a floating subjects panel and covers with the subject's colour on the spine.
   The rest is origen: Claude, a suggestion until he sees it on the tablet:

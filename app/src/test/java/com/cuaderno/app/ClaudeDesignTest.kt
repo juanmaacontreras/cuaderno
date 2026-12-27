@@ -13,7 +13,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.LinearLayout
-import android.widget.TextView
 import com.cuaderno.app.page.Render
 import com.juanma.kit.Icons
 import com.juanma.kit.Ui
@@ -244,18 +243,12 @@ class ClaudeDesignTest {
         save(built(), "fase7-5-hecho.png")
     }
 
-    private fun hideUpdate(view: View) {
-        if (view is TextView && view.text.startsWith(Strings.UPDATE)) view.visibility = View.GONE
-        if (view is ViewGroup) for (i in 0 until view.childCount) hideUpdate(view.getChildAt(i))
-    }
-
     private fun layout(view: View) {
         view.measure(View.MeasureSpec.makeMeasureSpec(W, View.MeasureSpec.EXACTLY), View.MeasureSpec.makeMeasureSpec(H, View.MeasureSpec.EXACTLY))
         view.layout(0, 0, W, H)
     }
 
     private fun save(view: View, name: String) {
-        hideUpdate(view)
         layout(view)
         val bitmap = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888)
         view.draw(Canvas(bitmap))
