@@ -110,9 +110,8 @@ points, shared by screen and PDF), `Store`,
   with the star (the file read on the PC: format 4, `[false, false, true]`); this is where the
   vanishing blank starred page showed up, fixed and retried. Not on the tablet.
 
-- Updater with progress (kit `Updater`): tested (`UpdaterDownloadTest` against a local
-  server: whole file with percents up to 100, GitHub's redirect, a cut download leaves no
-  file, an error status fails; the cut check seen failing with the length check removed).
+- Updates: the card of all his apps (kit `UpdateCard`, written by estilo, 2026-12-27), at the bottom of the page; closed
+  with its cross it stays closed for 12 hours. Tested in Enlace (`UpdateCardTest`), which has the same file.
   Emulator with the network slowed by `tc`: "Bajando… 9 %", "22 %"; a second tap ignored;
   left the app mid-download, came back to "Instalar · v36", tapped, installed v36; with the
   network stalled mid-download it failed after 21 s with the message and the button back.

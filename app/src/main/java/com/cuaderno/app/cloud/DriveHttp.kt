@@ -5,7 +5,7 @@ import java.net.URL
 
 /**
  * The few bits of Drive's HTTP API that [DriveNow] and [DriveBackup] share: one request, and
- * reading and writing the flat JSON it speaks. Plain HTTP like the kit's Updater, no Drive
+ * reading and writing the flat JSON it speaks. Plain HTTP, no Drive
  * library and no JSON library (the answers asked for are a handful of fields).
  */
 object DriveHttp {
