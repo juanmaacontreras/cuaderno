@@ -9,7 +9,6 @@ import android.graphics.Path
 import android.graphics.RectF
 import android.view.Gravity
 import android.view.View
-import android.view.ViewGroup
 import android.widget.FrameLayout
 import com.cuaderno.app.page.Render
 import com.juanma.kit.Icons
@@ -56,12 +55,6 @@ class LassoDesignTest {
         fun y(py: Float, index: Int = 0) = page.offsetY + (Render.top(page.document!!.pages, index) + py) * page.scale
     }
 
-    /** A release may be found while rendering: its button is not part of the proposal. */
-    private fun hideUpdate(view: View) {
-        if (view is android.widget.TextView && view.text.startsWith(Strings.UPDATE)) view.visibility = View.GONE
-        if (view is ViewGroup) for (i in 0 until view.childCount) hideUpdate(view.getChildAt(i))
-    }
-
     private fun screen(): Screen {
         WriteActivity.lowLatency = false
         val activity = Robolectric.buildActivity(WriteActivity::class.java).setup().get()
@@ -69,7 +62,6 @@ class LassoDesignTest {
         activity.page.darkPaper = true
         activity.page.color = Render.ink(true)
         Replay.into(activity.page, Replay.load("synthetic.csv"), scale = 0.62f, dx = 10f, dy = 150f)
-        hideUpdate(activity.window.decorView)
         // The lasso after the eraser, in use.
         activity.bar.getChildAt(5).performClick()
         return Screen(activity)
@@ -303,7 +295,6 @@ class LassoDesignTest {
 
     private fun save(view: View, name: String) {
         layout(view)
-        hideUpdate(view)
         layout(view)
         val bitmap = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888)
         view.draw(Canvas(bitmap))

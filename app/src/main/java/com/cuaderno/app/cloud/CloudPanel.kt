@@ -178,7 +178,7 @@ class CloudPanel(private val activity: Activity, private val cloud: CloudNow,
         }, 12f)
     }
 
-    /** Claude, live: how to link, or the connection and its switch (docs/design/conector-*.png). */
+    /** Claude, live: how to link, or the connection and its switch (docs/conector.md). */
     private fun liveBlock(l: ClaudeLive) {
         val dot = { color: Int -> View(activity).apply { background = GradientDrawable().apply { shape = GradientDrawable.OVAL; setColor(color) } } }
         val head = Ui.row(activity).apply {

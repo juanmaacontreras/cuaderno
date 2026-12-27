@@ -74,7 +74,7 @@ Lo que hace con Samsung Notes hoy, y que la app tiene que cubrir antes de reempl
 - Apuntes de clase a mano, con fórmulas, circuitos y gráficos.
 - Resolver ejercicios y guías, muchas veces escribiendo arriba de un PDF.
 - Hojas cuadriculadas para gráficos y diagramas.
-- Modo oscuro siempre. Mismo aspecto que sus otras apps (paleta Nord).
+- Modo oscuro siempre. Mismo aspecto que sus otras apps (`~/projects/estilo`).
 
 Lo que dijo hasta ahora de cómo usa Samsung Notes (origen: Juanma, 2026-11-16):
 
@@ -222,7 +222,7 @@ lazo sin recorrerlos todos.
 Igual que Enlace: se firma en la PC, se publica en GitHub Releases y la app ofrece
 actualizarse sola. El actualizador ya está copiado en Bitácora y en Enlace: esta es la
 tercera app, así que toca pasarlo a una librería compartida en vez de copiarlo otra vez
-(idea ya anotada en `ideas.md` del cerebro el 2026-11-12). Lo mismo con la paleta Nord y
+(idea ya anotada en `ideas.md` del cerebro el 2026-11-12). Lo mismo con los colores y
 las piezas de interfaz de `Ui.kt`.
 
 ## 6. Fases
@@ -292,7 +292,7 @@ Elegido por Juanma (opción B): sin botón y en los dos sentidos. Un servidor ch
 (Cloudflare, gratis) que es a la vez un conector de claude.ai y la conexión con la tablet
 mientras un cuaderno está abierto. Claude pide la página y la tablet la dibuja en ese momento;
 lo que Claude marca llega al instante. El Drive queda para el respaldo. Diseño completo:
-`docs/conector.md`; pantallas: `docs/design/conector-*.png`.
+`docs/conector.md`; las pantallas las dibuja `tools/screens.sh`.
 
 1. **Servidor** (hecho, sin publicar): `server/`, con sus pruebas.
 2. **Ponerlo en marcha** (Juanma, una vez): Cloudflare, tres secretos en GitHub, el conector
@@ -365,7 +365,7 @@ Lista de "Sumar una herramienta nueva"
 | Propuesta antes del código | Este documento; falta el OK de Juanma al plan |
 | Una sola función, con su límite escrito | Sección 1 |
 | Contratos probados, sin tocar la base de otra app | El formato de archivo es el contrato; lo demás, en la fase 6 |
-| Diseño compartido | Paleta Nord; pasar las piezas comunes a una librería en la fase 0 |
+| Diseño compartido | El de `~/projects/estilo`; pasar las piezas comunes a una librería en la fase 0 |
 | Repo propio, rama y PR por cambio | `~/projects/cuaderno`, solo local por ahora; crear el repo en GitHub lo decide Juanma |
 | `CLAUDE.md` corto | Hecho; medir con `claude-budget` |
 | Lo importante al cerebro, secretos nunca | `proyectos/cuaderno.md`; los cuadernos, en la fase 6 |

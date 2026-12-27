@@ -8,7 +8,7 @@ import java.net.URLEncoder
  * Claude session finds it by name. With the `drive.file` permission the app sees only what it
  * made, so the folder lives at the top of "Mi unidad". The folder's and the file's ids are
  * remembered ([Ids]); after the first time an upload is one request: the file's new content.
- * Plain HTTP like the kit's Updater, no Drive library. Never on the main thread.
+ * Plain HTTP, no Drive library. Never on the main thread.
  */
 class DriveNow(private val ids: Ids, private val base: String = "https://www.googleapis.com") {
     /** Where the ids are kept between runs (the app's preferences; a map in tests). */

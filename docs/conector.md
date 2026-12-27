@@ -28,8 +28,8 @@ claude.ai / Claude app / Claude Code ──MCP──▶ Worker ──WebSocket�
   `Reading.recent`), `escribir` through `Document.receive`, only into the notebook it names.
   The messages are `core`'s `Live`. While linked, `ahora.png` is not uploaded (`CloudNow.paused`)
   and the card leaves out its section: Claude asks the tablet, or is told it is away; unlinking
-  brings it back. Screens: `docs/design/conector-real-*.png`
-  (`LiveScreenTest`); the mock-ups before them, `conector-{mirando,tarjeta,vincular}.png`.
+  brings it back. Screens: `tools/screens.sh` draws
+  them (`LiveScreenTest`).
 
 ## Tools (what Claude sees)
 

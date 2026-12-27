@@ -173,15 +173,6 @@ object Strings {
     const val CLAUDE_DELETE = "Borrar lo de Claude"
     fun claudeOnPage(marks: Int) = "De Claude en esta página: " + if (marks == 1) "1 marca" else "$marks marcas"
     fun version(n: Long) = "Versión $n · buscar actualización"
-    fun upToDate(n: Long) = "Estás al día: versión $n"
-    const val UPDATE_UNKNOWN = "No se pudo consultar GitHub. Probá de nuevo con conexión."
-
-    const val UPDATE = "Actualizar"
-    const val UPDATE_INSTALL = "Instalar"
-    fun updateDownloading(percent: Int) = if (percent < 0) "Bajando…" else "Bajando… $percent %"
-    const val UPDATE_PERMISSION = "Permití instalar apps desde Cuaderno y tocá de nuevo"
-    const val UPDATE_FAILED = "No se pudo bajar la actualización: revisá la conexión y tocá de nuevo"
-    const val UPDATE_OPEN_FAILED = "No se pudo abrir el instalador: tocá Instalar de nuevo"
 
     // Claude, live (the connector, docs/conector.md)
     const val LIVE_TITLE = "Claude, en vivo"

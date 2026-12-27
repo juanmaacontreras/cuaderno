@@ -24,7 +24,7 @@ import com.cuaderno.app.cloud.NowImage
 import cuaderno.core.Live
 import cuaderno.core.Reading
 import com.juanma.kit.Ui
-import com.juanma.kit.Updater
+import com.juanma.kit.UpdateCard
 import cuaderno.core.Document
 import cuaderno.core.Library
 import cuaderno.core.ShowRule
@@ -51,7 +51,6 @@ class WriteActivity : Activity() {
     private val widths get() = if (page.tool == Tool.HIGHLIGHTER) listOf(6f, 10f, 14f) else listOf(0.7f, 1.1f, 1.8f)
     /** What each tool was last set to (colour, width), so switching tools brings it back. */
     private val chosen = mutableMapOf(Tool.HIGHLIGHTER to Pair(Ui.YELLOW, 10f))
-    private val updater = Updater("juanmaacontreras/cuaderno")
 
     private lateinit var store: Store
     private lateinit var file: File
@@ -102,8 +101,6 @@ class WriteActivity : Activity() {
             page.postDelayed(this, com.cuaderno.app.cloud.ClaudeInbox.EVERY)
         }
     }
-    private lateinit var updateButton: TextView
-    private var update: Updater.Release? = null
     /** The page being viewed, kept in the Drive for Claude (phase 6). */
     lateinit var cloud: CloudNow
         private set
@@ -189,7 +186,7 @@ class WriteActivity : Activity() {
         recorder = Recorder(this)
         recorder.addView(page, FrameLayout.LayoutParams(-1, -1))
 
-        // The floating look (2026-12-03, docs/design/refresco.html): the sheet fills the
+        // The floating look (2026-12-03, docs/decisions.md): the sheet fills the
         // screen, the tools float in a capsule on the left and three pills along the top.
         bar = Ui.floatingColumn(this)
         actions = Ui.row(this)
@@ -225,7 +222,6 @@ class WriteActivity : Activity() {
             setPadding(pad, pad, pad, pad)
             visibility = View.GONE
         }
-        updateButton = Ui.pill(this, Strings.UPDATE, true) { installUpdate() }.apply { visibility = View.GONE }
         claudeText = Ui.text(this, "", 15f, Ui.BRIGHT).apply { setPadding(Ui.dp(this@WriteActivity, 10f), 0, Ui.dp(this@WriteActivity, 18f), 0) }
         claudeAction = Ui.text(this, "", 15f, Ui.ACTION, bold = true)
         claudeNotice = Ui.row(this).apply {
@@ -262,10 +258,9 @@ class WriteActivity : Activity() {
                 setMargins(0, edge, edge, 0)
             })
             addView(widthPanel, FrameLayout.LayoutParams(-2, -2, Gravity.START or Gravity.CENTER_VERTICAL).apply { marginStart = beside })
-            addView(updateButton, FrameLayout.LayoutParams(-2, -2, Gravity.TOP or Gravity.END).apply { setMargins(0, below, edge, 0) })
             addView(notice, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.START).apply { setMargins(beside, 0, edge, edge) })
             addView(claudeNotice, FrameLayout.LayoutParams(-2, -2, Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL).apply {
-                bottomMargin = Ui.dp(this@WriteActivity, 28f)
+                bottomMargin = Ui.dp(this@WriteActivity, 96f)  // over the place of the update card
             })
         }
         moreLayer = FrameLayout(this).apply { visibility = View.GONE; setOnClickListener { closeMore() } }
@@ -315,7 +310,7 @@ class WriteActivity : Activity() {
         resumed = true
         // Opening the app: anything left from last time (a cut, a notebook deleted in the library).
         backup.soon()
-        updater.check(this) { offer(it) }
+        UpdateCard.check(this, UpdateCard.Look.DARK)
         // Claude may have written while the app was away.
         lookForClaude(now = true)
         live.start()
@@ -370,27 +365,6 @@ class WriteActivity : Activity() {
 
     /** Asks the Drive whether Claude left something for this notebook. */
     private fun lookForClaude(now: Boolean = false) { inbox.look(document.id, document.delivered, now) }
-
-    private fun offer(release: Updater.Release) {
-        update = release
-        if (!updater.isDownloading()) updateButton.text = updateLabel(release)
-        if (updateButton.visibility != View.VISIBLE) Ui.reveal(updateButton)
-    }
-
-    /** The menu's version line, tapped: asks GitHub now and says what it found. */
-    private fun checkNow() {
-        val installed = updater.installedVersion(this)
-        thread(name = "update-check-now") {
-            val release = updater.latest()
-            runOnUiThread {
-                when {
-                    release == null -> toast(Strings.UPDATE_UNKNOWN)
-                    release.version > installed -> offer(release)
-                    else -> toast(Strings.upToDate(installed))
-                }
-            }
-        }
-    }
 
     /** Leaving the screen is the last sure moment before the system may kill the app. */
     override fun onPause() {
@@ -599,7 +573,7 @@ class WriteActivity : Activity() {
             }
         }
         // Which version this is, and a way to look for a newer one without waiting.
-        item(Strings.version(updater.installedVersion(this))) { checkNow() }
+        item(Strings.version(UpdateCard.installed(this))) { UpdateCard.checkNow(this, UpdateCard.Look.DARK) }
         // Under the actions, its right edge lined up with theirs.
         val edge = Ui.dp(this, EDGE)
         moreLayer.removeAllViews()
@@ -744,29 +718,6 @@ class WriteActivity : Activity() {
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         startActivity(Intent.createChooser(send, title))
     }
-
-    private fun installUpdate() {
-        val release = update ?: return
-        updater.install(this, release) { state ->
-            when (state) {
-                Updater.State.NeedsPermission -> toast(Strings.UPDATE_PERMISSION)
-                is Updater.State.Downloading -> updateButton.text = Strings.updateDownloading(state.percent)
-                Updater.State.Ready -> {
-                    updateButton.text = updateLabel(release)
-                    // Android refuses to open the installer for an app off the screen:
-                    // then the button says "Instalar" and the next tap opens it.
-                    if (resumed && !updater.openInstaller(this, release)) toast(Strings.UPDATE_OPEN_FAILED)
-                }
-                Updater.State.Failed -> {
-                    updateButton.text = updateLabel(release)
-                    toast(Strings.UPDATE_FAILED)
-                }
-            }
-        }
-    }
-
-    private fun updateLabel(release: Updater.Release) =
-        (if (updater.isDownloaded(this, release)) Strings.UPDATE_INSTALL else Strings.UPDATE) + " · v" + release.version
 
     private fun toast(text: String) = Ui.say(this, text)
 

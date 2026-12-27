@@ -139,11 +139,6 @@ class PdfDesignTest {
 
     private fun guia(file: File, pages: Int) = guide(file, pages)
 
-    private fun hideUpdate(view: View) {
-        if (view is TextView && view.text.startsWith(Strings.UPDATE)) view.visibility = View.GONE
-        if (view is ViewGroup) for (i in 0 until view.childCount) hideUpdate(view.getChildAt(i))
-    }
-
     private fun find(view: View, text: String): View? {
         if (view is TextView && view.text.toString() == text) return view
         if (view is ViewGroup) for (i in 0 until view.childCount) find(view.getChildAt(i), text)?.let { return it }
@@ -171,7 +166,6 @@ class PdfDesignTest {
         val intent = Intent(context, WriteActivity::class.java).putExtra(WriteActivity.NOTEBOOK, file.path)
         val activity = Robolectric.buildActivity(WriteActivity::class.java, intent).setup().get()
         layout(activity.window.decorView)
-        hideUpdate(activity.window.decorView)
         return activity
     }
 
@@ -285,7 +279,6 @@ class PdfDesignTest {
     }
 
     private fun save(view: View, name: String) {
-        hideUpdate(view)
         layout(view)
         val bitmap = Bitmap.createBitmap(W, H, Bitmap.Config.ARGB_8888)
         view.draw(Canvas(bitmap))

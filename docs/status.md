@@ -4,7 +4,7 @@ Updated: 2026-12-24. Read with `CLAUDE.md` at the start of a session; update at 
 
 ## Where it is
 
-**The look of all his apps (decisions 2026-12-24): light-blue accent, Lucide's line icons, pill buttons,
+**The look of all his apps (decisions 2026-12-24 and 2026-12-27): greys, Lucide's line icons, pill buttons,
 new app icon. Only colours, drawings and corners changed, nothing in how it writes. Not seen on the tablet yet.**
 
 **Visual refresh, proposal A "Flotante" (decisions 2026-12-03), in steps: 1 kit (Inter, icons, `Ui.float`/`floatingColumn`/`chip`/`divider`, glow on the tool in use) built; 2 the writing screen (floating capsule and chips) built, emulator-checked (v72); 3 the library and 4 panels
@@ -110,9 +110,8 @@ points, shared by screen and PDF), `Store`,
   with the star (the file read on the PC: format 4, `[false, false, true]`); this is where the
   vanishing blank starred page showed up, fixed and retried. Not on the tablet.
 
-- Updater with progress (kit `Updater`): tested (`UpdaterDownloadTest` against a local
-  server: whole file with percents up to 100, GitHub's redirect, a cut download leaves no
-  file, an error status fails; the cut check seen failing with the length check removed).
+- Updates: the card of all his apps (kit `UpdateCard`, written by estilo, 2026-12-27), at the bottom of the page; closed
+  with its cross it stays closed for 12 hours. Tested in Enlace (`UpdateCardTest`), which has the same file.
   Emulator with the network slowed by `tc`: "Bajando… 9 %", "22 %"; a second tap ignored;
   left the app mid-download, came back to "Instalar · v36", tapped, installed v36; with the
   network stalled mid-download it failed after 21 s with the message and the button back.

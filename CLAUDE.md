@@ -19,7 +19,7 @@ https://claude.ai/artifact/PHQmVerxfbkkCipzxGaF2d
 - One session, one change, one PR. Every decision goes in `docs/decisions.md`, the state in
   `docs/status.md`. What stays only in the chat is lost.
 - Modules: `core` (plain Kotlin: model, file format, pen recordings; most logic belongs here),
-  `kit` (`Ui`, the look, and `Updater`, shared with his other apps; never style a view by hand),
+  `kit` (`Ui`, the look, never style a view by hand; `UpdateCard`, the update notice of all his apps, written by estilo),
   `app` (Android; text in `Strings.kt`; the page is `page/PageView.kt` and `page/Render.kt`),
   `server/` (the connector to Claude, Cloudflare; `docs/conector.md`).
 - His way of writing: tools on the left edge, A4 sheets, a fixed-width line (no pressure),
@@ -30,12 +30,10 @@ https://claude.ai/artifact/PHQmVerxfbkkCipzxGaF2d
   always exportable to PDF. Read `docs/format.md` before touching `core`'s file code.
 - Code, comments and commits in English. UI text in Rioplatense Spanish. Look: the one of all his
   apps, `~/projects/estilo` (its `docs/look.md`; `estilo sync cuaderno` writes `Glyphs.kt` and the app icon).
-- The starting point and the bar for stroke feel is Enlace's board:
-  `~/projects/enlace/app/src/main/java/com/enlace/app/modules/board/BoardView.kt`.
 - Session tools (JDK 17, Gradle 8.9, Android SDK 35) go in the scratchpad:
   `eval "$(tools/toolchain.sh <scratchpad>/tc)"`. Nothing global.
 - Releases are cut on GitHub (the "Release" workflow, key in two repository secrets, never in
-  git or Drive; or `tools/release.sh` on the PC) and reach the tablet through the update button.
+  git or Drive; or `tools/release.sh` on the PC) and reach the tablet through the update card.
 - The repo is public (github.com/juanmaacontreras/cuaderno) so the app can update itself:
   nothing secret or personal goes in it, and notes never do. Branch + PR per change; a merged
   change that touches the app is followed by a release.
